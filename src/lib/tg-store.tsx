@@ -68,8 +68,11 @@ type Ctx = State & {
     page?: number,
     rating?: number,
     images?: string[],
-    styles?: Entry["styles"]
+    styles?: Entry["styles"],
+    stickers?: string[]
   ) => void;
+  updateEntry: (entryId: string, updates: Partial<Entry>) => void;
+  deleteEntry: (entryId: string) => void;
   addClub: (club: Omit<Club, "id" | "joined" | "members">) => string;
   followUser: (userId: string) => void;
   unfollowUser: (userId: string) => void;
@@ -128,7 +131,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
       },
       setStatus: (bookId, status) => patchBook(bookId, { status }),
       rate: (bookId, rating) => patchBook(bookId, { rating }),
-      addEntry: (bookId, kind, text, page, rating, images, styles) => {
+      addEntry: (bookId, kind, text, page, rating, images, styles, stickers) => {
         const today = new Date().toISOString().slice(0, 10);
         setState((s) => {
           const isNewDay = s.reader.lastRead !== today;
@@ -149,12 +152,25 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
                 rating,
                 images: images || [],
                 styles: styles || {},
+                stickers: stickers || [],
                 date: today,
               },
               ...s.entries,
             ],
           };
         });
+      },
+      updateEntry: (entryId, updates) => {
+        setState((s) => ({
+          ...s,
+          entries: s.entries.map((e) => (e.id === entryId ? { ...e, ...updates } : e)),
+        }));
+      },
+      deleteEntry: (entryId) => {
+        setState((s) => ({
+          ...s,
+          entries: s.entries.filter((e) => e.id !== entryId),
+        }));
       },
       addBook: (book) => {
         const id = `b${Date.now()}`;

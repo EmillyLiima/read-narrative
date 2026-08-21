@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { ChevronLeft, Plus, X, NotebookPen, Quote, Sparkles, Camera, Star, Save, Bold, Italic, List } from "lucide-react";
 import { useState } from "react";
 import { useTg } from "@/lib/tg-store";
@@ -11,13 +11,19 @@ import { Stars } from "@/components/tg/BookBits";
 import { type EntryKind } from "@/lib/tg-data";
 
 export const Route = createFileRoute("/novo-registro")({
+  validateSearch: (search: Record<string, unknown>) => {
+    return {
+      bookId: search['bookId'] as string | undefined,
+    };
+  },
   component: NovoRegistro,
 });
 
 function NovoRegistro() {
   const navigate = useNavigate();
+  const { bookId } = useSearch({ from: '/novo-registro' });
   const { books, addEntry } = useTg();
-  const activeBook = books.find(b => b.status === "lendo") || books[0];
+  const activeBook = books.find(b => b.id === bookId) || books.find(b => b.status === "lendo") || books[0];
   
   const [formData, setFormData] = useState({
     bookId: activeBook?.id || "",
@@ -26,7 +32,8 @@ function NovoRegistro() {
     page: activeBook?.currentPage || 0,
     rating: 0,
     images: [] as string[],
-    styles: { bold: false, italic: false, isQuote: false } as { bold: boolean, italic: boolean, isQuote: boolean },
+    styles: { bold: false, italic: false, isQuote: false, isList: false, isHeading: false },
+    stickers: [] as string[],
   });
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -40,16 +47,24 @@ function NovoRegistro() {
     }
   };
 
-  const toggleStyle = (style: 'bold' | 'italic' | 'isQuote') => {
+  const toggleStyle = (style: keyof typeof formData.styles) => {
     setFormData(prev => ({
       ...prev,
       styles: { ...prev.styles, [style]: !prev.styles[style] }
     }));
   };
 
+  const addSticker = (sticker: string) => {
+    setFormData(prev => ({ ...prev, stickers: [...prev.stickers, sticker] }));
+  };
+
+  const removeSticker = (index: number) => {
+    setFormData(prev => ({ ...prev, stickers: prev.stickers.filter((_, i) => i !== index) }));
+  };
+
   const handleSave = () => {
     if (!formData.text || !formData.bookId) return;
-    addEntry(formData.bookId, formData.kind, formData.text, formData.page, formData.rating, formData.images, formData.styles);
+    addEntry(formData.bookId, formData.kind, formData.text, formData.page, formData.rating, formData.images, formData.styles, formData.stickers);
     navigate({ to: `/obra/${formData.bookId}` });
   };
 
@@ -112,6 +127,12 @@ function NovoRegistro() {
             <Label className="eyebrow">Pensamentos</Label>
             <div className="flex gap-2">
               <button 
+                onClick={() => toggleStyle('isHeading')}
+                className={`p-2 rounded-lg border ${formData.styles.isHeading ? 'bg-primary text-primary-foreground border-primary' : 'bg-paper border-border/50'}`}
+              >
+                <span className="font-bold text-[0.6rem]">H</span>
+              </button>
+              <button 
                 onClick={() => toggleStyle('bold')}
                 className={`p-2 rounded-lg border ${formData.styles.bold ? 'bg-primary text-primary-foreground border-primary' : 'bg-paper border-border/50'}`}
               >
@@ -124,6 +145,12 @@ function NovoRegistro() {
                 <Italic className="size-3" />
               </button>
               <button 
+                onClick={() => toggleStyle('isList')}
+                className={`p-2 rounded-lg border ${formData.styles.isList ? 'bg-primary text-primary-foreground border-primary' : 'bg-paper border-border/50'}`}
+              >
+                <List className="size-3" />
+              </button>
+              <button 
                 onClick={() => toggleStyle('isQuote')}
                 className={`p-2 rounded-lg border ${formData.styles.isQuote ? 'bg-primary text-primary-foreground border-primary' : 'bg-paper border-border/50'}`}
               >
@@ -133,7 +160,7 @@ function NovoRegistro() {
           </div>
           <Textarea 
             placeholder={formData.kind === 'citacao' ? "Escreva a citação aqui..." : "O que você está pensando?"}
-            className={`min-h-[150px] p-4 rounded-2xl bg-paper border-border/50 text-base leading-relaxed ${formData.kind === 'citacao' || formData.styles.isQuote ? 'hand italic' : ''} ${formData.styles.bold ? 'font-bold' : ''} ${formData.styles.italic ? 'italic' : ''}`}
+            className={`min-h-[200px] p-6 rounded-[2rem] bg-paper border-border/50 text-base leading-relaxed sketchbook-paper shadow-inner ${formData.kind === 'citacao' || formData.styles.isQuote ? 'hand italic text-lg' : ''} ${formData.styles.bold ? 'font-bold' : ''} ${formData.styles.italic ? 'italic' : ''} ${formData.styles.isHeading ? 'text-xl font-display' : ''} ${formData.styles.isList ? 'list-disc pl-8' : ''}`}
             value={formData.text}
             onChange={(e) => setFormData({...formData, text: e.target.value})}
           />
@@ -160,12 +187,12 @@ function NovoRegistro() {
           )}
         </section>
 
-        {/* Foto (Simulação) */}
+        {/* Foto (Real) */}
         <section className="space-y-3">
           <Label className="eyebrow">Adicionar Fotos e Imagens</Label>
           <div className="grid grid-cols-2 gap-3">
             {formData.images.map((img, i) => (
-              <div key={i} className="relative aspect-video rounded-2xl overflow-hidden border border-border/50 shadow-sm">
+              <div key={i} className="relative aspect-video rounded-3xl overflow-hidden border border-border/50 shadow-sm">
                 <img src={img} className="size-full object-cover" alt={`Upload ${i}`} />
                 <button 
                   onClick={() => setFormData(prev => ({ ...prev, images: prev.images.filter((_, idx) => idx !== i) }))}
@@ -175,18 +202,54 @@ function NovoRegistro() {
                 </button>
               </div>
             ))}
-            <label className="aspect-video rounded-2xl border-2 border-dashed border-border/50 flex flex-col items-center justify-center gap-2 text-muted-foreground hover:bg-accent/10 transition-colors cursor-pointer">
-              <Camera className="size-6 opacity-40" />
-              <span className="text-[0.6rem] font-bold uppercase tracking-wider">Upload</span>
+            <label className="aspect-video rounded-3xl border-2 border-dashed border-border/50 flex flex-col items-center justify-center gap-2 text-muted-foreground hover:bg-accent/10 transition-colors cursor-pointer group">
+              <div className="size-10 rounded-2xl bg-primary/5 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <Camera className="size-5 text-primary/40" />
+              </div>
+              <span className="text-[0.6rem] font-bold uppercase tracking-wider opacity-60">Upload</span>
               <input type="file" accept="image/*" className="sr-only" onChange={handleFileUpload} />
             </label>
           </div>
         </section>
 
-        <Button onClick={handleSave} className="w-full bg-primary text-primary-foreground py-6 rounded-2xl text-base font-bold flex items-center gap-2">
-          <Save className="size-5" />
-          Salvar Registro no Caderno
-        </Button>
+        {/* Stickers (Sketchbook Experience) */}
+        <section className="space-y-3 pb-4">
+          <Label className="eyebrow">Stickers Decorativos</Label>
+          <div className="flex flex-wrap gap-3 p-4 rounded-3xl bg-paper/50 border border-border/30">
+            {['✨', '❤️', '🌸', '📚', '📎', '📌', '⭐', '🍀', '🖋️', '🌈'].map((s) => (
+              <button 
+                key={s} 
+                onClick={() => addSticker(s)}
+                className="size-10 flex items-center justify-center text-xl rounded-xl bg-paper border border-border/50 active:scale-90 transition-transform shadow-sm hover:shadow-md"
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+          {formData.stickers.length > 0 && (
+            <div className="flex flex-wrap gap-3 mt-4 p-5 rounded-[2rem] bg-accent/10 border border-primary/10 relative overflow-hidden sketchbook-paper">
+               {formData.stickers.map((s, i) => (
+                 <div key={i} className="relative group animate-in zoom-in-50 duration-300">
+                   <span className="text-3xl drop-shadow-md select-none">{s}</span>
+                   <button 
+                     onClick={() => removeSticker(i)}
+                     className="absolute -top-2 -right-2 size-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
+                   >
+                     <X className="size-3" />
+                   </button>
+                 </div>
+               ))}
+            </div>
+          )}
+        </section>
+
+        <div className="flex gap-4 pt-4">
+          <Button onClick={() => navigate({ to: "/" })} variant="outline" className="flex-1 py-6 rounded-2xl">Cancelar</Button>
+          <Button onClick={handleSave} className="flex-1 bg-primary text-primary-foreground py-6 rounded-2xl text-base font-bold flex items-center gap-2">
+            <Save className="size-5" />
+            Salvar
+          </Button>
+        </div>
       </div>
     </div>
   );

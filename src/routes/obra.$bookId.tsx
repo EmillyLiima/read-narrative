@@ -122,7 +122,7 @@ function PaginaDaObra() {
       <section className="mt-10 px-5">
         <div className="flex items-center justify-between mb-6">
           <h3 className="eyebrow">Caderno de leitura</h3>
-          <Link to="/novo-registro" className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm active:scale-95 transition-transform">
+          <Link to="/novo-registro" search={{ bookId: book.id }} className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm active:scale-95 transition-transform">
             <Plus className="size-5" />
           </Link>
 
@@ -159,7 +159,7 @@ function PaginaDaObra() {
             entries.map((entry) => (
               <div key={entry.id} className="relative pl-10">
                 {/* Ponto da timeline */}
-                <div className="absolute left-0 top-1.5 size-[31px] -translate-x-1/2 rounded-full border-4 border-paper bg-accent flex items-center justify-center shadow-sm">
+                <div className="absolute left-0 top-1.5 size-[31px] -translate-x-1/2 rounded-full border-4 border-paper bg-accent flex items-center justify-center shadow-sm z-20">
                   {entry.kind === "nota" && <NotebookPen className="size-3 text-primary" />}
                   {entry.kind === "citacao" && <Quote className="size-3 text-primary" />}
                   {entry.kind === "memoria" && <Sparkles className="size-3 text-ember" />}
@@ -167,36 +167,69 @@ function PaginaDaObra() {
                   {entry.kind === "foto" && <Camera className="size-3 text-primary" />}
                 </div>
                 
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1 group">
                   <div className="flex items-center justify-between">
                     <span className="eyebrow text-[0.6rem]">{entryLabel[entry.kind]}</span>
                     <span className="text-[0.65rem] text-muted-foreground">{formatDate(entry.date)}</span>
                   </div>
-                    <div className="rounded-3xl bg-paper/80 p-5 border border-border/50 cover-shadow relative overflow-hidden">
-                      <div className="absolute top-0 right-0 p-2 opacity-5 pointer-events-none">
+                    <div className={cn(
+                      "rounded-[2rem] p-6 border border-border/40 soft-shadow relative overflow-hidden sketchbook-paper transition-all group-active:scale-[0.98]",
+                      entry.kind === 'resenha' ? 'bg-primary/5' : 'bg-paper/80'
+                    )}>
+                      {/* Decoração de Scrapbook */}
+                      <div className="absolute -top-2 -right-2 opacity-10 pointer-events-none rotate-12">
                         {entry.kind === "nota" && <NotebookPen className="size-16" />}
                         {entry.kind === "citacao" && <Quote className="size-16" />}
                         {entry.kind === "memoria" && <Sparkles className="size-16" />}
+                        {entry.kind === "resenha" && <Star className="size-16" />}
                       </div>
-                      <p className={cn(
+
+                      {entry.kind === 'resenha' && entry.rating && (
+                        <div className="mb-3 flex justify-between items-start">
+                          <Stars value={entry.rating} size={14} />
+                          {entry.styles?.isHeading && <div className="h-px bg-primary/20 flex-1 mx-4 mt-2" />}
+                        </div>
+                      )}
+
+                      <div className={cn(
                         "text-sm leading-relaxed text-foreground relative z-10",
-                        (entry.kind === "citacao" || entry.styles?.isQuote) && "hand italic text-base",
+                        (entry.kind === "citacao" || entry.styles?.isQuote) && "hand italic text-lg",
                         entry.styles?.bold && "font-bold",
-                        entry.styles?.italic && "italic"
+                        entry.styles?.italic && "italic",
+                        entry.styles?.isHeading && "font-display text-xl leading-tight mb-2",
+                        entry.styles?.isList && "list-disc pl-5"
                       )}>
                         {entry.text}
-                      </p>
+                      </div>
+
                       {entry.images && entry.images.length > 0 && (
-                        <div className="mt-4 grid grid-cols-1 gap-2 relative z-10">
+                        <div className={cn(
+                          "mt-5 grid gap-2 relative z-10",
+                          entry.images.length > 1 ? "grid-cols-2" : "grid-cols-1"
+                        )}>
                           {entry.images.map((img, i) => (
-                            <img key={i} src={img} className="rounded-xl w-full object-cover max-h-48 border border-border/30" alt="Registro" />
+                            <div key={i} className="relative aspect-square rounded-2xl overflow-hidden border border-border/20 shadow-sm rotate-1 first:-rotate-1">
+                              <img src={img} className="size-full object-cover" alt="Registro" />
+                            </div>
                           ))}
                         </div>
                       )}
+
+                      {entry.stickers && entry.stickers.length > 0 && (
+                        <div className="mt-4 flex flex-wrap gap-2 relative z-10">
+                          {entry.stickers.map((s, i) => (
+                            <span key={i} className="text-2xl drop-shadow-sm animate-in zoom-in-50 duration-500" style={{ animationDelay: `${i * 100}ms` }}>{s}</span>
+                          ))}
+                        </div>
+                      )}
+
                       {entry.page && (
-                        <p className="mt-4 text-[0.6rem] text-muted-foreground text-right font-bold uppercase tracking-widest relative z-10">
-                          p. {entry.page}
-                        </p>
+                        <div className="mt-5 flex items-center justify-end gap-2 relative z-10 opacity-40">
+                           <div className="h-px w-8 bg-current" />
+                           <p className="text-[0.6rem] font-bold uppercase tracking-widest">
+                             pág. {entry.page}
+                           </p>
+                        </div>
                       )}
                     </div>
                 </div>
