@@ -43,11 +43,21 @@ export const Route = createFileRoute("/obra/$bookId")({
 
 function PaginaDaObra() {
   const { bookId } = Route.useParams();
+  const search = useSearch({ from: '/obra/$bookId' });
   const { getBook, getUserBook, entriesFor, updateProgress, setStatus, rate, addToLibrary } = useTg();
   const book = getBook(bookId);
   const userBook = getUserBook(bookId);
   const entries = entriesFor(bookId);
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<'reading' | 'details' | 'journal'>(search.status || 'details');
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Sync tab with search param if changed externally
+  useEffect(() => {
+    if (search.status && search.status !== activeTab) {
+      setActiveTab(search.status);
+    }
+  }, [search.status]);
 
   if (!book) {
     return (
@@ -59,6 +69,11 @@ function PaginaDaObra() {
   }
 
   const p = userBook ? percent(book.pages, userBook.currentPage) : 0;
+
+  const handleTabChange = (tab: 'reading' | 'details' | 'journal') => {
+    setActiveTab(tab);
+    navigate({ search: { status: tab }, replace: true });
+  };
 
   return (
     <div className="pb-24">
