@@ -127,6 +127,12 @@ function NovoRegistro() {
             <Label className="eyebrow">Pensamentos</Label>
             <div className="flex gap-2">
               <button 
+                onClick={() => toggleStyle('isHeading')}
+                className={`p-2 rounded-lg border ${formData.styles.isHeading ? 'bg-primary text-primary-foreground border-primary' : 'bg-paper border-border/50'}`}
+              >
+                <span className="font-bold text-[0.6rem]">H</span>
+              </button>
+              <button 
                 onClick={() => toggleStyle('bold')}
                 className={`p-2 rounded-lg border ${formData.styles.bold ? 'bg-primary text-primary-foreground border-primary' : 'bg-paper border-border/50'}`}
               >
@@ -139,6 +145,12 @@ function NovoRegistro() {
                 <Italic className="size-3" />
               </button>
               <button 
+                onClick={() => toggleStyle('isList')}
+                className={`p-2 rounded-lg border ${formData.styles.isList ? 'bg-primary text-primary-foreground border-primary' : 'bg-paper border-border/50'}`}
+              >
+                <List className="size-3" />
+              </button>
+              <button 
                 onClick={() => toggleStyle('isQuote')}
                 className={`p-2 rounded-lg border ${formData.styles.isQuote ? 'bg-primary text-primary-foreground border-primary' : 'bg-paper border-border/50'}`}
               >
@@ -148,7 +160,7 @@ function NovoRegistro() {
           </div>
           <Textarea 
             placeholder={formData.kind === 'citacao' ? "Escreva a citação aqui..." : "O que você está pensando?"}
-            className={`min-h-[150px] p-4 rounded-2xl bg-paper border-border/50 text-base leading-relaxed ${formData.kind === 'citacao' || formData.styles.isQuote ? 'hand italic' : ''} ${formData.styles.bold ? 'font-bold' : ''} ${formData.styles.italic ? 'italic' : ''}`}
+            className={`min-h-[200px] p-6 rounded-[2rem] bg-paper border-border/50 text-base leading-relaxed sketchbook-paper shadow-inner ${formData.kind === 'citacao' || formData.styles.isQuote ? 'hand italic text-lg' : ''} ${formData.styles.bold ? 'font-bold' : ''} ${formData.styles.italic ? 'italic' : ''} ${formData.styles.isHeading ? 'text-xl font-display' : ''} ${formData.styles.isList ? 'list-disc pl-8' : ''}`}
             value={formData.text}
             onChange={(e) => setFormData({...formData, text: e.target.value})}
           />
@@ -175,7 +187,37 @@ function NovoRegistro() {
           )}
         </section>
 
-        {/* Foto (Simulação) */}
+        {/* Stickers (Sketchbook Experience) */}
+        <section className="space-y-3">
+          <Label className="eyebrow">Stickers Decorativos</Label>
+          <div className="flex flex-wrap gap-3 p-4 rounded-3xl bg-paper/50 border border-border/30">
+            {['✨', '❤️', '🌸', '📚', '📎', '📌', '⭐', '🍀'].map((s) => (
+              <button 
+                key={s} 
+                onClick={() => addSticker(s)}
+                className="size-10 flex items-center justify-center text-xl rounded-xl bg-paper border border-border/50 active:scale-90 transition-transform shadow-sm"
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+          {formData.stickers.length > 0 && (
+            <div className="flex flex-wrap gap-2 mt-4 p-4 rounded-3xl bg-accent/10 border border-primary/10 relative overflow-hidden">
+               <div className="absolute inset-0 opacity-5 pointer-events-none sketchbook-paper" />
+               {formData.stickers.map((s, i) => (
+                 <div key={i} className="relative group">
+                   <span className="text-2xl drop-shadow-sm">{s}</span>
+                   <button 
+                     onClick={() => removeSticker(i)}
+                     className="absolute -top-1 -right-1 size-4 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                   >
+                     <X className="size-2" />
+                   </button>
+                 </div>
+               ))}
+            </div>
+          )}
+        </section>
         <section className="space-y-3">
           <Label className="eyebrow">Adicionar Fotos e Imagens</Label>
           <div className="grid grid-cols-2 gap-3">
