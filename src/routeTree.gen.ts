@@ -15,6 +15,7 @@ import { Route as ClubesRouteImport } from './routes/clubes'
 import { Route as ComunidadeRouteImport } from './routes/comunidade'
 import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
 import { Route as DescobrirRouteImport } from './routes/descobrir'
+import { Route as EstatisticasRouteImport } from './routes/estatisticas'
 import { Route as NovaObraRouteImport } from './routes/nova-obra'
 import { Route as NovoRegistroRouteImport } from './routes/novo-registro'
 import { Route as OfensivaRouteImport } from './routes/ofensiva'
@@ -55,6 +56,11 @@ const ConfiguracoesRoute = ConfiguracoesRouteImport.update({
 const DescobrirRoute = DescobrirRouteImport.update({
   id: '/descobrir',
   path: '/descobrir',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EstatisticasRoute = EstatisticasRouteImport.update({
+  id: '/estatisticas',
+  path: '/estatisticas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NovaObraRoute = NovaObraRouteImport.update({
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/comunidade': typeof ComunidadeRoute
   '/configuracoes': typeof ConfiguracoesRoute
   '/descobrir': typeof DescobrirRoute
+  '/estatisticas': typeof EstatisticasRoute
   '/nova-obra': typeof NovaObraRoute
   '/novo-registro': typeof NovoRegistroRoute
   '/ofensiva': typeof OfensivaRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/comunidade': typeof ComunidadeRoute
   '/configuracoes': typeof ConfiguracoesRoute
   '/descobrir': typeof DescobrirRoute
+  '/estatisticas': typeof EstatisticasRoute
   '/nova-obra': typeof NovaObraRoute
   '/novo-registro': typeof NovoRegistroRoute
   '/ofensiva': typeof OfensivaRoute
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/comunidade': typeof ComunidadeRoute
   '/configuracoes': typeof ConfiguracoesRoute
   '/descobrir': typeof DescobrirRoute
+  '/estatisticas': typeof EstatisticasRoute
   '/nova-obra': typeof NovaObraRoute
   '/novo-registro': typeof NovoRegistroRoute
   '/ofensiva': typeof OfensivaRoute
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/comunidade'
     | '/configuracoes'
     | '/descobrir'
+    | '/estatisticas'
     | '/nova-obra'
     | '/novo-registro'
     | '/ofensiva'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/comunidade'
     | '/configuracoes'
     | '/descobrir'
+    | '/estatisticas'
     | '/nova-obra'
     | '/novo-registro'
     | '/ofensiva'
@@ -218,6 +229,7 @@ export interface FileRouteTypes {
     | '/comunidade'
     | '/configuracoes'
     | '/descobrir'
+    | '/estatisticas'
     | '/nova-obra'
     | '/novo-registro'
     | '/ofensiva'
@@ -238,6 +250,7 @@ export interface RootRouteChildren {
   ComunidadeRoute: typeof ComunidadeRoute
   ConfiguracoesRoute: typeof ConfiguracoesRoute
   DescobrirRoute: typeof DescobrirRoute
+  EstatisticasRoute: typeof EstatisticasRoute
   NovaObraRoute: typeof NovaObraRoute
   NovoRegistroRoute: typeof NovoRegistroRoute
   OfensivaRoute: typeof OfensivaRoute
@@ -292,6 +305,13 @@ declare module '@tanstack/react-router' {
       path: '/descobrir'
       fullPath: '/descobrir'
       preLoaderRoute: typeof DescobrirRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/estatisticas': {
+      id: '/estatisticas'
+      path: '/estatisticas'
+      fullPath: '/estatisticas'
+      preLoaderRoute: typeof EstatisticasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/nova-obra': {
@@ -392,6 +412,7 @@ const rootRouteChildren: RootRouteChildren = {
   ComunidadeRoute: ComunidadeRoute,
   ConfiguracoesRoute: ConfiguracoesRoute,
   DescobrirRoute: DescobrirRoute,
+  EstatisticasRoute: EstatisticasRoute,
   NovaObraRoute: NovaObraRoute,
   NovoRegistroRoute: NovoRegistroRoute,
   OfensivaRoute: OfensivaRoute,

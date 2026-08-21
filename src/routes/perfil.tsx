@@ -77,9 +77,12 @@ function Perfil() {
               )}
             </div>
           </div>
-          <div className="absolute -bottom-1 -right-1 flex size-9 items-center justify-center rounded-full bg-paper shadow-lg border border-border/40">
+          <Link to="/ofensiva" className="absolute -bottom-1 -right-1 flex size-9 items-center justify-center rounded-full bg-paper shadow-lg border border-border/40 active:scale-95 transition-transform">
             <Flame className="size-5 fill-ember text-ember" />
-          </div>
+            <span className="absolute -top-1 -right-1 bg-ember text-white text-[0.55rem] font-bold size-4 rounded-full flex items-center justify-center border border-paper shadow-sm">
+              {reader.streak}
+            </span>
+          </Link>
         </div>
         
         <h1 className="title-2xl mb-1">{reader.name}</h1>
@@ -118,7 +121,7 @@ function Perfil() {
           <span className="text-2xl font-display text-foreground">{userBooksLidos.length}</span>
           <span className="text-[0.6rem] text-muted-foreground uppercase tracking-widest font-bold mt-1">Livros lidos</span>
         </Link>
-        <Link to="/perfil" className="flex flex-col items-center justify-center rounded-3xl bg-paper p-5 border border-border/50 shadow-sm active:scale-[0.98] transition-all">
+        <Link to="/estatisticas" className="flex flex-col items-center justify-center rounded-3xl bg-paper p-5 border border-border/50 shadow-sm active:scale-[0.98] transition-all">
           <span className="text-2xl font-display text-foreground">{paginasLidasCalculadas.toLocaleString('pt-BR')}</span>
           <span className="text-[0.6rem] text-muted-foreground uppercase tracking-widest font-bold mt-1">Páginas lidas</span>
         </Link>
