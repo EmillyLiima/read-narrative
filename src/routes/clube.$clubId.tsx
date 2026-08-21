@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
 import { ArrowLeft, MessageSquare, Send, Users, ShieldAlert, Info, Lock, BookOpen, ChevronRight, MessageCircle } from "lucide-react";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -16,15 +16,22 @@ export const Route = createFileRoute("/clube/$clubId")({
 function ClubeView() {
   const { clubId } = Route.useParams();
   const navigate = useNavigate();
-  const { clubs, reader, getBook, getUserBook, joinClub, leaveClub, discussions: allDiscussions } = useTg();
+  const { clubs, reader, getBook, getUserBook, joinClub, leaveClub, discussions: allDiscussions, isAuthenticated } = useTg();
   const club = clubs.find(c => c.id === clubId);
   const book = club ? getBook(club.bookId) : null;
   const userBook = club ? getUserBook(club.bookId) : null;
   const [msg, setMsg] = useState("");
   const [activeTab, setActiveTab] = useState<'chat' | 'discussao'>('chat');
 
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate({ to: "/auth/login" });
+    }
+  }, [isAuthenticated, navigate]);
+
   const discussions = useMemo(() => allDiscussions.filter(d => d.clubId === clubId), [allDiscussions, clubId]);
 
+  if (!isAuthenticated) return null;
   if (!club) return null;
 
   const userProgress = (book && userBook) ? (userBook.currentPage / book.pages) * 100 : 0;
