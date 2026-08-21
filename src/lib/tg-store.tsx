@@ -345,18 +345,23 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
         }));
         return id;
       },
-      followUser: (userId) =>
-        setState((s) => ({
-          ...s,
-          followingIds: [...s.followingIds, userId],
-          reader: { ...s.reader, following: s.reader.following + 1 },
-        })),
-      unfollowUser: (userId) =>
+      followUser: (userId) => {
+        setState((s) => {
+          if (s.followingIds.includes(userId)) return s;
+          return {
+            ...s,
+            followingIds: [...s.followingIds, userId],
+            reader: { ...s.reader, following: s.reader.following + 1 },
+          };
+        });
+      },
+      unfollowUser: (userId) => {
         setState((s) => ({
           ...s,
           followingIds: s.followingIds.filter((id) => id !== userId),
           reader: { ...s.reader, following: Math.max(0, s.reader.following - 1) },
-        })),
+        }));
+      },
       updateReader: (data) =>
         setState((s) => ({
           ...s,
