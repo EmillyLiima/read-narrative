@@ -220,6 +220,7 @@ export const seedUserBooks: UserBook[] = [
     currentPage: 218,
     isFavorite: true,
     personalCategories: ["Favoritos", "Ficção Científica"],
+    userId: "u0",
   },
   {
     bookId: "kioto",
@@ -227,6 +228,7 @@ export const seedUserBooks: UserBook[] = [
     currentPage: 64,
     isFavorite: false,
     personalCategories: ["Mangás"],
+    userId: "u0",
   },
   {
     bookId: "farol",
@@ -234,6 +236,7 @@ export const seedUserBooks: UserBook[] = [
     currentPage: 0,
     isFavorite: false,
     personalCategories: ["Suspense"],
+    userId: "u0",
   },
   {
     bookId: "jardim",
@@ -242,6 +245,7 @@ export const seedUserBooks: UserBook[] = [
     rating: 5,
     isFavorite: true,
     personalCategories: ["Favoritos"],
+    userId: "u0",
   },
 ];
 
