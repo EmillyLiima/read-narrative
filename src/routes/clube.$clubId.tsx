@@ -1,18 +1,67 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
-import { ArrowLeft, MessageSquare, Send, Users, ShieldAlert, Info, Lock, BookOpen, ChevronRight, MessageCircle } from "lucide-react";
+import { ArrowLeft, MessageSquare, Send, Users, ShieldAlert, Info, Lock, BookOpen, ChevronRight, MessageCircle, Edit2, Trash2 } from "lucide-react";
 import { ClubeAdminView } from "@/components/tg/ClubeAdminView";
 import { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/clube/$clubId")({
   component: ClubeView,
 });
+
+function DiscussionForm({ initialData, onSubmit }: { initialData?: any, onSubmit: (data: any) => void }) {
+  const [data, setData] = useState(initialData || { title: "", text: "", unlockAtPercent: 0 });
+  
+  return (
+    <div className="space-y-4 py-4">
+      <div className="space-y-1.5">
+        <label className="text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground ml-1">Título</label>
+        <Input 
+          value={data.title} 
+          onChange={e => setData((d: any) => ({ ...d, title: e.target.value }))}
+          placeholder="Ex: Capítulos 1-5"
+        />
+      </div>
+      <div className="space-y-1.5">
+        <label className="text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground ml-1">Descrição</label>
+        <Textarea 
+          value={data.text} 
+          onChange={e => setData((d: any) => ({ ...d, text: e.target.value }))}
+          placeholder="Sobre o que vamos conversar?"
+        />
+      </div>
+      <div className="space-y-1.5">
+        <label className="text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground ml-1">Desbloquear em (%)</label>
+        <Input 
+          type="number"
+          min="0"
+          max="100"
+          value={data.unlockAtPercent} 
+          onChange={e => setData((d: any) => ({ ...d, unlockAtPercent: parseInt(e.target.value) || 0 }))}
+        />
+      </div>
+      <Button 
+        onClick={() => onSubmit(data)}
+        className="w-full rounded-xl py-6 font-bold bg-primary text-primary-foreground"
+      >
+        Salvar Discussão
+      </Button>
+    </div>
+  );
+}
 
 function ClubeView() {
   const { clubId } = Route.useParams();
@@ -339,6 +388,26 @@ function ClubeView() {
                 <Info className="size-4" />
                 Administrar Clube
               </button>
+              
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground rounded-xl py-6 font-bold transition-all active:scale-[0.98]">
+                    <MessageCircle className="size-4" />
+                    Criar Nova Discussão
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="rounded-3xl w-[90%] max-w-[400px]">
+                  <DialogHeader>
+                    <DialogTitle className="text-center font-display text-xl">Nova Discussão</DialogTitle>
+                  </DialogHeader>
+                  <DiscussionForm 
+                    onSubmit={(data) => {
+                      addDiscussion(club.id, data);
+                      toast.success("Discussão criada com sucesso!");
+                    }} 
+                  />
+                </DialogContent>
+              </Dialog>
             </div>
           )}
         </section>
