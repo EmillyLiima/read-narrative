@@ -24,10 +24,13 @@ export type Entry = {
   page?: number | undefined;
   rating?: number | undefined;
   images?: string[];
+  stickers?: string[];
   styles?: {
     bold?: boolean;
     italic?: boolean;
     isQuote?: boolean;
+    isList?: boolean;
+    isHeading?: boolean;
   };
 };
 
