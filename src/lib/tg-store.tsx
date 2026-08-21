@@ -218,6 +218,8 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
             }
           }
 
+          const currentPercent = Math.round((clamped / book.pages) * 100);
+
           return {
             ...s,
             reader: {
@@ -225,16 +227,24 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
               lastRead: today,
               streak: newStreak,
               bestStreak: Math.max(s.reader.bestStreak, newStreak),
-              dailyGoalProgress: isNewDayOfActivity ? pagesReadToday : s.reader.dailyGoalProgress + pagesReadToday,
+              dailyGoalProgress: isNewDayOfActivity ? Math.max(0, pagesReadToday) : s.reader.dailyGoalProgress + pagesReadToday,
             },
             userBooks: s.userBooks.map((ub) => 
-              ub.bookId === bookId ? { 
+              ub.bookId === bookId && ub.userId === s.reader.id ? { 
                 ...ub, 
                 currentPage: clamped, 
                 status: newStatus,
-                finishedAt: newStatus === "lido" ? new Date().toISOString() : ub.finishedAt 
+                finishedAt: newStatus === "lido" && ub.status !== "lido" ? new Date().toISOString() : ub.finishedAt 
               } : ub
             ),
+            clubs: s.clubs.map(c => 
+              c.bookId === bookId ? {
+                ...c,
+                members: c.members.map(m => 
+                  m.userId === s.reader.id ? { ...m, percent: currentPercent } : m
+                )
+              } : c
+            )
           };
         });
 
@@ -242,18 +252,39 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
         if (newStatus === "lido" && userBook.status !== "lido") {
           value.addActivity(state.reader.id, "finished_reading", bookId, undefined, { bookTitle: book.title });
         } else if (pagesReadToday > 0) {
+          // Apenas registra atividade se o progresso for significativo ou o primeiro do dia
           value.addActivity(state.reader.id, "updated_progress", bookId, undefined, { bookTitle: book.title, progress: clamped });
         }
       },
       setStatus: (bookId, status) => {
+        const book = state.books.find(b => b.id === bookId);
         const userBook = state.userBooks.find((ub) => ub.bookId === bookId && ub.userId === state.reader.id);
-        if (!userBook) return;
+        if (!userBook || !book) return;
         
-        patchUserBook(bookId, { 
-          status,
-          startedAt: status === "lendo" && !userBook.startedAt ? new Date().toISOString() : userBook.startedAt,
-          finishedAt: status === "lido" ? new Date().toISOString() : userBook.finishedAt,
-        });
+        const isLido = status === "lido";
+        const newPage = isLido ? book.pages : (userBook.currentPage === book.pages ? 0 : userBook.currentPage);
+        const currentPercent = Math.round((newPage / book.pages) * 100);
+
+        setState(s => ({
+          ...s,
+          userBooks: s.userBooks.map((ub) => 
+            ub.bookId === bookId && ub.userId === s.reader.id ? { 
+              ...ub, 
+              status,
+              currentPage: newPage,
+              startedAt: status === "lendo" && !ub.startedAt ? new Date().toISOString() : ub.startedAt,
+              finishedAt: isLido && ub.status !== "lido" ? new Date().toISOString() : ub.finishedAt,
+            } : ub
+          ),
+          clubs: s.clubs.map(c => 
+            c.bookId === bookId ? {
+              ...c,
+              members: c.members.map(m => 
+                m.userId === s.reader.id ? { ...m, percent: currentPercent } : m
+              )
+            } : c
+          )
+        }));
       },
       rate: (bookId, rating) => {
         patchUserBook(bookId, { rating });

@@ -1,495 +1,203 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect, useMemo } from "react";
 
-/*
-# TRILHA DE LEITURA — PROMPT 9
+# TRILHA DE LEITURA — PROMPT 9B
 
-## INTEGRAÇÃO GERAL DOS DADOS
+## SINCRONIZAÇÃO REAL DO PROGRESSO
 
-Nesta etapa NÃO criar novas funcionalidades grandes e NÃO redesenhar o aplicativo. O objetivo é fazer todas as funcionalidades existentes funcionarem como UM único sistema.
+Esta etapa deve integrar o progresso de leitura entre as funcionalidades existentes.
 
-Mantenha o visual atual e o mobile-first.
+IMPORTANTE:
 
-### 1. FONTE ÚNICA DE DADOS
+O Prompt 9A foi concluído com sucesso e não quebrou o aplicativo. PRESERVE esse estado.
 
-Uma informação deve existir uma única vez e ser reutilizada pelo aplicativo.
+NÃO recrie o Store.
 
-Book = obra global.
+NÃO altere a identidade visual.
 
-UserBook = relação do usuário com a obra.
+NÃO redesenhe telas.
 
-Uma obra cadastrada deve poder ser encontrada por outros usuários sem criar cópias desnecessárias.
+NÃO remova funcionalidades.
 
-Book deve conter dados globais como:
+NÃO altere o funcionamento do Caderno, Clubes, Comunidade ou Perfil além do necessário para sincronizar os dados.
 
-- id
+Antes de editar, leia as implementações atuais e reutilize as funções existentes.
 
-- título
+## 1. FONTE ÚNICA DO PROGRESSO
 
-- autor
+O progresso pessoal de cada livro deve ser armazenado no UserBook do usuário atual.
 
-- capa
+Utilize os dados já existentes para:
 
-- páginas
+- página atual;
 
-- gênero
+- total de páginas;
 
-- sinopse
+- porcentagem;
 
-UserBook deve conter:
+- status: Quero ler, Lendo ou Lido;
 
-- userId
+- data de início;
 
-- bookId
+- data de conclusão, quando aplicável.
 
-- status
+Evite manter diferentes valores de progresso para a mesma relação usuário/obra.
 
-- progresso
+## 2. ATUALIZAÇÃO DO PROGRESSO
 
-- página atual
+Quando o usuário alterar a página atual ou porcentagem:
 
-- favorita
+- atualizar o UserBook;
 
-- categorias pessoais
+- recalcular a porcentagem quando necessário;
 
-- avaliação
+- atualizar imediatamente a interface;
 
-- data de início
+- persistir no localStorage;
 
-- data de conclusão
+- manter o valor após recarregar o aplicativo.
 
-### 2. CADERNO
+Se o usuário atingir 100% ou marcar "Terminei o livro":
 
-Cada Entry deve possuir userId e bookId.
+- mudar o status para Lido;
 
-O registro criado por um usuário não pode aparecer no Caderno privado de outro.
+- registrar a conclusão;
 
-Ao criar registro pelo "+" da obra:
+- preservar todo o histórico existente.
 
-→ passar automaticamente o bookId.
+Não alterar automaticamente livros que não pertencem ao usuário atual.
 
-Salvar, editar e excluir devem atualizar o Store e persistir os dados.
+## 3. BIBLIOTECA
 
-### 3. PROGRESSO
+A Biblioteca deve utilizar o mesmo UserBook.
 
-UserBook deve ser a fonte principal do progresso.
+Quando o progresso for alterado em:
 
-Se o usuário atualizar "página 120 de 300", isso deve refletir automaticamente em:
-
-- Biblioteca
-
-- página da obra
-
-- Caderno, quando aplicável
-
-- Clubes
-
-- jornada coletiva
-
-- Perfil
-
-- Ofensiva
-
-- Estatísticas
-
-Não criar progressos independentes para cada tela.
-
-### 4. CLUBES
-
-Clubes devem utilizar a mesma Book global.
-
-Cada membro possui seu próprio UserBook.
-
-A jornada coletiva deve calcular o progresso dos membros a partir desses dados.
-
-Não criar um progresso separado exclusivamente para o clube.
-
-### 5. SPOILERS
-
-Discussões devem possuir:
-
-- clubId
-
-- autor
-
-- conteúdo
-
-- capítulo/página
-
-- unlockAtPercent
-
-Comparar unlockAtPercent com o progresso real do UserBook.
-
-Abaixo do progresso necessário:
-
-→ discussão bloqueada.
-
-Acima:
-
-→ discussão liberada.
-
-A regra deve funcionar em todas as visualizações de discussões.
-
-### 6. SEGUIDORES
-
-Follow deve utilizar:
-
-- followerId
-
-- followingId
-
-Ao seguir:
-
-→ atualizar seguidores e seguindo;
-
-→ atividades públicas da pessoa passam a aparecer na Comunidade.
-
-Ao deixar de seguir:
-
-→ atualizar tudo.
-
-Não manter números independentes que possam ficar inconsistentes.
-
-### 7. COMUNIDADE
-
-O feed deve utilizar atividades reais.
-
-Exemplos:
-
-- começou a ler;
-
-- atualizou progresso;
-
-- terminou livro;
-
-- criou resenha;
-
-- entrou em clube.
-
-O feed personalizado deve priorizar usuários seguidos.
-
-Não usar atividades fictícias apenas para preencher a tela.
-
-### 8. PERFIL
-
-Todos os números devem ser calculados pelos dados reais:
-
-Seguidores → Follow.
-
-Seguindo → Follow.
-
-Lidos → UserBooks concluídos.
-
-Páginas → progresso real.
-
-Clubes → ClubMembers.
-
-Ofensiva → atividades de leitura.
-
-Não utilizar números hardcoded.
-
-### 9. ESTATÍSTICAS
-
-Revisar os cálculos de:
-
-- livros lidos;
-
-- páginas;
-
-- livros por mês;
-
-- páginas por mês;
-
-- gêneros;
-
-- autores;
-
-- melhor ofensiva;
-
-- ofensiva atual.
-
-Não gerar números aleatórios.
-
-Evitar contar a mesma página duas vezes apenas porque o usuário atualizou o progresso.
-
-### 10. OFENSIVA
-
-A ofensiva deve utilizar as mesmas atividades de leitura do restante do aplicativo.
-
-Várias ações no mesmo dia = apenas 1 dia de leitura.
-
-Manter:
-
-- ofensiva atual;
-
-- melhor ofensiva;
-
-- calendário;
-
-- meta diária.
-
-Não criar uma segunda lógica de ofensiva.
-
-### 11. DESCOBRIR
-
-As seções de populares e mais lidos devem utilizar dados reais.
-
-Se vários usuários adicionarem uma obra:
-
-→ ela pode aparecer como popular.
-
-Se vários estiverem lendo:
-
-→ pode aparecer como mais lida.
-
-Obras recém-cadastradas podem aparecer em novidades.
-
-Não utilizar livros fictícios apenas para preencher a interface.
-
-### 12. RECOMENDAÇÕES
-
-Utilizar dados reais do usuário, como:
-
-- gêneros;
-
-- categorias;
-
-- biblioteca;
-
-- histórico de leitura.
-
-Evitar recomendar repetidamente obras que o usuário já possui.
-
-### 13. AUTENTICAÇÃO E PRIVACIDADE
-
-Usuário A não pode editar ou excluir dados privados do usuário B.
-
-Garantir isolamento para:
+- página da obra;
 
 - Caderno;
 
-- UserBooks;
+- qualquer outro local que já permita atualização;
 
-- Perfil;
+a Biblioteca deve refletir imediatamente:
 
-- atividades privadas;
+- progresso;
 
-- configurações.
+- página;
 
-Dados públicos, como perfil e atividades públicas, podem aparecer conforme as regras existentes.
+- status.
 
-### 14. PERSISTÊNCIA
+Não criar uma segunda fonte de progresso.
 
-Revisar o localStorage/Store atual.
+## 4. PERFIL E ESTATÍSTICAS
 
-Ao:
+Os números existentes do Perfil e da área de Estatísticas devem utilizar os dados reais do usuário atual.
 
-- navegar;
+Atualizar automaticamente quando houver mudanças em:
 
-- atualizar a página;
+- livros lidos;
 
-- fechar e abrir novamente;
+- páginas lidas;
 
-os dados não devem desaparecer.
+- livros em andamento;
 
-Não manter dados importantes somente em estado local temporário.
+- gêneros;
 
-Manter a estrutura preparada para futura migração para backend real.
+- datas de leitura.
 
-### 15. IDS
+Preserve os gráficos e o layout atuais.
 
-Todos os objetos persistidos devem possuir IDs únicos.
+Não criar novos gráficos nesta etapa.
 
-Nunca utilizar índice do array como ID.
+## 5. OFENSIVA
 
-Garantir IDs para:
+A Ofensiva deve considerar registros reais de leitura.
 
-- usuários;
+Quando o usuário registrar atividade de leitura em um dia, esse dia poderá contribuir para a ofensiva.
 
-- obras;
+Não conte simplesmente a atualização do progresso como vários dias diferentes.
 
-- UserBooks;
+Evite duplicar o mesmo dia.
 
-- Entries;
+Se já existir uma estrutura de histórico de leitura, utilize-a.
 
-- clubes;
+Preserve a interface atual da Ofensiva.
 
-- membros;
+## 6. CLUBES
 
-- discussões;
+Quando o usuário estiver participando de um clube que possui o mesmo livro:
 
-- comentários;
+- o progresso individual deve ser obtido do UserBook;
 
-- follows;
+- a posição do usuário na leitura coletiva deve ser atualizada;
 
-- atividades.
+- as discussões devem continuar respeitando o progresso individual e a proteção contra spoilers.
 
-### 16. SINCRONIZAÇÃO
+Não revelar automaticamente discussões de capítulos ainda não alcançados.
 
-Quando o usuário terminar um livro:
+Não alterar o design dos clubes.
 
-Biblioteca
+## 7. CADERNO
 
-→ status "Lido".
+Os registros do Caderno continuam vinculados ao usuário e ao livro.
 
-Perfil
+Não transformar cada registro em uma alteração obrigatória de progresso.
 
-→ livros lidos atualizado.
+O usuário pode escrever uma memória, resenha, citação ou outro registro sem necessariamente avançar a leitura.
 
-Estatísticas
+Caso já exista uma ação específica de atualizar progresso no Caderno, ela deve utilizar o mesmo UserBook.
 
-→ livro concluído atualizado.
+## 8. ATIVIDADES
 
-Gêneros
+Quando já existir uma estrutura de atividades, utilize-a para registrar ações relevantes, como:
 
-→ distribuição atualizada.
+- começou a ler um livro;
 
-Comunidade
+- atualizou significativamente o progresso;
 
-→ atividade criada.
+- terminou um livro.
 
-Ofensiva
+Evite criar uma atividade a cada pequena alteração de página.
 
-→ atividade do dia registrada.
+Preserve atividades e seeds existentes.
 
-Clube
+## 9. TESTES
 
-→ progresso coletivo atualizado, caso participe.
+Depois da implementação, teste:
 
-Tudo deve atualizar sem exigir recarregar a página.
+1. Abrir um livro.
 
-### 17. BOTÕES E NAVEGAÇÃO
+2. Alterar a página.
 
-Verificar se funcionam:
+3. Verificar a porcentagem.
 
-- adicionar obra;
+4. Ir para Biblioteca.
 
-- abrir obra;
+5. Confirmar o mesmo progresso.
 
-- atualizar progresso;
+6. Abrir Perfil/Estatísticas.
 
-- abrir Caderno;
+7. Confirmar que os números foram atualizados.
 
-- criar registro;
+8. Verificar Ofensiva.
 
-- criar clube;
+9. Se o livro estiver em um clube, verificar o progresso coletivo.
 
-- entrar em clube;
+10. Recarregar a página e confirmar que o progresso permanece.
 
-- criar discussão;
+11. Marcar um livro como concluído e confirmar o status Lido.
 
-- seguir;
+## REGRA FINAL
 
-- deixar de seguir;
+Faça alterações pequenas e compatíveis com o código atual.
 
-- seguidores;
+Se uma funcionalidade já estiver funcionando corretamente, NÃO a reescreva.
 
-- seguindo;
+Se encontrar uma estrutura duplicada de progresso, prefira adaptar a estrutura existente em vez de criar outra.
 
-- editar perfil;
+Se houver risco de quebrar uma funcionalidade existente, pare e informe o problema em vez de fazer uma grande refatoração.
 
-- configurações;
-
-- sair;
-
-- Ofensiva;
-
-- Estatísticas;
-
-- busca;
-
-- filtros.
-
-Nenhum botão importante deve ser apenas visual.
-
-### 18. ESTADOS VAZIOS
-
-Não usar dados falsos para preencher telas.
-
-Quando não houver:
-
-- livros;
-
-- atividades;
-
-- clubes;
-
-- seguidores;
-
-- estatísticas;
-
-mostrar uma mensagem apropriada e uma ação para começar.
-
-### 19. TESTE PRINCIPAL
-
-Testar este fluxo:
-
-Usuário A cria uma obra.
-
-→ Usuário B encontra a mesma obra.
-
-→ B adiciona à biblioteca.
-
-→ A começa a leitura.
-
-→ B começa com outro progresso.
-
-→ A cria clube com essa obra.
-
-→ B entra no clube.
-
-→ comparar progressos.
-
-→ criar discussão desbloqueada em 50%.
-
-→ usuário abaixo de 50% não vê o conteúdo.
-
-→ usuário acima de 50% vê.
-
-→ A segue B.
-
-→ B cria atividade.
-
-→ atividade aparece para A.
-
-→ B deixa de ser seguido.
-
-→ novas atividades não aparecem.
-
-→ A termina o livro.
-
-→ conferir Biblioteca, Perfil, Estatísticas, Ofensiva, Comunidade e Clube.
-
-Corrigir qualquer inconsistência.
-
-### REGRA FINAL
-
-Esta etapa é uma AUDITORIA E INTEGRAÇÃO.
-
-Se houver duas estruturas fazendo a mesma coisa:
-
-→ consolidar em uma.
-
-Se houver números hardcoded:
-
-→ substituir por dados reais.
-
-Se houver botão sem ação:
-
-→ conectar.
-
-Se dados desaparecerem:
-
-→ corrigir persistência.
-
-Se dados de um usuário aparecerem para outro:
-
-→ corrigir isolamento.
-
-NÃO fazer reformulação visual nesta etapa.
-
-Preservar todas as funcionalidades já existentes.
-*/
+Ao terminar, informe exatamente quais arquivos foram alterados e quais fluxos foram testados.
 
 import { ArrowRight, Flame, NotebookPen, Sparkles, Quote, Star } from "lucide-react";
 import { Cover, ProgressBar } from "@/components/tg/BookBits";
