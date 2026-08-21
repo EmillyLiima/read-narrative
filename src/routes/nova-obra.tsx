@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, Plus, Image as ImageIcon, X } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { genres, statusLabel, workKinds, type BookStatus, type WorkKind } from "@/lib/tg-data";
 import { useTg } from "@/lib/tg-store";
@@ -24,8 +24,17 @@ const field =
   "h-12 w-full rounded-2xl border border-border/50 bg-paper px-4 text-sm outline-none placeholder:text-muted-foreground/50 focus:border-primary/50 transition-all shadow-sm";
 
 function NovaObra() {
-  const { addBook, addToLibrary, userCategories, customGenres, addGenre, addCategory } = useTg();
+  const { addBook, addToLibrary, userCategories, customGenres, addGenre, addCategory, isAuthenticated } = useTg();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate({ to: "/auth/login" });
+    }
+  }, [isAuthenticated, navigate]);
+
+  if (!isAuthenticated) return null;
+
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [pages, setPages] = useState("");

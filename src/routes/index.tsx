@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 
 /*
@@ -24,8 +24,14 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  beforeLoad: ({ context, location }) => {
+    // Note: In TanStack Router, we check auth state here or in the component.
+    // Since we're using a simulated provider, we'll stick to the component useEffect 
+    // to avoid context issues during the build/prerender phase.
+  },
   component: Inicio,
 });
+
 
 function useSaudacao() {
   const [saudacao, setSaudacao] = useState("");
@@ -40,12 +46,22 @@ function useSaudacao() {
 }
 
 function Inicio() {
-  const { reader, books, userBooks, entries } = useTg();
+  const { isAuthenticated, reader, books, userBooks, entries } = useTg();
+  const navigate = useNavigate();
   const saudacao = useSaudacao();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate({ to: "/auth/login" });
+    }
+  }, [isAuthenticated, navigate]);
+
+  if (!isAuthenticated) return null;
 
   const ubAtual = userBooks.find((ub) => ub.status === "lendo");
   const atual = ubAtual ? books.find(b => b.id === ubAtual.bookId) : null;
   const p = (atual && ubAtual) ? percent(atual.pages, ubAtual.currentPage) : 0;
+
 
   return (
     <div className="flex flex-col gap-8">

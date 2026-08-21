@@ -1,6 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+
 import { BookRow } from "@/components/tg/BookBits";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { statusLabel, type BookStatus } from "@/lib/tg-data";
@@ -24,8 +25,18 @@ export const Route = createFileRoute("/biblioteca")({
 const abas: BookStatus[] = ["lendo", "quero-ler", "lido"];
 
 function Biblioteca() {
-  const { books, userBooks } = useTg();
+  const { books, userBooks, isAuthenticated } = useTg();
   const [aba, setAba] = useState<BookStatus | "todos">("lendo");
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate({ to: "/auth/login" });
+    }
+  }, [isAuthenticated, navigate]);
+
+  if (!isAuthenticated) return null;
+
   
   const filteredUserBooks = userBooks.filter((ub) => {
     if (aba === "todos") return true;

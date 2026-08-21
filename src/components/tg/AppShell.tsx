@@ -13,6 +13,18 @@ const tabs = [
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isAuthRoute = pathname.startsWith("/auth") || pathname === "/landing"; // Assumindo uma rota de landing futura
+
+  if (isAuthRoute) {
+    return (
+      <div className="min-h-screen bg-accent/40 md:py-8">
+        <div className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col bg-background md:min-h-[860px] md:rounded-[2rem] md:soft-shadow">
+          <main className="flex-1">{children}</main>
+        </div>
+      </div>
+    );
+  }
+
 
   return (
     <div className="min-h-screen bg-accent/40 md:py-8">

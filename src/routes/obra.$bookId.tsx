@@ -44,11 +44,20 @@ export const Route = createFileRoute("/obra/$bookId")({
 function PaginaDaObra() {
   const { bookId } = Route.useParams();
   const search = Route.useSearch();
-  const { getBook, getUserBook, entriesFor, updateProgress, setStatus, rate, addToLibrary } = useTg();
+  const { getBook, getUserBook, entriesFor, updateProgress, setStatus, rate, addToLibrary, isAuthenticated } = useTg();
   const book = getBook(bookId);
   const userBook = getUserBook(bookId);
   const entries = entriesFor(bookId);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate({ to: "/auth/login" });
+    }
+  }, [isAuthenticated, navigate]);
+
+  if (!isAuthenticated) return null;
+
   const [activeTab, setActiveTab] = useState<'reading' | 'details' | 'journal'>(search.status || 'details');
   const scrollRef = useRef<HTMLDivElement>(null);
 

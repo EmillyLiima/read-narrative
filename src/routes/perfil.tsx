@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
+import { useEffect } from "react";
+
 import { BookRow, Cover } from "@/components/tg/BookBits";
 import { Flame, BookOpen, Trophy, Settings, ChevronRight, Edit3, LogOut, Users, BookMarked, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,11 +30,25 @@ export const Route = createFileRoute("/perfil")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  beforeLoad: ({ context, location }) => {
+    // Auth logic in component
+  },
   component: Perfil,
 });
 
+
 function Perfil() {
-  const { reader, books, userBooks, clubs, logout, entries } = useTg();
+  const { reader, books, userBooks, clubs, logout, entries, isAuthenticated } = useTg();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate({ to: "/auth/login" });
+    }
+  }, [isAuthenticated, navigate]);
+
+  if (!isAuthenticated) return null;
+
   
   const userBooksLidos = useMemo(() => userBooks.filter(ub => ub.status === "lido"), [userBooks]);
   const userBooksLendo = useMemo(() => userBooks.filter(ub => ub.status === "lendo"), [userBooks]);
@@ -65,8 +81,9 @@ function Perfil() {
   const livrosNoAno = userBooksLidos.length;
 
   return (
-    <div className="pb-32">
+    <div className="pb-32 bg-background min-h-screen">
       <header className="px-5 pt-10 pb-6 flex flex-col items-center text-center">
+
         <div className="relative mb-4 group">
           <div className="size-28 rounded-[2.5rem] bg-paper border-4 border-background p-1 shadow-xl overflow-hidden transition-transform active:scale-95">
             <div className="size-full rounded-[2rem] bg-accent/50 flex items-center justify-center text-3xl font-bold text-primary overflow-hidden">
@@ -298,7 +315,7 @@ function Perfil() {
         </AlertDialog>
         
         <p className="text-[0.6rem] text-center text-muted-foreground/40 uppercase tracking-widest font-bold pb-10">
-          Trilha de Leitura v1.0.4
+          Trilha de Leitura v1.0.8
         </p>
       </section>
     </div>

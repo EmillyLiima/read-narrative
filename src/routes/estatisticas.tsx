@@ -1,7 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
+
 import { 
   TrendingUp, 
   Book, 
@@ -19,8 +20,18 @@ export const Route = createFileRoute("/estatisticas")({
 });
 
 function Estatisticas() {
-  const { userBooks, books, reader } = useTg();
+  const { userBooks, books, reader, isAuthenticated } = useTg();
   const [period, setPeriod] = useState<"mes" | "ano" | "tudo">("mes");
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate({ to: "/auth/login" });
+    }
+  }, [isAuthenticated, navigate]);
+
+  if (!isAuthenticated) return null;
+
 
   const stats = useMemo(() => {
     const lidos = userBooks.filter(ub => ub.status === "lido");

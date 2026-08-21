@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Search, Filter, X, Plus, Star, Users, BookOpen } from "lucide-react";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { Cover } from "@/components/tg/BookBits";
 import { genres as defaultGenres } from "@/lib/tg-data";
@@ -24,8 +24,18 @@ export const Route = createFileRoute("/descobrir")({
 });
 
 function Descobrir() {
-  const { books, userBooks, customGenres, getUserBook } = useTg();
+  const { books, userBooks, customGenres, getUserBook, isAuthenticated } = useTg();
   const [q, setQ] = useState("");
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate({ to: "/auth/login" });
+    }
+  }, [isAuthenticated, navigate]);
+
+  if (!isAuthenticated) return null;
+
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   
   // Filtros

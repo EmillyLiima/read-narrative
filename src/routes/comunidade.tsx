@@ -1,9 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
-import { Activity, User, ActivityType } from "@/lib/tg-data";
+import { useEffect, useState, useMemo } from "react";
+import { Activity, User } from "@/lib/tg-data";
 import { MessageSquare, Users, ChevronRight, Search, Heart, UserPlus, UserCheck, BookOpen, CheckCircle2, Star, PlusCircle } from "lucide-react";
-import { useState, useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/comunidade")({
 });
 
 function ActivityCard({ activity }: { activity: Activity }) {
-  const { getBook, getBook: findBook } = useTg();
+  const { getBook: findBook } = useTg();
   const book = activity.bookId ? findBook(activity.bookId) : null;
 
   const renderIcon = () => {
@@ -164,9 +164,16 @@ function UserResultCard({ user }: { user: User }) {
 }
 
 function Comunidade() {
-  const { activities, users, followingIds } = useTg();
+  const { activities, users, followingIds, isAuthenticated } = useTg();
   const [search, setSearch] = useState("");
   const [isSearching, setIsSearching] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate({ to: "/auth/login" });
+    }
+  }, [isAuthenticated, navigate]);
 
   const filteredUsers = useMemo(() => {
     if (!search.trim()) return [];
@@ -178,12 +185,12 @@ function Comunidade() {
   }, [search, users]);
 
   const feed = useMemo(() => {
-    // Show activities from followed users or recent public activities
     return activities.filter(act => {
-      // Simple logic: show all for now, but in real app we'd prioritize followings
       return true;
     }).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }, [activities]);
+
+  if (!isAuthenticated) return null;
 
   return (
     <div className="pb-32 bg-background min-h-screen">
