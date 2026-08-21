@@ -35,7 +35,7 @@ import {
 export const Route = createFileRoute("/obra/$bookId")({
   validateSearch: (search: Record<string, unknown>) => {
     return {
-      status: search['status'] as 'reading' | 'details' | 'journal' | undefined,
+      status: (search.status as 'reading' | 'details' | 'journal') || undefined,
     };
   },
   component: PaginaDaObra,
@@ -43,7 +43,7 @@ export const Route = createFileRoute("/obra/$bookId")({
 
 function PaginaDaObra() {
   const { bookId } = Route.useParams();
-  const search = useSearch({ from: '/obra/$bookId' });
+  const search = Route.useSearch();
   const { getBook, getUserBook, entriesFor, updateProgress, setStatus, rate, addToLibrary } = useTg();
   const book = getBook(bookId);
   const userBook = getUserBook(bookId);
@@ -72,7 +72,7 @@ function PaginaDaObra() {
 
   const handleTabChange = (tab: 'reading' | 'details' | 'journal') => {
     setActiveTab(tab);
-    navigate({ search: { status: tab }, replace: true });
+    navigate({ search: (prev: any) => ({ ...prev, status: tab }), replace: true });
   };
 
   return (
