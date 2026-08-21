@@ -289,15 +289,17 @@ function SectionHorizontal({
 
 function BookCard({ 
   book, 
-  statKey = "addedCount", 
-  statLabel = "leitores", 
+  statKey, 
+  statLabel, 
   statIcon 
 }: { 
   book: any, 
-  statKey?: string, 
-  statLabel?: string, 
+  statKey?: string | undefined, 
+  statLabel?: string | undefined, 
   statIcon?: React.ReactNode 
 }) {
+  const actualStatKey = statKey || "addedCount";
+  const actualStatLabel = statLabel || "leitores";
   const { getUserBook } = useTg();
   const ub = getUserBook(book.id);
   const percent = ub ? Math.round((ub.currentPage / book.pages) * 100) : 0;
@@ -330,7 +332,7 @@ function BookCard({
           </div>
           <div className="flex items-center gap-1 text-[0.65rem] text-muted-foreground font-medium">
             {statIcon}
-            <span>{book[statKey] || 0} {statLabel}</span>
+            <span>{book[actualStatKey] || 0} {actualStatLabel}</span>
           </div>
         </div>
       </div>
