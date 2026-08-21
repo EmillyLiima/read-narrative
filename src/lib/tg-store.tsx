@@ -240,9 +240,9 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
 
         // Add activity
         if (newStatus === "lido" && userBook.status !== "lido") {
-          value.addActivity("u0", "finished_reading", bookId, undefined, { bookTitle: book.title });
+          value.addActivity(state.reader.id, "finished_reading", bookId, undefined, { bookTitle: book.title });
         } else if (pagesReadToday > 0) {
-          value.addActivity("u0", "updated_progress", bookId, undefined, { bookTitle: book.title, progress: clamped });
+          value.addActivity(state.reader.id, "updated_progress", bookId, undefined, { bookTitle: book.title, progress: clamped });
         }
       },
       setStatus: (bookId, status) => {
@@ -366,11 +366,11 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           ...s,
           clubs: s.clubs.map((c) =>
             c.id === clubId
-              ? {
-                  ...c,
-                  joined: true,
-                  members: [...c.members, { name: s.reader.name, userId: "u0", percent: 0 }],
-                }
+                ? {
+                    ...c,
+                    joined: true,
+                    members: [...c.members, { name: s.reader.name, userId: s.reader.id, percent: 0 }],
+                  }
             : c
           ),
         }));
@@ -400,7 +400,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
               ...data,
               id,
               clubId,
-              userId: "u0",
+              userId: s.reader.id,
               authorName: s.reader.name,
               createdAt: new Date().toISOString(),
               commentsCount: 0,
@@ -418,7 +418,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
             {
               id,
               discussionId,
-              userId: "u0",
+              userId: s.reader.id,
               authorName: s.reader.name,
               text,
               date: new Date().toISOString(),
@@ -438,8 +438,8 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
               ...club,
               id,
               joined: true,
-              adminId: "u0",
-              members: [{ name: s.reader.name, userId: "u0", percent: 0 }],
+              adminId: s.reader.id,
+              members: [{ name: s.reader.name, userId: s.reader.id, percent: 0 }],
             },
             ...s.clubs,
           ],
