@@ -263,7 +263,7 @@ function Clubes() {
                       <Users className="size-3 text-muted-foreground" />
                       <span className="text-[0.6rem] text-muted-foreground font-medium">{club.members.length}</span>
                     </div>
-                    {!club.meta?.isPublic && (
+                    {!club.isPublic && (
                       <div className="flex items-center gap-1">
                         <Lock className="size-3 text-ember" />
                         <span className="text-[0.6rem] text-ember font-medium uppercase tracking-tighter">Privado</span>
