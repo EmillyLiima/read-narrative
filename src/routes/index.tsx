@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState, useEffect } from "react";
+
 /*
 O Trilha de Leitura é um espaço onde o usuário pode descobrir, organizar, ler, registrar e compartilhar suas experiências com histórias.
 O livro é o centro do aplicativo. Biblioteca, progresso, diário, comunidade e clubes devem estar conectados à leitura.
@@ -25,16 +27,23 @@ export const Route = createFileRoute("/")({
   component: Inicio,
 });
 
-function saudacao() {
-  const h = new Date().getHours();
-  if (h < 6) return "Boa madrugada";
-  if (h < 12) return "Bom dia";
-  if (h < 19) return "Boa tarde";
-  return "Boa noite";
+function useSaudacao() {
+  const [saudacao, setSaudacao] = useState("");
+  useEffect(() => {
+    const h = new Date().getHours();
+    if (h < 6) setSaudacao("Boa madrugada");
+    else if (h < 12) setSaudacao("Bom dia");
+    else if (h < 19) setSaudacao("Boa tarde");
+    else setSaudacao("Boa noite");
+  }, []);
+  return saudacao;
 }
+
 
 function Inicio() {
   const { reader, books, entries } = useTg();
+  const saudacao = useSaudacao();
+
   const atual = books.find((b) => b.status === "lendo");
   const ultimoRegistro = entries[0];
   const p = atual ? percent(atual) : 0;
@@ -42,14 +51,15 @@ function Inicio() {
   return (
     <div className="flex flex-col gap-8">
       <ScreenHeader 
-        title={`${saudacao()}, ${reader.name}`} 
+        title={`${saudacao}, ${reader.name}`} 
         subtitle="Sua Jornada"
         right={
-          <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-ember">
+          <Link to="/ofensiva" className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-ember active:scale-95 transition-transform">
             <Flame className="size-4 fill-ember" />
             <span className="text-sm font-bold">{reader.streak}</span>
-          </div>
+          </Link>
         }
+
       />
 
       {/* Leitura Atual */}
@@ -96,21 +106,24 @@ function Inicio() {
           <span className="text-[0.7rem] text-muted-foreground uppercase tracking-widest">Ver tudo</span>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <div className="flex flex-col gap-3 rounded-2xl bg-accent/30 p-4">
+          <Link to="/novo-registro" className="flex flex-col gap-3 rounded-2xl bg-accent/30 p-4 active:scale-95 transition-transform">
             <NotebookPen className="size-5 text-primary" />
             <div>
               <p className="text-sm font-medium">Novo registro</p>
               <p className="text-[0.65rem] text-muted-foreground">Pensamentos e notas</p>
             </div>
-          </div>
-          <div className="flex flex-col gap-3 rounded-2xl bg-primary/5 p-4 border border-primary/10">
+          </Link>
+          <Link to="/clubes" className="flex flex-col gap-3 rounded-2xl bg-primary/5 p-4 border border-primary/10 active:scale-95 transition-transform">
             <Sparkles className="size-5 text-ember" />
             <div>
               <p className="text-sm font-medium">Memórias</p>
               <p className="text-[0.65rem] text-muted-foreground">Recordações de leitura</p>
             </div>
-          </div>
+          </Link>
         </div>
+
+
+
       </section>
 
       {/* Atividade Recente */}

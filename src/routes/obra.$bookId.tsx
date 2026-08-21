@@ -16,7 +16,7 @@ import { useTg } from "@/lib/tg-store";
 import { Cover, ProgressBar, Stars } from "@/components/tg/BookBits";
 import { percent, entryLabel, formatDate } from "@/lib/tg-data";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+
 
 export const Route = createFileRoute("/obra/$bookId")({
   component: PaginaDaObra,
@@ -122,9 +122,10 @@ function PaginaDaObra() {
       <section className="mt-10 px-5">
         <div className="flex items-center justify-between mb-6">
           <h3 className="eyebrow">Caderno de leitura</h3>
-          <button className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm">
+          <Link to="/novo-registro" className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm active:scale-95 transition-transform">
             <Plus className="size-5" />
-          </button>
+          </Link>
+
         </div>
 
         {/* Ações do Caderno */}
@@ -194,7 +195,7 @@ function PaginaDaObra() {
       <section className="mt-12 px-5">
         <h3 className="eyebrow mb-6">Discussões e Clubes</h3>
         <div className="space-y-4">
-          <div className="flex items-center gap-4 rounded-2xl bg-accent/20 p-4 border border-border/30">
+          <Link to="/clubes" className="flex items-center gap-4 rounded-2xl bg-accent/20 p-4 border border-border/30 active:scale-[0.98] transition-transform">
             <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center">
               <Users className="size-5 text-primary" />
             </div>
@@ -203,7 +204,8 @@ function PaginaDaObra() {
               <p className="text-[0.65rem] text-muted-foreground">12 membros ativos nesta obra</p>
             </div>
             <ChevronLeft className="size-4 rotate-180 text-muted-foreground" />
-          </div>
+          </Link>
+
           
           <div className="flex items-center gap-4 rounded-2xl bg-accent/10 p-4 opacity-70">
             <div className="size-10 rounded-xl bg-muted/20 flex items-center justify-center">

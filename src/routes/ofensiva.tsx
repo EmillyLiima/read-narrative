@@ -1,0 +1,92 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ChevronLeft, Flame, Calendar as CalendarIcon, Target, TrendingUp } from "lucide-react";
+import { useTg } from "@/lib/tg-store";
+import { Progress } from "@/components/ui/progress";
+import { Calendar } from "@/components/ui/calendar";
+
+export const Route = createFileRoute("/ofensiva")({
+  component: Ofensiva,
+});
+
+function Ofensiva() {
+  const navigate = useNavigate();
+  const { reader } = useTg();
+
+  return (
+    <div className="pb-24">
+      <header className="sticky top-0 z-30 flex items-center gap-3 bg-background/80 px-5 pt-8 pb-4 backdrop-blur-md">
+        <button 
+          onClick={() => navigate({ to: "/" })}
+          className="flex size-10 items-center justify-center rounded-full bg-accent/50"
+        >
+          <ChevronLeft className="size-5" />
+        </button>
+        <h1 className="title-xl text-base">Ofensiva</h1>
+      </header>
+
+      <div className="px-5 mt-6 space-y-8">
+        {/* Destaque Ofensiva */}
+        <section className="text-center py-8 rounded-3xl bg-paper cover-shadow relative overflow-hidden">
+          <div className="absolute top-0 right-0 p-4 opacity-10">
+            <Flame className="size-24 fill-ember" />
+          </div>
+          <div className="relative z-10">
+            <div className="flex justify-center mb-4">
+              <div className="size-20 rounded-full bg-primary/10 flex items-center justify-center">
+                <Flame className="size-10 fill-ember text-ember" />
+              </div>
+            </div>
+            <h2 className="title-xl text-4xl">{reader.streak} dias</h2>
+            <p className="text-sm text-muted-foreground mt-2">Você leu todos os dias desde 14 de agosto.</p>
+          </div>
+        </section>
+
+        {/* Meta Diária */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="eyebrow flex items-center gap-2">
+              <Target className="size-3.5" />
+              Meta diária
+            </h3>
+            <span className="text-xs font-bold text-primary">12 / {reader.dailyGoal} páginas</span>
+          </div>
+          <div className="rounded-2xl bg-paper p-5 border border-border/50">
+            <Progress value={(12 / reader.dailyGoal) * 100} className="h-2" />
+            <p className="text-[0.65rem] text-muted-foreground mt-3 italic text-center">
+              Faltam apenas 8 páginas para manter sua chama acesa hoje!
+            </p>
+          </div>
+        </section>
+
+        {/* Calendário */}
+        <section className="space-y-4">
+          <h3 className="eyebrow flex items-center gap-2">
+            <CalendarIcon className="size-3.5" />
+            Calendário de Leitura
+          </h3>
+          <div className="rounded-3xl bg-paper p-4 border border-border/50 flex justify-center">
+            <Calendar 
+              mode="single"
+              selected={new Date()}
+              className="rounded-md border-none"
+            />
+          </div>
+        </section>
+
+        {/* Estatísticas de Constância */}
+        <section className="grid grid-cols-2 gap-4">
+          <div className="rounded-2xl bg-accent/20 p-5">
+            <TrendingUp className="size-5 text-primary mb-3" />
+            <p className="text-2xl font-display">24</p>
+            <p className="text-[0.6rem] text-muted-foreground uppercase tracking-widest">Maior Ofensiva</p>
+          </div>
+          <div className="rounded-2xl bg-primary/10 p-5">
+            <CalendarIcon className="size-5 text-primary mb-3" />
+            <p className="text-2xl font-display">18</p>
+            <p className="text-[0.6rem] text-muted-foreground uppercase tracking-widest">Dias este mês</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

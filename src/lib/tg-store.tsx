@@ -13,11 +13,17 @@ import {
 type Reader = {
   name: string;
   username: string;
+  email?: string;
   bio: string;
   streak: number;
   lastRead: string;
   dailyGoal: number;
+  followers: number;
+  following: number;
+  booksRead: number;
+  pagesRead: number;
 };
+
 
 type State = {
   reader: Reader;
@@ -30,11 +36,17 @@ const initialState: State = {
   reader: {
     name: "Emilly",
     username: "@emilly.le",
+    email: "emilly@exemplo.com",
     bio: "Leio devagar e anoto tudo. Fantasia, mistério e cadernos cheios.",
     streak: 8,
     lastRead: "hoje",
     dailyGoal: 20,
+    followers: 124,
+    following: 89,
+    booksRead: 12,
+    pagesRead: 3450,
   },
+
   books: seedBooks,
   entries: seedEntries,
   clubs: seedClubs,

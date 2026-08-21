@@ -11,10 +11,18 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BibliotecaRouteImport } from './routes/biblioteca'
+import { Route as ClubesRouteImport } from './routes/clubes'
 import { Route as ComunidadeRouteImport } from './routes/comunidade'
+import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
 import { Route as DescobrirRouteImport } from './routes/descobrir'
 import { Route as NovaObraRouteImport } from './routes/nova-obra'
+import { Route as NovoRegistroRouteImport } from './routes/novo-registro'
+import { Route as OfensivaRouteImport } from './routes/ofensiva'
 import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as AuthCadastroRouteImport } from './routes/auth.cadastro'
+import { Route as AuthLoginRouteImport } from './routes/auth.login'
+import { Route as AuthRecuperarSenhaRouteImport } from './routes/auth.recuperar-senha'
+import { Route as ClubeClubIdRouteImport } from './routes/clube.$clubId'
 import { Route as ObraBookIdRouteImport } from './routes/obra.$bookId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -27,9 +35,19 @@ const BibliotecaRoute = BibliotecaRouteImport.update({
   path: '/biblioteca',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClubesRoute = ClubesRouteImport.update({
+  id: '/clubes',
+  path: '/clubes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ComunidadeRoute = ComunidadeRouteImport.update({
   id: '/comunidade',
   path: '/comunidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfiguracoesRoute = ConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DescobrirRoute = DescobrirRouteImport.update({
@@ -42,9 +60,39 @@ const NovaObraRoute = NovaObraRouteImport.update({
   path: '/nova-obra',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NovoRegistroRoute = NovoRegistroRouteImport.update({
+  id: '/novo-registro',
+  path: '/novo-registro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OfensivaRoute = OfensivaRouteImport.update({
+  id: '/ofensiva',
+  path: '/ofensiva',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PerfilRoute = PerfilRouteImport.update({
   id: '/perfil',
   path: '/perfil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthCadastroRoute = AuthCadastroRouteImport.update({
+  id: '/auth/cadastro',
+  path: '/auth/cadastro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/auth/login',
+  path: '/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRecuperarSenhaRoute = AuthRecuperarSenhaRouteImport.update({
+  id: '/auth/recuperar-senha',
+  path: '/auth/recuperar-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClubeClubIdRoute = ClubeClubIdRouteImport.update({
+  id: '/clube/$clubId',
+  path: '/clube/$clubId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ObraBookIdRoute = ObraBookIdRouteImport.update({
@@ -56,29 +104,53 @@ const ObraBookIdRoute = ObraBookIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/biblioteca': typeof BibliotecaRoute
+  '/clubes': typeof ClubesRoute
   '/comunidade': typeof ComunidadeRoute
+  '/configuracoes': typeof ConfiguracoesRoute
   '/descobrir': typeof DescobrirRoute
   '/nova-obra': typeof NovaObraRoute
+  '/novo-registro': typeof NovoRegistroRoute
+  '/ofensiva': typeof OfensivaRoute
   '/perfil': typeof PerfilRoute
+  '/auth/cadastro': typeof AuthCadastroRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/recuperar-senha': typeof AuthRecuperarSenhaRoute
+  '/clube/$clubId': typeof ClubeClubIdRoute
   '/obra/$bookId': typeof ObraBookIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/biblioteca': typeof BibliotecaRoute
+  '/clubes': typeof ClubesRoute
   '/comunidade': typeof ComunidadeRoute
+  '/configuracoes': typeof ConfiguracoesRoute
   '/descobrir': typeof DescobrirRoute
   '/nova-obra': typeof NovaObraRoute
+  '/novo-registro': typeof NovoRegistroRoute
+  '/ofensiva': typeof OfensivaRoute
   '/perfil': typeof PerfilRoute
+  '/auth/cadastro': typeof AuthCadastroRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/recuperar-senha': typeof AuthRecuperarSenhaRoute
+  '/clube/$clubId': typeof ClubeClubIdRoute
   '/obra/$bookId': typeof ObraBookIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/biblioteca': typeof BibliotecaRoute
+  '/clubes': typeof ClubesRoute
   '/comunidade': typeof ComunidadeRoute
+  '/configuracoes': typeof ConfiguracoesRoute
   '/descobrir': typeof DescobrirRoute
   '/nova-obra': typeof NovaObraRoute
+  '/novo-registro': typeof NovoRegistroRoute
+  '/ofensiva': typeof OfensivaRoute
   '/perfil': typeof PerfilRoute
+  '/auth/cadastro': typeof AuthCadastroRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/recuperar-senha': typeof AuthRecuperarSenhaRoute
+  '/clube/$clubId': typeof ClubeClubIdRoute
   '/obra/$bookId': typeof ObraBookIdRoute
 }
 export interface FileRouteTypes {
@@ -86,38 +158,70 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/biblioteca'
+    | '/clubes'
     | '/comunidade'
+    | '/configuracoes'
     | '/descobrir'
     | '/nova-obra'
+    | '/novo-registro'
+    | '/ofensiva'
     | '/perfil'
+    | '/auth/cadastro'
+    | '/auth/login'
+    | '/auth/recuperar-senha'
+    | '/clube/$clubId'
     | '/obra/$bookId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/biblioteca'
+    | '/clubes'
     | '/comunidade'
+    | '/configuracoes'
     | '/descobrir'
     | '/nova-obra'
+    | '/novo-registro'
+    | '/ofensiva'
     | '/perfil'
+    | '/auth/cadastro'
+    | '/auth/login'
+    | '/auth/recuperar-senha'
+    | '/clube/$clubId'
     | '/obra/$bookId'
   id:
     | '__root__'
     | '/'
     | '/biblioteca'
+    | '/clubes'
     | '/comunidade'
+    | '/configuracoes'
     | '/descobrir'
     | '/nova-obra'
+    | '/novo-registro'
+    | '/ofensiva'
     | '/perfil'
+    | '/auth/cadastro'
+    | '/auth/login'
+    | '/auth/recuperar-senha'
+    | '/clube/$clubId'
     | '/obra/$bookId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BibliotecaRoute: typeof BibliotecaRoute
+  ClubesRoute: typeof ClubesRoute
   ComunidadeRoute: typeof ComunidadeRoute
+  ConfiguracoesRoute: typeof ConfiguracoesRoute
   DescobrirRoute: typeof DescobrirRoute
   NovaObraRoute: typeof NovaObraRoute
+  NovoRegistroRoute: typeof NovoRegistroRoute
+  OfensivaRoute: typeof OfensivaRoute
   PerfilRoute: typeof PerfilRoute
+  AuthCadastroRoute: typeof AuthCadastroRoute
+  AuthLoginRoute: typeof AuthLoginRoute
+  AuthRecuperarSenhaRoute: typeof AuthRecuperarSenhaRoute
+  ClubeClubIdRoute: typeof ClubeClubIdRoute
   ObraBookIdRoute: typeof ObraBookIdRoute
 }
 
@@ -137,11 +241,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BibliotecaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clubes': {
+      id: '/clubes'
+      path: '/clubes'
+      fullPath: '/clubes'
+      preLoaderRoute: typeof ClubesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/comunidade': {
       id: '/comunidade'
       path: '/comunidade'
       fullPath: '/comunidade'
       preLoaderRoute: typeof ComunidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/configuracoes': {
+      id: '/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/configuracoes'
+      preLoaderRoute: typeof ConfiguracoesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/descobrir': {
@@ -158,11 +276,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NovaObraRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/novo-registro': {
+      id: '/novo-registro'
+      path: '/novo-registro'
+      fullPath: '/novo-registro'
+      preLoaderRoute: typeof NovoRegistroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ofensiva': {
+      id: '/ofensiva'
+      path: '/ofensiva'
+      fullPath: '/ofensiva'
+      preLoaderRoute: typeof OfensivaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/perfil': {
       id: '/perfil'
       path: '/perfil'
       fullPath: '/perfil'
       preLoaderRoute: typeof PerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/cadastro': {
+      id: '/auth/cadastro'
+      path: '/auth/cadastro'
+      fullPath: '/auth/cadastro'
+      preLoaderRoute: typeof AuthCadastroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/login': {
+      id: '/auth/login'
+      path: '/auth/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/recuperar-senha': {
+      id: '/auth/recuperar-senha'
+      path: '/auth/recuperar-senha'
+      fullPath: '/auth/recuperar-senha'
+      preLoaderRoute: typeof AuthRecuperarSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clube/$clubId': {
+      id: '/clube/$clubId'
+      path: '/clube/$clubId'
+      fullPath: '/clube/$clubId'
+      preLoaderRoute: typeof ClubeClubIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/obra/$bookId': {
@@ -178,10 +338,18 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BibliotecaRoute: BibliotecaRoute,
+  ClubesRoute: ClubesRoute,
   ComunidadeRoute: ComunidadeRoute,
+  ConfiguracoesRoute: ConfiguracoesRoute,
   DescobrirRoute: DescobrirRoute,
   NovaObraRoute: NovaObraRoute,
+  NovoRegistroRoute: NovoRegistroRoute,
+  OfensivaRoute: OfensivaRoute,
   PerfilRoute: PerfilRoute,
+  AuthCadastroRoute: AuthCadastroRoute,
+  AuthLoginRoute: AuthLoginRoute,
+  AuthRecuperarSenhaRoute: AuthRecuperarSenhaRoute,
+  ClubeClubIdRoute: ClubeClubIdRoute,
   ObraBookIdRoute: ObraBookIdRoute,
 }
 export const routeTree = rootRouteImport

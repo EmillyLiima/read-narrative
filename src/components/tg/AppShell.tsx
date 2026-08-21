@@ -7,7 +7,7 @@ const tabs = [
   { to: "/", label: "Início", icon: Home },
   { to: "/biblioteca", label: "Biblioteca", icon: BookOpen },
   { to: "/descobrir", label: "Descobrir", icon: Compass },
-  { to: "/comunidade", label: "Comunidade", icon: Users },
+  { to: "/clubes", label: "Clubes", icon: Users },
   { to: "/perfil", label: "Perfil", icon: User },
 ];
 
