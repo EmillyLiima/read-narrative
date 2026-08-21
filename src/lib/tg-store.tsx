@@ -258,7 +258,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
       rate: (bookId, rating) => {
         patchUserBook(bookId, { rating });
         const book = state.books.find(b => b.id === bookId);
-        value.addActivity("u0", "rated_book", bookId, undefined, { bookTitle: book?.title, rating });
+        value.addActivity(state.reader.id, "rated_book", bookId, undefined, { bookTitle: book?.title, rating });
       },
       addEntry: (bookId, kind, text, page, rating, images, styles, stickers) => {
         const today = new Date().toISOString().slice(0, 10);
@@ -290,6 +290,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
               {
                 id: `e${Date.now()}`,
                 bookId,
+                userId: s.reader.id,
                 kind,
                 text,
                 page,
@@ -304,7 +305,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           };
         });
         const book = state.books.find(b => b.id === bookId);
-        value.addActivity("u0", "created_entry", bookId, undefined, { bookTitle: book?.title, text: kind === 'resenha' ? 'Escreveu uma resenha' : text });
+        value.addActivity(state.reader.id, "created_entry", bookId, undefined, { bookTitle: book?.title, text: kind === 'resenha' ? 'Escreveu uma resenha' : text });
       },
       updateEntry: (entryId, updates) => {
         setState((s) => ({
@@ -353,7 +354,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           };
         });
         const book = state.books.find(b => b.id === bookId);
-        value.addActivity("u0", status === "lendo" ? "started_reading" : "added_to_library", bookId, undefined, { bookTitle: book?.title });
+        value.addActivity(state.reader.id, status === "lendo" ? "started_reading" : "added_to_library", bookId, undefined, { bookTitle: book?.title });
       },
       toggleClub: (clubId) =>
         setState((s) => ({
@@ -374,7 +375,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           ),
         }));
         const club = state.clubs.find(c => c.id === clubId);
-        value.addActivity("u0", "joined_club", undefined, clubId, { clubName: club?.name });
+        value.addActivity(state.reader.id, "joined_club", undefined, clubId, { clubName: club?.name });
       },
       leaveClub: (clubId) => {
         setState((s) => ({
@@ -384,7 +385,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
               ? {
                   ...c,
                   joined: false,
-                  members: c.members.filter((m) => m.userId !== "u0"),
+                  members: c.members.filter((m) => m.userId !== s.reader.id),
                 }
               : c
           ),
@@ -443,7 +444,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
             ...s.clubs,
           ],
         }));
-        value.addActivity("u0", "created_club", undefined, id, { clubName: club.name });
+        value.addActivity(state.reader.id, "created_club", undefined, id, { clubName: club.name });
         return id;
       },
       followUser: (userId) => {
@@ -484,7 +485,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
       },
       getUser: (userId) => state.users.find(u => u.id === userId),
       addActivity: (userId, type, bookId, clubId, data) => {
-        const user = userId === "u0" ? { name: state.reader.name } : state.users.find(u => u.id === userId);
+        const user = userId === state.reader.id ? { name: state.reader.name } : state.users.find(u => u.id === userId);
         if (!user) return;
         
         const newActivity: Activity = {
