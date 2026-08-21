@@ -7,14 +7,15 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 O sistema de administração de clubes foi implementado, permitindo que os criadores gerenciem seus clubes de forma completa.
 
 Funcionalidades:
-- Identificação automática do criador como administrador.
-- Nova interface administrativa exclusiva para o admin.
+- Identificação automática do criador como administrador no momento da criação.
+- Nova interface administrativa exclusiva para o admin integrada na página do clube.
 - Edição de informações do clube (nome, descrição, tema, frequência).
-- Alteração do livro atual do clube via banco de obras.
-- Gestão de membros (visualização e remoção de membros comuns).
-- Exclusão permanente do clube.
-- Verificação de permissões no Store para garantir segurança.
-- Preservação integral dos sistemas de spoilers, chat e dados existentes.
+- Alteração do livro atual do clube via banco de obras, atualizando a jornada coletiva.
+- Gestão de membros (visualização e remoção de membros comuns, impedindo a auto-remoção do admin).
+- Exclusão permanente do clube com alerta de segurança.
+- Criação, edição e exclusão de discussões exclusivas para o administrador.
+- Verificação rigorosa de permissões no Store para todas as operações administrativas.
+- Preservação integral dos sistemas de spoilers, chat e dados existentes dos prompts anteriores.
 */
 import { useState, useEffect, useMemo } from "react";
 
