@@ -18,6 +18,7 @@ export type EntryKind = "nota" | "citacao" | "memoria" | "resenha" | "foto";
 export type Entry = {
   id: string;
   bookId: string;
+  userId: string;
   kind: EntryKind;
   date: string;
   text: string;
