@@ -36,7 +36,7 @@ function NovoRegistro() {
   return (
     <div className="min-h-screen bg-background pb-20">
       <header className="sticky top-0 z-30 flex items-center justify-between bg-background/80 px-5 pt-8 pb-4 backdrop-blur-md">
-        <button onClick={() => navigate({ to: -1 })} className="size-10 flex items-center justify-center rounded-full bg-accent/50">
+        <button onClick={() => navigate({ to: "/" })} className="size-10 flex items-center justify-center rounded-full bg-accent/50">
           <X className="size-5" />
         </button>
         <h1 className="title-xl text-base">Novo Registro</h1>
@@ -104,7 +104,7 @@ function NovoRegistro() {
             <Input 
               type="number" 
               className="rounded-xl bg-paper border-border/50"
-              value={formData.page}
+              value={formData.page.toString()}
               onChange={(e) => setFormData({...formData, page: parseInt(e.target.value) || 0})}
             />
           </div>
