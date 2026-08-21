@@ -21,7 +21,8 @@ export const Route = createFileRoute("/novo-registro")({
 
 function NovoRegistro() {
   const navigate = useNavigate();
-  const { bookId } = useSearch({ from: '/novo-registro' });
+  const search = useSearch({ from: '/novo-registro' });
+  const bookId = search.bookId;
   const { books, addEntry } = useTg();
   const activeBook = books.find(b => b.id === bookId) || books.find(b => b.status === "lendo") || books[0];
   
@@ -35,7 +36,7 @@ function NovoRegistro() {
     styles: { bold: false, italic: false, isQuote: false, isList: false, isHeading: false },
     stickers: [] as string[],
   });
-  const [showTypeSelector, setShowTypeSelector] = useState(true);
+  const [showTypeSelector, setShowTypeSelector] = useState(!search.bookId);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -191,8 +192,20 @@ function NovoRegistro() {
             </div>
           </div>
           <Textarea 
-            placeholder={formData.kind === 'citacao' ? "Escreva a citação aqui..." : "O que você está pensando?"}
-            className={`min-h-[200px] p-6 rounded-[2rem] bg-paper border-border/50 text-base leading-relaxed sketchbook-paper shadow-inner ${formData.kind === 'citacao' || formData.styles.isQuote ? 'hand italic text-lg' : ''} ${formData.styles.bold ? 'font-bold' : ''} ${formData.styles.italic ? 'italic' : ''} ${formData.styles.isHeading ? 'text-xl font-display' : ''} ${formData.styles.isList ? 'list-disc pl-8' : ''}`}
+            placeholder={
+              formData.kind === 'citacao' ? "“Escreva a frase marcante aqui...”" : 
+              formData.kind === 'memoria' ? "O que aconteceu nesta leitura?" :
+              formData.kind === 'resenha' ? "Minhas impressões finais sobre a obra..." :
+              "Escreva livremente..."
+            }
+            className={cn(
+              "min-h-[250px] p-8 rounded-[2.5rem] bg-paper border-border/30 text-base leading-relaxed sketchbook-paper shadow-inner transition-all",
+              (formData.kind === 'citacao' || formData.styles.isQuote) && "hand italic text-xl",
+              formData.styles.bold && "font-bold",
+              formData.styles.italic && "italic",
+              formData.styles.isHeading && "text-2xl font-display",
+              formData.styles.isList && "list-disc pl-10"
+            )}
             value={formData.text}
             onChange={(e) => setFormData({...formData, text: e.target.value})}
           />
