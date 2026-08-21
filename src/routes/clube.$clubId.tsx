@@ -132,7 +132,11 @@ function ClubeView() {
   const [isAdminMode, setIsAdminMode] = useState(false);
 
   if (isAdminMode && club.adminId === reader.id) {
-    return <ClubeAdminView club={club} onBack={() => setIsAdminMode(false)} />;
+    return (
+      <div className="animate-in fade-in slide-in-from-bottom-4 duration-300">
+        <ClubeAdminView club={club} onBack={() => setIsAdminMode(false)} />
+      </div>
+    );
   }
 
   return (
