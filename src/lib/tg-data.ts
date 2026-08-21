@@ -32,6 +32,49 @@ export type Entry = {
     isList?: boolean;
     isHeading?: boolean;
   };
+  isPublic?: boolean;
+};
+
+export type ActivityType = 
+  | "started_reading" 
+  | "updated_progress" 
+  | "finished_reading" 
+  | "rated_book" 
+  | "added_to_library"
+  | "created_entry"
+  | "joined_club"
+  | "created_club";
+
+export type Activity = {
+  id: string;
+  userId: string;
+  userName: string;
+  userAvatar?: string | undefined;
+  type: ActivityType;
+  bookId?: string | undefined;
+  clubId?: string | undefined;
+  entryId?: string | undefined;
+  createdAt: string;
+  data?: {
+    progress?: number | undefined;
+    rating?: number | undefined;
+    text?: string | undefined;
+    bookTitle?: string | undefined;
+    clubName?: string | undefined;
+  } | undefined;
+};
+
+export type User = {
+  id: string;
+  name: string;
+  username: string;
+  avatar?: string | undefined;
+  bio: string;
+  followersCount: number;
+  followingCount: number;
+  booksRead: number;
+  pagesRead: number;
+  isPublic: boolean;
 };
 
 export type Book = {
@@ -315,12 +358,106 @@ export const seedComments: Comment[] = [
   },
 ];
 
-export const communityFeed = [
-  { id: "u1", name: "Maria Clara", action: "citou uma frase em", subject: "O Jardim das Palavras", when: "há 12 min", content: "A memória é o que guardamos quando nada mais resta." },
-  { id: "u2", name: "Marcos V.", action: "terminou a leitura de", subject: "Duna", when: "há 1 h", rating: 5 },
-  { id: "u3", name: "Ana Clara", action: "está lendo", subject: "Percy Jackson", when: "há 5 h" },
-  { id: "u4", name: "Lúcia", action: "entrou no clube", subject: "Leitura Silenciosa", when: "há 3 h" },
+export const seedUsers: User[] = [
+  {
+    id: "u1",
+    name: "Maria Clara",
+    username: "@mclara",
+    avatar: undefined,
+    bio: "Amante de clássicos e café.",
+    followersCount: 152,
+    followingCount: 89,
+    booksRead: 45,
+    pagesRead: 12400,
+    isPublic: true,
+  },
+  {
+    id: "u2",
+    name: "Marcos V.",
+    username: "@marcos.v",
+    avatar: undefined,
+    bio: "Ficção científica é o meu refúgio.",
+    followersCount: 88,
+    followingCount: 120,
+    booksRead: 32,
+    pagesRead: 9800,
+    isPublic: true,
+  },
+  {
+    id: "u3",
+    name: "Ana Clara",
+    username: "@anaclara.books",
+    avatar: undefined,
+    bio: "Lendo tudo o que posso.",
+    followersCount: 210,
+    followingCount: 150,
+    booksRead: 67,
+    pagesRead: 18500,
+    isPublic: true,
+  },
+  {
+    id: "u4",
+    name: "Lúcia",
+    username: "@lucia_leitora",
+    avatar: undefined,
+    bio: "Silêncio e um bom livro.",
+    followersCount: 45,
+    followingCount: 50,
+    booksRead: 12,
+    pagesRead: 3200,
+    isPublic: true,
+  },
 ];
+
+export const seedActivities: Activity[] = [
+  {
+    id: "act1",
+    userId: "u1",
+    userName: "Maria Clara",
+    type: "created_entry",
+    bookId: "jardim",
+    createdAt: new Date(Date.now() - 12 * 60000).toISOString(),
+    data: {
+      bookTitle: "O Jardim das Palavras",
+      text: "A memória é o que guardamos quando nada mais resta.",
+    },
+  },
+  {
+    id: "act2",
+    userId: "u2",
+    userName: "Marcos V.",
+    type: "finished_reading",
+    bookId: "duna",
+    createdAt: new Date(Date.now() - 60 * 60000).toISOString(),
+    data: {
+      bookTitle: "Duna",
+      rating: 5,
+    },
+  },
+  {
+    id: "act3",
+    userId: "u3",
+    userName: "Ana Clara",
+    type: "started_reading",
+    bookId: "farol",
+    createdAt: new Date(Date.now() - 300 * 60000).toISOString(),
+    data: {
+      bookTitle: "A Casa do Farol",
+    },
+  },
+  {
+    id: "act4",
+    userId: "u4",
+    userName: "Lúcia",
+    type: "joined_club",
+    clubId: "silencioso",
+    createdAt: new Date(Date.now() - 180 * 60000).toISOString(),
+    data: {
+      clubName: "Leitura Silenciosa",
+    },
+  },
+];
+
 
 
 export const discoverLists = [];

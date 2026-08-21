@@ -6,6 +6,8 @@ import {
   seedComments,
   seedEntries,
   seedUserBooks,
+  seedActivities,
+  seedUsers,
   type Book,
   type Club,
   type Entry,
@@ -14,6 +16,9 @@ import {
   type BookStatus,
   type Discussion,
   type Comment,
+  type Activity,
+  type ActivityType,
+  type User,
 } from "./tg-data";
 
 type Reader = {
@@ -39,6 +44,8 @@ type State = {
   discussions: Discussion[];
   comments: Comment[];
   followingIds: string[];
+  activities: Activity[];
+  users: User[];
   userCategories: string[];
   customGenres: string[];
 };
@@ -64,20 +71,16 @@ const initialState: State = {
   discussions: seedDiscussions,
   comments: seedComments,
   followingIds: ["u1", "u2"],
+  activities: seedActivities,
+  users: seedUsers,
   userCategories: ["Favoritos", "Quero reler", "Fanfics", "2026"],
   customGenres: [],
 };
 
-type Ctx = State & {
-  discussions: typeof seedDiscussions;
-  comments: typeof seedComments;
-  getBook: (id: string) => Book | undefined;
-  getUserBook: (bookId: string) => UserBook | undefined;
-  entriesFor: (bookId: string) => Entry[];
+type TgContextType = State & {
   updateProgress: (bookId: string, page: number) => void;
   setStatus: (bookId: string, status: BookStatus) => void;
   rate: (bookId: string, rating: number) => void;
-  updateReader: (data: Partial<Reader>) => void;
   addEntry: (
     bookId: string,
     kind: EntryKind,
@@ -90,21 +93,27 @@ type Ctx = State & {
   ) => void;
   updateEntry: (entryId: string, updates: Partial<Entry>) => void;
   deleteEntry: (entryId: string) => void;
-  addClub: (club: Omit<Club, "id" | "joined" | "members">) => string;
+  addBook: (book: Omit<Book, "id" | "createdAt" | "addedCount" | "readingCount" | "completedCount">) => string;
   joinClub: (clubId: string) => void;
   leaveClub: (clubId: string) => void;
   addDiscussion: (clubId: string, data: { title: string; text: string; unlockAtPercent: number }) => void;
   addComment: (discussionId: string, text: string) => void;
+  addToLibrary: (bookId: string, status: BookStatus, categories?: string[]) => void;
   followUser: (userId: string) => void;
   unfollowUser: (userId: string) => void;
-  addBook: (book: Omit<Book, "id" | "createdAt" | "addedCount" | "readingCount" | "completedCount">) => string;
-  addToLibrary: (bookId: string, initialStatus: BookStatus, categories?: string[]) => void;
-  toggleClub: (clubId: string) => void;
+  updateReader: (data: Partial<Reader>) => void;
   addCategory: (name: string) => void;
   addGenre: (name: string) => void;
+  getBook: (id: string) => Book | undefined;
+  getUserBook: (bookId: string) => UserBook | undefined;
+  entriesFor: (bookId: string) => Entry[];
+  getUser: (userId: string) => User | undefined;
+  addActivity: (userId: string, type: ActivityType, bookId?: string, clubId?: string, data?: Activity["data"]) => void;
+  addClub: (club: Omit<Club, "id" | "joined" | "members">) => string;
+  toggleClub: (clubId: string) => void;
 };
 
-const TgContext = createContext<Ctx | null>(null);
+const TgContext = createContext<TgContextType | null>(null);
 const STORAGE_KEY = "tg-leitura-v2"; // Mudança de versão devido à alteração de estrutura
 
 export function TgProvider({ children }: { children: React.ReactNode }) {
@@ -134,7 +143,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const value = useMemo<Ctx>(
+  const value = useMemo<TgContextType>(
     () => ({
       ...state,
       discussions: seedDiscussions,
@@ -158,6 +167,13 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           status: newStatus,
           finishedAt: newStatus === "lido" ? new Date().toISOString() : userBook.finishedAt,
         });
+
+        // Add activity if status changed or major progress
+        if (newStatus === "lido" && userBook.status !== "lido") {
+          value.addActivity("u0", "finished_reading", bookId, undefined, { bookTitle: book.title });
+        } else if (clamped > userBook.currentPage + (book.pages * 0.1)) {
+           value.addActivity("u0", "updated_progress", bookId, undefined, { bookTitle: book.title, progress: clamped });
+        }
       },
       setStatus: (bookId, status) => {
         const userBook = state.userBooks.find((ub) => ub.bookId === bookId);
@@ -169,7 +185,11 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           finishedAt: status === "lido" ? new Date().toISOString() : userBook.finishedAt,
         });
       },
-      rate: (bookId, rating) => patchUserBook(bookId, { rating }),
+      rate: (bookId, rating) => {
+        patchUserBook(bookId, { rating });
+        const book = state.books.find(b => b.id === bookId);
+        value.addActivity("u0", "rated_book", bookId, undefined, { bookTitle: book?.title, rating });
+      },
       addEntry: (bookId, kind, text, page, rating, images, styles, stickers) => {
         const today = new Date().toISOString().slice(0, 10);
         setState((s) => {
@@ -198,6 +218,8 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
             ],
           };
         });
+        const book = state.books.find(b => b.id === bookId);
+        value.addActivity("u0", "created_entry", bookId, undefined, { bookTitle: book?.title, text: kind === 'resenha' ? 'Escreveu uma resenha' : text });
       },
       updateEntry: (entryId, updates) => {
         setState((s) => ({
@@ -245,6 +267,8 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
             books: s.books.map(b => b.id === bookId ? { ...b, addedCount: b.addedCount + 1 } : b)
           };
         });
+        const book = state.books.find(b => b.id === bookId);
+        value.addActivity("u0", status === "lendo" ? "started_reading" : "added_to_library", bookId, undefined, { bookTitle: book?.title });
       },
       toggleClub: (clubId) =>
         setState((s) => ({
@@ -261,9 +285,11 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
                   joined: true,
                   members: [...c.members, { name: s.reader.name, userId: "u0", percent: 0 }],
                 }
-              : c
+            : c
           ),
         }));
+        const club = state.clubs.find(c => c.id === clubId);
+        value.addActivity("u0", "joined_club", undefined, clubId, { clubName: club?.name });
       },
       leaveClub: (clubId) => {
         setState((s) => ({
@@ -332,20 +358,26 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
             ...s.clubs,
           ],
         }));
+        value.addActivity("u0", "created_club", undefined, id, { clubName: club.name });
         return id;
       },
-      followUser: (userId) =>
-        setState((s) => ({
-          ...s,
-          followingIds: [...s.followingIds, userId],
-          reader: { ...s.reader, following: s.reader.following + 1 },
-        })),
-      unfollowUser: (userId) =>
+      followUser: (userId) => {
+        setState((s) => {
+          if (s.followingIds.includes(userId)) return s;
+          return {
+            ...s,
+            followingIds: [...s.followingIds, userId],
+            reader: { ...s.reader, following: s.reader.following + 1 },
+          };
+        });
+      },
+      unfollowUser: (userId) => {
         setState((s) => ({
           ...s,
           followingIds: s.followingIds.filter((id) => id !== userId),
           reader: { ...s.reader, following: Math.max(0, s.reader.following - 1) },
-        })),
+        }));
+      },
       updateReader: (data) =>
         setState((s) => ({
           ...s,
@@ -364,7 +396,28 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           ...s,
           customGenres: [...new Set([...s.customGenres, name.trim()])]
         }));
-      }
+      },
+      getUser: (userId) => state.users.find(u => u.id === userId),
+      addActivity: (userId, type, bookId, clubId, data) => {
+        const user = userId === "u0" ? { name: state.reader.name } : state.users.find(u => u.id === userId);
+        if (!user) return;
+        
+        const newActivity: Activity = {
+          id: `act${Date.now()}`,
+          userId,
+          userName: user.name,
+          type,
+          bookId,
+          clubId,
+          createdAt: new Date().toISOString(),
+          data
+        };
+        
+        setState(s => ({
+          ...s,
+          activities: [newActivity, ...s.activities]
+        }));
+      },
     }),
     [state, patchUserBook]
   );

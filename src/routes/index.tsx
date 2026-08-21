@@ -9,7 +9,7 @@ Paleta: creme (fundo), verde pastel (identidade).
 */
 import { ArrowRight, Flame, NotebookPen, Sparkles, Quote, Star } from "lucide-react";
 import { Cover, ProgressBar } from "@/components/tg/BookBits";
-import { communityFeed, formatDate, percent } from "@/lib/tg-data";
+import { formatDate, percent } from "@/lib/tg-data";
 import { useTg } from "@/lib/tg-store";
 import { ScreenHeader } from "@/components/tg/AppShell";
 
