@@ -75,7 +75,7 @@ function Inicio() {
             <Link 
               to="/obra/$bookId" 
               params={{ bookId: atual.id }}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-medium text-primary-foreground transition-transform active:scale-[0.98]"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-bold text-primary-foreground transition-transform active:scale-[0.98]"
             >
               Continuar lendo
               <ArrowRight className="size-4" />
