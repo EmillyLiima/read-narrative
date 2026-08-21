@@ -26,14 +26,7 @@ function ClubeView() {
 
   const userProgress = (book && userBook) ? (userBook.currentPage / book.pages) * 100 : 0;
   
-  // Dummy discussions with unlock logic
-  const discussions = [
-    { id: 'd1', title: 'Capítulo 1-3: O Teste do Gom Jabbar', unlockAt: 0, comments: 12 },
-    { id: 'd2', title: 'Capítulo 4-8: Chegada em Arrakis', unlockAt: 15, comments: 8 },
-    { id: 'd3', title: 'Capítulo 9-12: Traição e Fuga', unlockAt: 25, comments: 15 },
-    { id: 'd4', title: 'Capítulo 13-20: O Deserto Profundo', unlockAt: 40, comments: 0 },
-    { id: 'd5', title: 'Clímax: A Queda do Imperador', unlockAt: 85, comments: 0 },
-  ];
+  const discussions = useTg((s) => s.discussions.filter(d => d.clubId === clubId));
 
   if (!club.joined) {
     return (
