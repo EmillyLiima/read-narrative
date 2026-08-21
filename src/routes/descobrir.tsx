@@ -98,6 +98,7 @@ function Descobrir() {
                   key={book.id}
                   to="/obra/$bookId"
                   params={{ bookId: book.id }}
+                  search={{ status: 'details' }}
                   className="flex gap-4 bg-paper rounded-2xl p-3 border border-border/50 active:scale-[0.98] transition-transform"
                 >
                   <div className="size-20 rounded-xl overflow-hidden flex-none shadow-sm">
