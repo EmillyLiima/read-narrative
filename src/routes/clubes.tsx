@@ -42,7 +42,6 @@ function Clubes() {
     const meta: NonNullable<Club["meta"]> = {
       goal: newClub.goal,
       startDate: newClub.startDate,
-      isPublic: newClub.isPublic,
     };
     if (newClub.memberLimit > 0) {
       meta.memberLimit = newClub.memberLimit;
@@ -54,6 +53,8 @@ function Clubes() {
       description: newClub.description,
       bookId: newClub.bookId,
       frequency: newClub.frequency,
+      isPublic: newClub.isPublic,
+      adminId: "u0", // Current user
       meta: meta
     });
     toast.success("Clube criado com sucesso!");
