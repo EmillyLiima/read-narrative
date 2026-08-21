@@ -56,9 +56,9 @@ export type UserBook = {
   bookId: string;
   status: BookStatus;
   currentPage: number;
-  startedAt?: string;
-  finishedAt?: string;
-  rating?: number;
+  startedAt?: string | undefined;
+  finishedAt?: string | undefined;
+  rating?: number | undefined;
   isFavorite: boolean;
   personalCategories: string[];
 };
