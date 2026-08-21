@@ -93,7 +93,9 @@ const initialState: State = {
 
 
 const demoUser: Reader = {
+  id: "u0",
   name: "Emilly",
+
   username: "@emilly.le",
   email: "emilly@exemplo.com",
   bio: "Leio devagar e anoto tudo. Fantasia, mistério e cadernos cheios.",
