@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
-import { formatDate, communityFeed } from "@/lib/tg-data";
-import { MessageSquare, Users, Lock, ChevronRight } from "lucide-react";
+import { communityFeed } from "@/lib/tg-data";
+import { MessageSquare, Users, ChevronRight } from "lucide-react";
+
 
 
 
