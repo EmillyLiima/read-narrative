@@ -262,6 +262,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
       },
       addEntry: (bookId, kind, text, page, rating, images, styles, stickers) => {
         const today = new Date().toISOString().slice(0, 10);
+        const userId = state.reader.id;
         setState((s) => {
           const isNewDayOfActivity = s.reader.lastRead !== today;
           
@@ -290,6 +291,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
               {
                 id: `e${Date.now()}`,
                 bookId,
+                userId,
                 userId: s.reader.id,
                 kind,
                 text,
@@ -345,6 +347,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
             personalCategories: categories,
             startedAt: status === "lendo" ? new Date().toISOString() : undefined,
             finishedAt: status === "lido" ? new Date().toISOString() : undefined,
+            userId: s.reader.id,
           };
           
           return {

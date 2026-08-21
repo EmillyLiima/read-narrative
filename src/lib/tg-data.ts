@@ -105,6 +105,7 @@ export type UserBook = {
   rating?: number | undefined;
   isFavorite: boolean;
   personalCategories: string[];
+  userId: string;
 };
 
 export type Comment = {
