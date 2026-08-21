@@ -16,12 +16,13 @@ export const Route = createFileRoute("/clube/$clubId")({
 function ClubeView() {
   const { clubId } = Route.useParams();
   const navigate = useNavigate();
-  const { clubs, reader, getBook, getUserBook, joinClub, leaveClub, discussions: allDiscussions, isAuthenticated } = useTg();
+  const { clubs, reader, getBook, getUserBook, joinClub, leaveClub, discussions: allDiscussions, comments: allComments, addComment, isAuthenticated } = useTg();
   const club = clubs.find(c => c.id === clubId);
   const book = club ? getBook(club.bookId) : null;
   const userBook = club ? getUserBook(club.bookId) : null;
   const [msg, setMsg] = useState("");
   const [activeTab, setActiveTab] = useState<'chat' | 'discussao'>('chat');
+  const [selectedDiscussionId, setSelectedDiscussionId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -112,7 +113,7 @@ function ClubeView() {
       </div>
 
       {activeTab === 'chat' ? (
-        <section className="px-5 mt-6">
+        <section className="px-5 mt-6 pb-20">
           <div className="rounded-3xl bg-paper p-5 border border-border/50 cover-shadow mb-8">
             <div className="flex items-center gap-3 mb-2">
               <ShieldAlert className="size-4 text-ember" />
@@ -123,46 +124,126 @@ function ClubeView() {
             </p>
           </div>
 
-          <div className="space-y-6">
-            <div className="flex gap-3">
-              <div className="size-8 rounded-full bg-primary/10 flex items-center justify-center text-[0.6rem] font-bold text-primary shrink-0">M</div>
-              <div className="flex-1">
-                <div className="bg-accent/20 rounded-2xl rounded-tl-none p-3 border border-primary/5">
-                  <p className="text-xs leading-relaxed">Alguém mais está chocado com o que aconteceu no final do capítulo 10? Não esperava por aquilo!</p>
+          <div className="space-y-6 mb-24">
+            {allComments
+              .filter(c => c.discussionId === `club-${clubId}-general`)
+              .map(comment => (
+                <div key={comment.id} className={cn("flex gap-3", comment.userId === reader.id && "flex-row-reverse")}>
+                  <div className={cn(
+                    "size-8 rounded-full flex items-center justify-center text-[0.6rem] font-bold shrink-0",
+                    comment.userId === reader.id ? "bg-primary/20 text-primary" : "bg-primary/10 text-primary"
+                  )}>
+                    {comment.authorName[0]}
+                  </div>
+                  <div className={cn("flex-1", comment.userId === reader.id ? "text-right" : "text-left")}>
+                    <div className={cn(
+                      "rounded-2xl p-3 inline-block text-left max-w-[85%] border",
+                      comment.userId === reader.id 
+                        ? "bg-primary text-primary-foreground border-primary" 
+                        : "bg-accent/20 border-primary/5"
+                    )}>
+                      <p className="text-xs leading-relaxed">{comment.text}</p>
+                    </div>
+                    <span className="text-[0.5rem] text-muted-foreground mt-1 block">
+                      {comment.userId === reader.id ? "Você" : comment.authorName} • Agora
+                    </span>
+                  </div>
                 </div>
-                <span className="text-[0.5rem] text-muted-foreground mt-1 block">Maria Clara • há 12 min</span>
-              </div>
-            </div>
-
-            <div className="flex gap-3 flex-row-reverse">
-              <div className="size-8 rounded-full bg-primary/20 flex items-center justify-center text-[0.6rem] font-bold text-primary shrink-0">
-                {reader.name[0]}
-              </div>
-              <div className="flex-1 text-right">
-                <div className="bg-primary text-primary-foreground rounded-2xl rounded-tr-none p-3 inline-block text-left max-w-[85%]">
-                  <p className="text-xs leading-relaxed">Eu também! Tive que parar a leitura por uns minutos pra processar.</p>
-                </div>
-                <span className="text-[0.5rem] text-muted-foreground mt-1 block">Você • Agora</span>
-              </div>
-            </div>
+              ))}
           </div>
 
           <div className="fixed bottom-20 left-1/2 -translate-x-1/2 w-full max-w-[420px] p-4 bg-background/80 backdrop-blur-md border-t border-border/40 z-50">
             <div className="flex items-end gap-2 bg-accent/20 rounded-2xl p-2 border border-primary/10">
               <Textarea 
-                placeholder="Escreva algo..." 
+                placeholder="Escreva algo no chat geral..." 
                 className="min-h-[44px] h-[44px] bg-transparent border-none focus-visible:ring-0 text-xs py-3 resize-none"
                 value={msg}
                 onChange={(e) => setMsg(e.target.value)}
               />
               <button 
-                onClick={() => { if(msg) { setMsg(""); toast.success("Mensagem enviada!"); } }}
+                onClick={() => { 
+                  if(msg.trim()) { 
+                    addComment(`club-${clubId}-general`, msg.trim());
+                    setMsg(""); 
+                    toast.success("Mensagem enviada!"); 
+                  } 
+                }}
                 className="size-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 active:scale-90 transition-transform"
               >
                 <Send className="size-4" />
               </button>
             </div>
           </div>
+        </section>
+      ) : selectedDiscussionId ? (
+        <section className="px-5 mt-6 pb-20">
+          <button 
+            onClick={() => setSelectedDiscussionId(null)}
+            className="flex items-center gap-2 text-[0.6rem] font-bold uppercase tracking-widest text-muted-foreground mb-6 hover:text-primary transition-colors"
+          >
+            <ArrowLeft className="size-3" />
+            Voltar para Discussões
+          </button>
+
+          {discussions.find(d => d.id === selectedDiscussionId) && (
+            <>
+              <div className="mb-8">
+                <h2 className="title-xl text-lg mb-1">{discussions.find(d => d.id === selectedDiscussionId)?.title}</h2>
+                <p className="text-xs text-muted-foreground">{discussions.find(d => d.id === selectedDiscussionId)?.text}</p>
+              </div>
+
+              <div className="space-y-6 mb-24">
+                {allComments
+                  .filter(c => c.discussionId === selectedDiscussionId)
+                  .map(comment => (
+                    <div key={comment.id} className={cn("flex gap-3", comment.userId === reader.id && "flex-row-reverse")}>
+                      <div className={cn(
+                        "size-8 rounded-full flex items-center justify-center text-[0.6rem] font-bold shrink-0",
+                        comment.userId === reader.id ? "bg-primary/20 text-primary" : "bg-primary/10 text-primary"
+                      )}>
+                        {comment.authorName[0]}
+                      </div>
+                      <div className={cn("flex-1", comment.userId === reader.id ? "text-right" : "text-left")}>
+                        <div className={cn(
+                          "rounded-2xl p-3 inline-block text-left max-w-[85%] border",
+                          comment.userId === reader.id 
+                            ? "bg-primary text-primary-foreground border-primary" 
+                            : "bg-accent/20 border-primary/5"
+                        )}>
+                          <p className="text-xs leading-relaxed">{comment.text}</p>
+                        </div>
+                        <span className="text-[0.5rem] text-muted-foreground mt-1 block">
+                          {comment.userId === reader.id ? "Você" : comment.authorName} • Agora
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+
+              <div className="fixed bottom-20 left-1/2 -translate-x-1/2 w-full max-w-[420px] p-4 bg-background/80 backdrop-blur-md border-t border-border/40 z-50">
+                <div className="flex items-end gap-2 bg-accent/20 rounded-2xl p-2 border border-primary/10">
+                  <Textarea 
+                    placeholder="Escreva algo nesta discussão..." 
+                    className="min-h-[44px] h-[44px] bg-transparent border-none focus-visible:ring-0 text-xs py-3 resize-none"
+                    value={msg}
+                    onChange={(e) => setMsg(e.target.value)}
+                  />
+                  <button 
+                    onClick={() => { 
+                      if(msg.trim()) { 
+                        addComment(selectedDiscussionId, msg.trim());
+                        setMsg(""); 
+                        toast.success("Mensagem enviada!"); 
+                      } 
+                    }}
+                    className="size-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 active:scale-90 transition-transform"
+                  >
+                    <Send className="size-4" />
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
         </section>
       ) : (
         <section className="px-5 mt-6 space-y-4">
@@ -193,8 +274,7 @@ function ClubeView() {
                     key={d.id}
                     onClick={() => {
                       if (!isLocked) {
-                        // navigate({ to: `/clube/${clubId}/discussao/${d.id}` });
-                        toast.info("Em breve: Visualização detalhada da discussão");
+                        setSelectedDiscussionId(d.id);
                       } else {
                         toast.error(`Acesso bloqueado: Leia até ${d.unlockAtPercent}% para participar.`);
                       }
