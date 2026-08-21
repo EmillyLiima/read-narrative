@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
 import { BookRow } from "@/components/tg/BookBits";
-import { Flame, BookOpen, Trophy, Settings, ChevronRight as ChevronRightIcon } from "lucide-react";
+import { Flame, BookOpen, Trophy, Settings, ChevronRight } from "lucide-react";
+
 
 
 export const Route = createFileRoute("/perfil")({
@@ -115,7 +116,7 @@ function Perfil() {
             <Settings className="size-5 text-muted-foreground" />
             <span className="text-sm font-medium">Configurações da conta</span>
           </div>
-          <ChevronRightIcon className="size-4 text-muted-foreground rotate-180" />
+          <ChevronRight className="size-4 text-muted-foreground rotate-180" />
         </Link>
       </section>
 
