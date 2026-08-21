@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState, useEffect } from "react";
+
 /*
 O Trilha de Leitura é um espaço onde o usuário pode descobrir, organizar, ler, registrar e compartilhar suas experiências com histórias.
 O livro é o centro do aplicativo. Biblioteca, progresso, diário, comunidade e clubes devem estar conectados à leitura.
