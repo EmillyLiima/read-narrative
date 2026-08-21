@@ -70,57 +70,88 @@ function NovoRegistro() {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-20">
+  if (showTypeSelector) {
+    return (
+      <div className="min-h-screen bg-background p-6 flex flex-col justify-center animate-in fade-in duration-500">
+        <header className="absolute top-0 left-0 right-0 p-8 flex justify-between items-center">
+          <button onClick={() => navigate({ to: "/" })} className="size-10 flex items-center justify-center rounded-full bg-accent/50">
+            <X className="size-5" />
+          </button>
+        </header>
+        
+        <div className="space-y-8 max-w-sm mx-auto w-full">
+          <div className="text-center space-y-2">
+            <h2 className="font-display text-2xl">O que você quer guardar desta leitura?</h2>
+            <p className="text-muted-foreground text-sm">Escolha o tipo de página para o seu diário</p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            {[
+              { id: "nota", icon: NotebookPen, label: "Nota", desc: "Pensamentos livres" },
+              { id: "citacao", icon: Quote, label: "Citação", desc: "Frases marcantes" },
+              { id: "memoria", icon: Sparkles, label: "Memória", desc: "Momentos especiais" },
+              { id: "resenha", icon: Star, label: "Resenha", desc: "Opinião editorial" },
+            ].map((item) => (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setFormData(prev => ({ ...prev, kind: item.id as EntryKind }));
+                  setShowTypeSelector(false);
+                }}
+                className="flex flex-col items-center gap-3 p-6 rounded-[2rem] bg-paper border border-border/40 soft-shadow active:scale-95 transition-all hover:bg-accent/10"
+              >
+                <div className="size-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+                  <item.icon className="size-6 text-primary" />
+                </div>
+                <div className="text-center">
+                  <span className="block font-bold text-[0.6rem] uppercase tracking-wider">{item.label}</span>
+                  <span className="text-[0.5rem] text-muted-foreground">{item.desc}</span>
+                </div>
+              </button>
+            ))}
+            <button
+              onClick={() => {
+                setFormData(prev => ({ ...prev, kind: "foto" as EntryKind }));
+                setShowTypeSelector(false);
+              }}
+              className="col-span-2 flex items-center gap-4 p-5 rounded-[2rem] bg-paper border border-border/40 soft-shadow active:scale-95 transition-all hover:bg-accent/10"
+            >
+              <div className="size-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+                <Camera className="size-6 text-primary" />
+              </div>
+              <div className="text-left">
+                <span className="block font-bold text-xs uppercase tracking-wider">Memória Visual</span>
+                <span className="text-[0.6rem] text-muted-foreground">Adicione fotos e legendas</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background pb-20 animate-in slide-in-from-bottom-4 duration-500">
       <header className="sticky top-0 z-30 flex items-center justify-between bg-background/80 px-5 pt-8 pb-4 backdrop-blur-md">
-        <button onClick={() => navigate({ to: "/" })} className="size-10 flex items-center justify-center rounded-full bg-accent/50">
-          <X className="size-5" />
+        <button onClick={() => setShowTypeSelector(true)} className="size-10 flex items-center justify-center rounded-full bg-accent/50">
+          <ChevronLeft className="size-5" />
         </button>
-        <h1 className="title-xl text-base">Novo Registro</h1>
-        <button onClick={handleSave} className="text-primary font-bold text-sm uppercase tracking-widest">Salvar</button>
+        <h1 className="title-xl text-base">{entryLabel[formData.kind]}</h1>
+        <button onClick={handleSave} className="text-primary font-bold text-sm uppercase tracking-widest">Guardar</button>
       </header>
 
-      <div className="px-5 mt-6 space-y-8">
-        {/* Seleção de Obra */}
-        <section className="space-y-3">
-          <Label className="eyebrow">Obra</Label>
-          <div className="grid grid-cols-1 gap-2">
-            <select 
-              className="w-full p-4 rounded-2xl bg-paper border border-border/50 title-xl text-sm"
-              value={formData.bookId}
-              onChange={(e) => setFormData({...formData, bookId: e.target.value})}
+      <div className="px-5 mt-6 space-y-10">
+        {/* Seleção de Obra (Discreta) */}
+        <div className="flex items-center gap-3 px-2">
+           <div className="size-8 rounded-lg bg-accent/30 flex items-center justify-center overflow-hidden">
+             {activeBook?.coverUrl ? <img src={activeBook.coverUrl} className="size-full object-cover" /> : <BookOpen className="size-4 opacity-30" />}
+           </div>
+           <div>
+             <p className="text-[0.6rem] eyebrow leading-none mb-1">Registrando em</p>
+             <p className="text-xs font-display truncate max-w-[150px]">{activeBook?.title}</p>
+           </div>
+        </div>
 
-            >
-              {books.map(b => (
-                <option key={b.id} value={b.id}>{b.title}</option>
-              ))}
-            </select>
-          </div>
-        </section>
-
-        {/* Tipo de Registro */}
-        <section className="space-y-3">
-          <Label className="eyebrow">Tipo de Registro</Label>
-          <RadioGroup 
-            value={formData.kind} 
-            onValueChange={(v) => setFormData({...formData, kind: v as EntryKind})}
-            className="grid grid-cols-4 gap-2"
-          >
-            {[
-              { id: "nota", icon: NotebookPen, label: "Nota" },
-              { id: "citacao", icon: Quote, label: "Citação" },
-              { id: "memoria", icon: Sparkles, label: "Memória" },
-              { id: "resenha", icon: Star, label: "Resenha" },
-            ].map((item) => (
-              <Label key={item.id} htmlFor={item.id} className="cursor-pointer">
-                <RadioGroupItem value={item.id} id={item.id} className="sr-only" />
-                <div className={`flex flex-col items-center gap-2 p-3 rounded-2xl border transition-all ${formData.kind === item.id ? 'bg-primary border-primary text-primary-foreground' : 'bg-paper border-border/50 text-muted-foreground'}`}>
-                  <item.icon className="size-5" />
-                  <span className="text-[0.6rem] font-bold uppercase tracking-wider">{item.label}</span>
-                </div>
-              </Label>
-            ))}
-          </RadioGroup>
-        </section>
 
         {/* Conteúdo */}
         <section className="space-y-3">
