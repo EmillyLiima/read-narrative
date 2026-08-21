@@ -72,7 +72,7 @@ function PaginaDaObra() {
 
   const handleTabChange = (tab: 'reading' | 'details' | 'journal') => {
     setActiveTab(tab);
-    navigate({ search: { status: tab } as any, replace: true });
+    navigate({ search: (prev: any) => ({ ...prev, status: tab }), replace: true });
   };
 
   return (
