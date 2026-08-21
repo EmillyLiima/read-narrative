@@ -1,12 +1,13 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
-import { ArrowLeft, MessageSquare, Send, Users, ShieldAlert, Info, Lock, BookOpen, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, MessageSquare, Send, Users, ShieldAlert, Info, Lock, BookOpen, ChevronRight, MessageCircle } from "lucide-react";
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/clube/$clubId")({
   component: ClubeView,
@@ -15,18 +16,19 @@ export const Route = createFileRoute("/clube/$clubId")({
 function ClubeView() {
   const { clubId } = Route.useParams();
   const navigate = useNavigate();
-  const { clubs, reader, getBook, getUserBook, toggleClub, discussions: allDiscussions } = useTg();
+  const { clubs, reader, getBook, getUserBook, joinClub, leaveClub, discussions: allDiscussions } = useTg();
   const club = clubs.find(c => c.id === clubId);
   const book = club ? getBook(club.bookId) : null;
   const userBook = club ? getUserBook(club.bookId) : null;
   const [msg, setMsg] = useState("");
   const [activeTab, setActiveTab] = useState<'chat' | 'discussao'>('chat');
 
+  const discussions = useMemo(() => allDiscussions.filter(d => d.clubId === clubId), [allDiscussions, clubId]);
+
   if (!club) return null;
 
   const userProgress = (book && userBook) ? (userBook.currentPage / book.pages) * 100 : 0;
-  const discussions = allDiscussions.filter(d => d.clubId === clubId);
-
+  
   if (!club.joined) {
     return (
       <div className="pb-24 min-h-screen bg-background">
@@ -37,9 +39,10 @@ function ClubeView() {
         </header>
 
         <div className="px-5 mt-4 text-center">
-          <div className="size-32 rounded-3xl bg-accent mx-auto mb-6 flex items-center justify-center text-primary font-bold text-4xl shadow-md">
-            {club.name[0]}
+          <div className="size-32 rounded-3xl bg-accent mx-auto mb-6 flex items-center justify-center text-primary font-bold text-4xl shadow-md overflow-hidden">
+            {club.meta?.cover ? <img src={club.meta.cover} className="size-full object-cover" /> : club.name[0]}
           </div>
+          <Badge className="mb-2 bg-primary/10 text-primary border-none">{club.theme}</Badge>
           <h1 className="title-xl text-3xl mb-2">{club.name}</h1>
           <p className="text-sm text-muted-foreground px-10 mb-8">{club.description}</p>
           
@@ -49,13 +52,16 @@ function ClubeView() {
               <p className="text-[0.6rem] text-muted-foreground uppercase tracking-widest">Membros</p>
             </div>
             <div className="text-center">
-              <p className="text-xl font-display">{club.theme}</p>
-              <p className="text-[0.6rem] text-muted-foreground uppercase tracking-widest">Tema</p>
+              <p className="text-xl font-display">{club.frequency}</p>
+              <p className="text-[0.6rem] text-muted-foreground uppercase tracking-widest">Frequência</p>
             </div>
           </div>
 
           <Button 
-            onClick={() => toggleClub(club.id)}
+            onClick={() => {
+              joinClub(club.id);
+              toast.success(`Bem-vindo ao ${club.name}!`);
+            }}
             className="w-full h-14 rounded-2xl bg-primary text-primary-foreground font-bold text-lg shadow-lg active:scale-95 transition-transform"
           >
             Participar do Clube
@@ -81,18 +87,20 @@ function ClubeView() {
       </header>
 
       {/* Tabs */}
-      <div className="flex px-5 mt-4 gap-4 border-b border-border/30">
+      <div className="flex px-5 mt-4 gap-6 border-b border-border/30">
         <button 
           onClick={() => setActiveTab('chat')}
-          className={`pb-3 text-xs font-bold uppercase tracking-widest transition-all ${activeTab === 'chat' ? 'text-primary border-b-2 border-primary' : 'text-muted-foreground'}`}
+          className={`pb-3 text-xs font-bold uppercase tracking-widest transition-all relative ${activeTab === 'chat' ? 'text-primary' : 'text-muted-foreground'}`}
         >
           Conversa
+          {activeTab === 'chat' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full" />}
         </button>
         <button 
           onClick={() => setActiveTab('discussao')}
-          className={`pb-3 text-xs font-bold uppercase tracking-widest transition-all ${activeTab === 'discussao' ? 'text-primary border-b-2 border-primary' : 'text-muted-foreground'}`}
+          className={`pb-3 text-xs font-bold uppercase tracking-widest transition-all relative ${activeTab === 'discussao' ? 'text-primary' : 'text-muted-foreground'}`}
         >
           Discussões
+          {activeTab === 'discussao' && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full" />}
         </button>
       </div>
 
@@ -101,10 +109,10 @@ function ClubeView() {
           <div className="rounded-3xl bg-paper p-5 border border-border/50 cover-shadow mb-8">
             <div className="flex items-center gap-3 mb-2">
               <ShieldAlert className="size-4 text-ember" />
-              <span className="text-[0.65rem] font-bold uppercase tracking-widest text-ember">Dica de Segurança</span>
+              <span className="text-[0.65rem] font-bold uppercase tracking-widest text-ember">Spoiler Protection</span>
             </div>
             <p className="text-[0.7rem] leading-relaxed text-muted-foreground">
-              Use a aba <span className="font-bold text-foreground">Discussões</span> para falar sobre capítulos específicos e evitar spoilers indesejados.
+              O chat geral é livre. Para falar sobre partes específicas da obra sem estragar a experiência dos outros, use a aba <span className="font-bold text-foreground">Discussões</span>.
             </p>
           </div>
 
@@ -136,7 +144,7 @@ function ClubeView() {
             <div className="flex items-end gap-2 bg-accent/20 rounded-2xl p-2 border border-primary/10">
               <Textarea 
                 placeholder="Escreva algo..." 
-                className="min-h-[44px] h-[44px] bg-transparent border-none focus-visible:ring-0 text-xs py-3"
+                className="min-h-[44px] h-[44px] bg-transparent border-none focus-visible:ring-0 text-xs py-3 resize-none"
                 value={msg}
                 onChange={(e) => setMsg(e.target.value)}
               />
@@ -151,45 +159,88 @@ function ClubeView() {
         </section>
       ) : (
         <section className="px-5 mt-6 space-y-4">
-          <div className="bg-accent/10 rounded-2xl p-4 border border-primary/10 mb-6">
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-[0.6rem] font-bold uppercase tracking-widest text-primary">Seu Progresso</p>
-              <p className="text-[0.6rem] font-bold text-primary">{Math.round(userProgress)}%</p>
+          <div className="bg-accent/10 rounded-3xl p-5 border border-primary/10 mb-6">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <BookOpen className="size-4 text-primary" />
+                <p className="text-[0.6rem] font-bold uppercase tracking-widest text-primary">Seu Progresso Atual</p>
+              </div>
+              <p className="text-xs font-bold text-primary">{Math.round(userProgress)}%</p>
             </div>
-            <div className="h-1.5 bg-primary/10 rounded-full overflow-hidden">
-              <div className="h-full bg-primary transition-all duration-500" style={{ width: `${userProgress}%` }} />
+            <div className="h-2 bg-primary/10 rounded-full overflow-hidden">
+              <div className="h-full bg-primary transition-all duration-700" style={{ width: `${userProgress}%` }} />
             </div>
+            <p className="text-[0.55rem] text-muted-foreground mt-3 leading-relaxed">
+              {userProgress < 100 
+                ? "Continue lendo para desbloquear novas discussões e evitar spoilers." 
+                : "Você concluiu a obra! Todas as discussões estão liberadas."}
+            </p>
           </div>
 
-          {discussions.map((d) => {
-            const isLocked = userProgress < d.unlockAtPercent;
-            return (
-              <div 
-                key={d.id}
-                className={`flex items-center gap-4 p-4 rounded-2xl border transition-all ${isLocked ? 'bg-paper/50 border-border/30 opacity-60' : 'bg-paper border-border/50 active:scale-[0.98] cursor-pointer'}`}
-                onClick={() => {
-                  if (!isLocked) {
-                    navigate({ to: `/clube/${clubId}/discussao/${d.id}` });
-                  } else {
-                    toast.error(`Você precisa ler ${d.unlockAtPercent}% da obra para acessar esta discussão.`);
-                  }
-                }}
-              >
-                <div className={`size-10 rounded-xl flex items-center justify-center shrink-0 ${isLocked ? 'bg-accent/20' : 'bg-primary/10'}`}>
-                  {isLocked ? <Lock className="size-4 text-muted-foreground" /> : <MessageSquare className="size-4 text-primary" />}
+          <div className="space-y-3">
+            {discussions.length > 0 ? (
+              discussions.map((d) => {
+                const isLocked = userProgress < d.unlockAtPercent;
+                return (
+                  <div 
+                    key={d.id}
+                    onClick={() => {
+                      if (!isLocked) {
+                        // navigate({ to: `/clube/${clubId}/discussao/${d.id}` });
+                        toast.info("Em breve: Visualização detalhada da discussão");
+                      } else {
+                        toast.error(`Acesso bloqueado: Leia até ${d.unlockAtPercent}% para participar.`);
+                      }
+                    }}
+                    className={cn(
+                      "flex items-center gap-4 p-4 rounded-2xl border transition-all cursor-pointer",
+                      isLocked 
+                        ? "bg-paper/50 border-border/30 opacity-70" 
+                        : "bg-paper border-border/50 hover:border-primary/30 active:scale-[0.98]"
+                    )}
+                  >
+                    <div className={cn(
+                      "size-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm",
+                      isLocked ? "bg-accent/40 text-muted-foreground" : "bg-primary text-primary-foreground"
+                    )}>
+                      {isLocked ? <Lock className="size-4" /> : <MessageCircle className="size-4" />}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className={cn("text-xs font-bold truncate", isLocked && "text-muted-foreground")}>{d.title}</h3>
+                      <div className="flex items-center gap-2 mt-1">
+                        {isLocked ? (
+                          <Badge variant="outline" className="text-[0.5rem] px-1.5 py-0 border-muted-foreground/30 text-muted-foreground">
+                            Bloqueado • {d.unlockAtPercent}%
+                          </Badge>
+                        ) : (
+                          <>
+                            <span className="text-[0.6rem] text-muted-foreground font-medium">{d.commentsCount} comentários</span>
+                            <span className="size-1 rounded-full bg-border" />
+                            <span className="text-[0.6rem] text-primary font-bold">Ativa</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    {!isLocked && <ChevronRight className="size-4 text-muted-foreground/30" />}
+                  </div>
+                );
+              })
+            ) : (
+              <div className="text-center py-12 px-8">
+                <div className="size-16 rounded-full bg-accent/30 flex items-center justify-center mx-auto mb-4">
+                  <MessageSquare className="size-8 text-muted-foreground/40" />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-xs font-bold truncate">{d.title}</h3>
-                  <p className="text-[0.6rem] text-muted-foreground mt-0.5">
-                    {isLocked 
-                      ? `Desbloqueia em ${d.unlockAtPercent}% da leitura` 
-                      : `${d.commentsCount} comentários • Discussão ativa`}
-                  </p>
-                </div>
-                {!isLocked && <ChevronRight className="size-4 text-muted-foreground/40" />}
+                <h3 className="text-sm font-bold text-muted-foreground">Nenhuma discussão iniciada</h3>
+                <p className="text-[0.7rem] text-muted-foreground/60 mt-1">O administrador do clube ainda não criou tópicos de discussão.</p>
               </div>
-            );
-          })}
+            )}
+          </div>
+          
+          {club.adminId === "u0" && (
+            <Button className="w-full mt-6 bg-paper border border-primary/20 text-primary rounded-xl py-6 font-bold hover:bg-primary/5">
+              Criar Nova Discussão
+            </Button>
+          )}
         </section>
       )}
     </div>
