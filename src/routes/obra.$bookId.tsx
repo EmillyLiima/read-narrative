@@ -50,23 +50,23 @@ function PaginaDaObra() {
   const entries = entriesFor(bookId);
   const navigate = useNavigate();
 
+  const [activeTab, setActiveTab] = useState<'reading' | 'details' | 'journal'>(search.status || 'details');
+  const scrollRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!isAuthenticated) {
       navigate({ to: "/auth/login" });
     }
   }, [isAuthenticated, navigate]);
 
-  if (!isAuthenticated) return null;
-
-  const [activeTab, setActiveTab] = useState<'reading' | 'details' | 'journal'>(search.status || 'details');
-  const scrollRef = useRef<HTMLDivElement>(null);
-
   // Sync tab with search param if changed externally
   useEffect(() => {
     if (search.status && search.status !== activeTab) {
       setActiveTab(search.status);
     }
-  }, [search.status]);
+  }, [search.status, activeTab]);
+
+  if (!isAuthenticated) return null;
 
   if (!book) {
     return (
