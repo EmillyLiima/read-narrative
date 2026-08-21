@@ -1,121 +1,72 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronLeft, Flame, Calendar as CalendarIcon, Target, TrendingUp } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
-import { Progress } from "@/components/ui/progress";
-import { Calendar } from "@/components/ui/calendar";
-import { useMemo } from "react";
+import { Flame, Calendar as CalIcon, ChevronLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/ofensiva")({
   component: Ofensiva,
 });
 
 function Ofensiva() {
-  const navigate = useNavigate();
-  const { reader, entries } = useTg();
-
-  const readDays = useMemo(() => {
-    const days = new Set<string>();
-    entries.forEach(e => {
-      const dateStr = e.date;
-      if (dateStr) {
-        const date = new Date(dateStr);
-        if (!isNaN(date.getTime())) {
-          days.add(date.toISOString().split('T')[0]!);
-        }
-      }
-    });
-    return Array.from(days).map(d => new Date(d));
-  }, [entries]);
-
-  // Calculate today's pages from entries
-  const todayStr = new Date().toISOString().split('T')[0];
-  const pagesToday = entries
-    .filter(e => e.date === todayStr)
-    .reduce((acc, e) => acc + (e.page || 0), 0);
-  
-  const progressPercent = Math.min((pagesToday / reader.dailyGoal) * 100, 100);
-  const remaining = Math.max(reader.dailyGoal - pagesToday, 0);
+  const { reader } = useTg();
 
   return (
-    <div className="pb-24">
-      <header className="sticky top-0 z-30 flex items-center gap-3 bg-background/80 px-5 pt-8 pb-4 backdrop-blur-md">
-        <button 
-          onClick={() => navigate({ to: "/" })}
-          className="flex size-10 items-center justify-center rounded-full bg-accent/50"
-        >
-          <ChevronLeft className="size-5" />
-        </button>
-        <h1 className="title-xl text-base">Ofensiva</h1>
-      </header>
-
-      <div className="px-5 mt-6 space-y-8">
-        {/* Destaque Ofensiva */}
-        <section className="text-center py-8 rounded-3xl bg-paper cover-shadow relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-4 opacity-10">
-            <Flame className="size-24 fill-ember" />
-          </div>
-          <div className="relative z-10">
-            <div className="flex justify-center mb-4">
-              <div className="size-20 rounded-full bg-primary/10 flex items-center justify-center">
-                <Flame className="size-10 fill-ember text-ember" />
-              </div>
+    <div className="min-h-screen bg-accent/10 pb-32">
+      <ScreenHeader title="Ofensiva" />
+      
+      <div className="px-5 pt-8">
+        <div className="grid grid-cols-2 gap-4 mb-8">
+          <div className="rounded-3xl bg-paper p-6 border border-border/50 shadow-sm">
+            <div className="flex items-center gap-2 mb-2 text-ember">
+              <Flame className="size-5 fill-ember" />
+              <span className="text-[0.65rem] font-bold uppercase tracking-widest">Atual</span>
             </div>
-            <h2 className="title-xl text-4xl">{reader.streak} dias</h2>
-            <p className="text-sm text-muted-foreground mt-2">Você está mantendo o hábito de leitura!</p>
+            <div className="text-4xl font-display">{reader.streak}</div>
+            <p className="text-[0.7rem] text-muted-foreground mt-1">dias seguidos</p>
           </div>
-        </section>
+          
+          <div className="rounded-3xl bg-paper p-6 border border-border/50 shadow-sm">
+            <div className="flex items-center gap-2 mb-2 text-primary">
+              <Trophy className="size-5 fill-primary" />
+              <span className="text-[0.65rem] font-bold uppercase tracking-widest">Melhor</span>
+            </div>
+            <div className="text-4xl font-display">{reader.bestStreak}</div>
+            <p className="text-[0.7rem] text-muted-foreground mt-1">seu recorde</p>
+          </div>
+        </div>
 
-        {/* Meta Diária */}
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="eyebrow flex items-center gap-2">
-              <Target className="size-3.5" />
-              Meta diária
-            </h3>
-            <span className="text-xs font-bold text-primary">{pagesToday} / {reader.dailyGoal} páginas</span>
+        <div className="rounded-3xl bg-paper p-6 border border-border/50 shadow-sm mb-8">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="font-bold">Meta de hoje</h3>
+            <span className="text-sm font-bold text-primary">
+              {reader.dailyGoalProgress} / {reader.dailyGoal} páginas
+            </span>
           </div>
-          <div className="rounded-2xl bg-paper p-5 border border-border/50">
-            <Progress value={progressPercent} className="h-2" />
-            <p className="text-[0.65rem] text-muted-foreground mt-3 italic text-center">
-              {remaining > 0 
-                ? `Faltam ${remaining} páginas para manter sua chama acesa hoje!`
-                : "Meta batida! Sua ofensiva está garantida hoje. 🔥"}
-            </p>
-          </div>
-        </section>
-
-        {/* Calendário */}
-        <section className="space-y-4">
-          <h3 className="eyebrow flex items-center gap-2">
-            <CalendarIcon className="size-3.5" />
-            Calendário de Leitura
-          </h3>
-          <div className="rounded-3xl bg-paper p-4 border border-border/50 flex justify-center">
-            <Calendar 
-              mode="multiple"
-              selected={readDays}
-              className="rounded-md border-none"
-              styles={{
-                day_selected: { backgroundColor: 'var(--primary)', color: 'var(--primary-foreground)' }
-              }}
+          <div className="h-3 w-full bg-accent/20 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-primary rounded-full transition-all"
+              style={{ width: `${Math.min(100, (reader.dailyGoalProgress / reader.dailyGoal) * 100)}%` }}
             />
           </div>
-        </section>
+        </div>
 
-        {/* Estatísticas de Constância */}
-        <section className="grid grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-accent/20 p-5">
-            <TrendingUp className="size-5 text-primary mb-3" />
-            <p className="text-2xl font-display">{Math.max(reader.streak, 24)}</p>
-            <p className="text-[0.6rem] text-muted-foreground uppercase tracking-widest">Maior Ofensiva</p>
+        <div className="rounded-3xl bg-paper p-6 border border-border/50 shadow-sm">
+          <div className="flex items-center gap-2 mb-6 text-muted-foreground">
+            <CalIcon className="size-4" />
+            <span className="text-[0.7rem] font-bold uppercase tracking-widest">Calendário</span>
           </div>
-          <div className="rounded-2xl bg-primary/10 p-5">
-            <CalendarIcon className="size-5 text-primary mb-3" />
-            <p className="text-2xl font-display">{readDays.length}</p>
-            <p className="text-[0.6rem] text-muted-foreground uppercase tracking-widest">Dias com leitura</p>
+          <div className="grid grid-cols-7 gap-2">
+            {Array.from({ length: 30 }).map((_, i) => (
+              <div key={i} className="aspect-square rounded-lg bg-accent/20 flex items-center justify-center text-[0.6rem] font-bold text-muted-foreground">
+                {i + 1}
+              </div>
+            ))}
           </div>
-        </section>
+        </div>
       </div>
     </div>
   );
 }
+
+import { Trophy } from "lucide-react";
