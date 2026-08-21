@@ -47,23 +47,38 @@ function Perfil() {
     }
   }, [isAuthenticated, navigate]);
 
-  if (!isAuthenticated) return null;
+  const userBooksLidos = useMemo(() => {
+    if (!isAuthenticated) return [];
+    return userBooks.filter(ub => ub.status === "lido" && ub.userId === reader.id);
+  }, [userBooks, reader.id, isAuthenticated]);
 
-  
-  const userBooksLidos = useMemo(() => userBooks.filter(ub => ub.status === "lido" && ub.userId === reader.id), [userBooks, reader.id]);
-  const userBooksLendo = useMemo(() => userBooks.filter(ub => ub.status === "lendo" && ub.userId === reader.id), [userBooks, reader.id]);
-  const userBooksQueroLer = useMemo(() => userBooks.filter(ub => ub.status === "quero-ler" && ub.userId === reader.id), [userBooks, reader.id]);
-  
-  const paginasLidasCalculadas = useMemo(() => userBooks.filter(ub => ub.userId === reader.id).reduce((acc, ub) => {
-    const book = books.find(b => b.id === ub.bookId);
-    if (!book) return acc;
-    return acc + (ub.status === "lido" ? book.pages : ub.currentPage);
-  }, 0), [userBooks, books, reader.id]);
+  const userBooksLendo = useMemo(() => {
+    if (!isAuthenticated) return [];
+    return userBooks.filter(ub => ub.status === "lendo" && ub.userId === reader.id);
+  }, [userBooks, reader.id, isAuthenticated]);
 
-  const meusClubes = useMemo(() => clubs.filter(c => c.joined), [clubs]);
+  const userBooksQueroLer = useMemo(() => {
+    if (!isAuthenticated) return [];
+    return userBooks.filter(ub => ub.status === "quero-ler" && ub.userId === reader.id);
+  }, [userBooks, reader.id, isAuthenticated]);
+  
+  const paginasLidasCalculadas = useMemo(() => {
+    if (!isAuthenticated) return 0;
+    return userBooks.filter(ub => ub.userId === reader.id).reduce((acc, ub) => {
+      const book = books.find(b => b.id === ub.bookId);
+      if (!book) return acc;
+      return acc + (ub.status === "lido" ? book.pages : ub.currentPage);
+    }, 0);
+  }, [userBooks, books, reader.id, isAuthenticated]);
+
+  const meusClubes = useMemo(() => {
+    if (!isAuthenticated) return [];
+    return clubs.filter(c => c.joined);
+  }, [clubs, isAuthenticated]);
 
   // Gêneros mais lidos
   const generosLidos = useMemo(() => {
+    if (!isAuthenticated) return [];
     const counts: Record<string, number> = {};
     userBooks.filter(ub => ub.userId === reader.id).forEach(ub => {
       const book = books.find(b => b.id === ub.bookId);
@@ -75,10 +90,13 @@ function Perfil() {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 4)
       .map(([genre]) => genre);
-  }, [userBooks, books]);
+  }, [userBooks, books, reader.id, isAuthenticated]);
 
   // Livros no ano (simulado por enquanto, poderia usar userBook.finishedAt)
   const livrosNoAno = userBooksLidos.length;
+
+  if (!isAuthenticated) return null;
+
 
   return (
     <div className="pb-32 bg-background min-h-screen">
