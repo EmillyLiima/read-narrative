@@ -1,8 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
-import { formatDate } from "@/lib/tg-data";
+import { formatDate, communityFeed } from "@/lib/tg-data";
 import { MessageSquare, Users, Lock, ChevronRight } from "lucide-react";
+
 
 export const Route = createFileRoute("/comunidade")({
   head: () => ({
