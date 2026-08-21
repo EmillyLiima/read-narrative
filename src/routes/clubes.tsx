@@ -39,7 +39,7 @@ function Clubes() {
       toast.error("O nome do clube é obrigatório");
       return;
     }
-    const meta: Club["meta"] = {
+    const meta: NonNullable<Club["meta"]> = {
       goal: newClub.goal,
       startDate: newClub.startDate || new Date().toISOString().split('T')[0],
       isPublic: newClub.isPublic,
@@ -52,7 +52,7 @@ function Clubes() {
       description: newClub.description,
       bookId: newClub.bookId,
       frequency: newClub.frequency,
-      meta
+      meta: meta
     });
     toast.success("Clube criado com sucesso!");
     setShowCreate(false);
