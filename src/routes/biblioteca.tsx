@@ -10,10 +10,10 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/biblioteca")({
   head: () => ({
     meta: [
-      { title: "Biblioteca · TG" },
+      { title: "Biblioteca · Trilha de Leitura" },
       { name: "description", content: "Suas obras organizadas: lendo agora, quero ler e lidos." },
-      { property: "og:title", content: "Biblioteca · TG" },
-      { property: "og:description", content: "Organize livros, mangás, HQs e mais." },
+      { property: "og:title", content: "Biblioteca · Trilha de Leitura" },
+      { property: "og:description", content: "Organize sua jornada literária." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
