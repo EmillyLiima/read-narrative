@@ -25,16 +25,23 @@ export const Route = createFileRoute("/")({
   component: Inicio,
 });
 
-function saudacao() {
-  const h = new Date().getHours();
-  if (h < 6) return "Boa madrugada";
-  if (h < 12) return "Bom dia";
-  if (h < 19) return "Boa tarde";
-  return "Boa noite";
+function useSaudacao() {
+  const [saudacao, setSaudacao] = useState("");
+  useEffect(() => {
+    const h = new Date().getHours();
+    if (h < 6) setSaudacao("Boa madrugada");
+    else if (h < 12) setSaudacao("Bom dia");
+    else if (h < 19) setSaudacao("Boa tarde");
+    else setSaudacao("Boa noite");
+  }, []);
+  return saudacao;
 }
+
 
 function Inicio() {
   const { reader, books, entries } = useTg();
+  const saudacao = useSaudacao();
+
   const atual = books.find((b) => b.status === "lendo");
   const ultimoRegistro = entries[0];
   const p = atual ? percent(atual) : 0;
@@ -42,7 +49,7 @@ function Inicio() {
   return (
     <div className="flex flex-col gap-8">
       <ScreenHeader 
-        title={`${saudacao()}, ${reader.name}`} 
+        title={`${saudacao}, ${reader.name}`} 
         subtitle="Sua Jornada"
         right={
           <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-ember">
