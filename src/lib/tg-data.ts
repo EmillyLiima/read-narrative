@@ -227,11 +227,12 @@ export const seedDiscussions: Discussion[] = [
 ];
 
 export const communityFeed = [
-  { name: "Maria", action: "terminou", subject: "Duna", when: "há 2 h", rating: 4 },
-  { name: "João", action: "está lendo", subject: "Percy Jackson", when: "há 5 h" },
-  { name: "Ana", action: "publicou uma resenha de", subject: "O Jardim das Palavras", when: "ontem" },
-  { name: "Rafa", action: "guardou uma citação de", subject: "Duna", when: "ontem" },
+  { id: "u1", name: "Maria Clara", action: "citou uma frase em", subject: "O Jardim das Palavras", when: "há 12 min", content: "A memória é o que guardamos quando nada mais resta." },
+  { id: "u2", name: "Marcos V.", action: "terminou a leitura de", subject: "Duna", when: "há 1 h", rating: 5 },
+  { id: "u3", name: "Ana Clara", action: "está lendo", subject: "Percy Jackson", when: "há 5 h" },
+  { id: "u4", name: "Lúcia", action: "entrou no clube", subject: "Leitura Silenciosa", when: "há 3 h" },
 ];
+
 
 export const discoverLists = [
   {
