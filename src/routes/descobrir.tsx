@@ -128,6 +128,7 @@ function Descobrir() {
                   <Link
                     to="/obra/$bookId"
                     params={{ bookId: b.id }}
+                    search={{ status: 'details' }}
                     className="flex items-center gap-4 px-5 py-3 active:bg-accent/10"
                   >
                     <Cover book={b} className="w-12" />
