@@ -9,10 +9,10 @@ import { useTg } from "@/lib/tg-store";
 export const Route = createFileRoute("/descobrir")({
   head: () => ({
     meta: [
-      { title: "Descobrir · TG" },
-      { name: "description", content: "Listas temáticas, gêneros e recomendações para a próxima leitura." },
-      { property: "og:title", content: "Descobrir · TG" },
-      { property: "og:description", content: "Encontre sua próxima história." },
+      { title: "Descobrir · Trilha de Leitura" },
+      { name: "description", content: "Encontre sua próxima grande história." },
+      { property: "og:title", content: "Descobrir · Trilha de Leitura" },
+      { property: "og:description", content: "Listas temáticas e recomendações." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

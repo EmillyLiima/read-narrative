@@ -9,10 +9,10 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/nova-obra")({
   head: () => ({
     meta: [
-      { title: "Nova obra · TG" },
+      { title: "Nova obra · Trilha de Leitura" },
       { name: "description", content: "Cadastre manualmente qualquer obra: livro, mangá, HQ, fanfic ou webnovel." },
-      { property: "og:title", content: "Nova obra · TG" },
-      { property: "og:description", content: "Cadastro manual de obras na sua biblioteca." },
+      { property: "og:title", content: "Nova obra · Trilha de Leitura" },
+      { property: "og:description", content: "Adicione uma nova história à sua biblioteca." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
