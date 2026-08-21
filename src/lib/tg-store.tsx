@@ -70,6 +70,8 @@ const initialState: State = {
   discussions: seedDiscussions,
   comments: seedComments,
   followingIds: ["u1", "u2"],
+  activities: seedActivities,
+  users: seedUsers,
   userCategories: ["Favoritos", "Quero reler", "Fanfics", "2026"],
   customGenres: [],
 };
