@@ -329,6 +329,7 @@ function ClubeView() {
             {discussions.length > 0 ? (
               discussions.map((d) => {
                 const isLocked = userProgress < d.unlockAtPercent;
+
                 return (
                   <div 
                     key={d.id}
