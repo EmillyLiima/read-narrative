@@ -145,7 +145,17 @@ function PaginaDaObra() {
               <span className="text-sm font-display">{p}% concluído</span>
             </div>
             
-            <ProgressBar value={p} className="h-2" />
+            <ProgressBar 
+              value={p} 
+              className="h-2" 
+              onChange={(newPercent) => {
+                const newPage = Math.round((newPercent / 100) * book.pages);
+                updateProgress(book.id, newPage);
+              }}
+            />
+            <p className="mt-2 text-[0.6rem] text-muted-foreground italic text-center opacity-60">
+              Toque ou arraste para atualizar
+            </p>
             
             <div className="mt-6 flex items-center justify-between">
               <div className="flex items-center gap-4">
