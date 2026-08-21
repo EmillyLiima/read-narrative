@@ -35,7 +35,7 @@ import {
 export const Route = createFileRoute("/obra/$bookId")({
   validateSearch: (search: Record<string, unknown>) => {
     return {
-      status: (search.status as 'reading' | 'details' | 'journal') || undefined,
+      status: (search['status'] as 'reading' | 'details' | 'journal') || undefined,
     };
   },
   component: PaginaDaObra,
