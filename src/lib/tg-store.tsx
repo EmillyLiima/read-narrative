@@ -533,13 +533,14 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           discussions: s.discussions.filter(d => d.clubId !== clubId)
         }));
       },
-      followUser: (userId) => {
+      followUser: (userId: string) => {
+        if (userId === state.reader.id) return;
         setState((s) => {
           if (s.followingIds.includes(userId)) return s;
           return {
             ...s,
             followingIds: [...s.followingIds, userId],
-            reader: { ...s.reader, following: s.reader.following + 1 },
+            reader: { ...s.reader, following: s.reader.following + 1 }
           };
         });
       },
@@ -547,14 +548,13 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
         setState((s) => ({
           ...s,
           followingIds: s.followingIds.filter((id) => id !== userId),
-          reader: { ...s.reader, following: Math.max(0, s.reader.following - 1) },
+          reader: { ...s.reader, following: Math.max(0, s.reader.following - 1) }
         }));
       },
+      isFollowing: (userId) => state.followingIds.includes(userId),
       updateReader: (data) =>
-        setState((s) => ({
-          ...s,
-          reader: { ...s.reader, ...data },
-        })),
+        setState((s) => ({ ...s, reader: { ...s.reader, ...data } })),
+
       addCategory: (name) => {
         if (!name.trim()) return;
         setState(s => ({
