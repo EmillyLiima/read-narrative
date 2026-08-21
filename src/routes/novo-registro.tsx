@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { ChevronLeft, Plus, X, NotebookPen, Quote, Sparkles, Camera, Star, Save, Bold, Italic, List } from "lucide-react";
 import { useState } from "react";
 import { useTg } from "@/lib/tg-store";
@@ -11,13 +11,19 @@ import { Stars } from "@/components/tg/BookBits";
 import { type EntryKind } from "@/lib/tg-data";
 
 export const Route = createFileRoute("/novo-registro")({
+  validateSearch: (search: Record<string, unknown>) => {
+    return {
+      bookId: (search.bookId as string) || undefined,
+    };
+  },
   component: NovoRegistro,
 });
 
 function NovoRegistro() {
   const navigate = useNavigate();
+  const { bookId } = useSearch({ from: '/novo-registro' });
   const { books, addEntry } = useTg();
-  const activeBook = books.find(b => b.status === "lendo") || books[0];
+  const activeBook = books.find(b => b.id === bookId) || books.find(b => b.status === "lendo") || books[0];
   
   const [formData, setFormData] = useState({
     bookId: activeBook?.id || "",
@@ -26,7 +32,8 @@ function NovoRegistro() {
     page: activeBook?.currentPage || 0,
     rating: 0,
     images: [] as string[],
-    styles: { bold: false, italic: false, isQuote: false } as { bold: boolean, italic: boolean, isQuote: boolean },
+    styles: { bold: false, italic: false, isQuote: false, isList: false, isHeading: false },
+    stickers: [] as string[],
   });
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -40,16 +47,24 @@ function NovoRegistro() {
     }
   };
 
-  const toggleStyle = (style: 'bold' | 'italic' | 'isQuote') => {
+  const toggleStyle = (style: keyof typeof formData.styles) => {
     setFormData(prev => ({
       ...prev,
       styles: { ...prev.styles, [style]: !prev.styles[style] }
     }));
   };
 
+  const addSticker = (sticker: string) => {
+    setFormData(prev => ({ ...prev, stickers: [...prev.stickers, sticker] }));
+  };
+
+  const removeSticker = (index: number) => {
+    setFormData(prev => ({ ...prev, stickers: prev.stickers.filter((_, i) => i !== index) }));
+  };
+
   const handleSave = () => {
     if (!formData.text || !formData.bookId) return;
-    addEntry(formData.bookId, formData.kind, formData.text, formData.page, formData.rating, formData.images, formData.styles);
+    addEntry(formData.bookId, formData.kind, formData.text, formData.page, formData.rating, formData.images, formData.styles, formData.stickers);
     navigate({ to: `/obra/${formData.bookId}` });
   };
 
