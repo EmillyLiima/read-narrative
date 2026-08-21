@@ -22,6 +22,7 @@ import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as AuthCadastroRouteImport } from './routes/auth.cadastro'
 import { Route as AuthLoginRouteImport } from './routes/auth.login'
 import { Route as AuthRecuperarSenhaRouteImport } from './routes/auth.recuperar-senha'
+import { Route as ClubeClubIdRouteImport } from './routes/clube.$clubId'
 import { Route as ObraBookIdRouteImport } from './routes/obra.$bookId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -89,6 +90,11 @@ const AuthRecuperarSenhaRoute = AuthRecuperarSenhaRouteImport.update({
   path: '/auth/recuperar-senha',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClubeClubIdRoute = ClubeClubIdRouteImport.update({
+  id: '/clube/$clubId',
+  path: '/clube/$clubId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ObraBookIdRoute = ObraBookIdRouteImport.update({
   id: '/obra/$bookId',
   path: '/obra/$bookId',
@@ -109,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/auth/cadastro': typeof AuthCadastroRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/recuperar-senha': typeof AuthRecuperarSenhaRoute
+  '/clube/$clubId': typeof ClubeClubIdRoute
   '/obra/$bookId': typeof ObraBookIdRoute
 }
 export interface FileRoutesByTo {
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   '/auth/cadastro': typeof AuthCadastroRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/recuperar-senha': typeof AuthRecuperarSenhaRoute
+  '/clube/$clubId': typeof ClubeClubIdRoute
   '/obra/$bookId': typeof ObraBookIdRoute
 }
 export interface FileRoutesById {
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/auth/cadastro': typeof AuthCadastroRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/recuperar-senha': typeof AuthRecuperarSenhaRoute
+  '/clube/$clubId': typeof ClubeClubIdRoute
   '/obra/$bookId': typeof ObraBookIdRoute
 }
 export interface FileRouteTypes {
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/auth/cadastro'
     | '/auth/login'
     | '/auth/recuperar-senha'
+    | '/clube/$clubId'
     | '/obra/$bookId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/auth/cadastro'
     | '/auth/login'
     | '/auth/recuperar-senha'
+    | '/clube/$clubId'
     | '/obra/$bookId'
   id:
     | '__root__'
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/auth/cadastro'
     | '/auth/login'
     | '/auth/recuperar-senha'
+    | '/clube/$clubId'
     | '/obra/$bookId'
   fileRoutesById: FileRoutesById
 }
@@ -209,6 +221,7 @@ export interface RootRouteChildren {
   AuthCadastroRoute: typeof AuthCadastroRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthRecuperarSenhaRoute: typeof AuthRecuperarSenhaRoute
+  ClubeClubIdRoute: typeof ClubeClubIdRoute
   ObraBookIdRoute: typeof ObraBookIdRoute
 }
 
@@ -305,6 +318,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRecuperarSenhaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clube/$clubId': {
+      id: '/clube/$clubId'
+      path: '/clube/$clubId'
+      fullPath: '/clube/$clubId'
+      preLoaderRoute: typeof ClubeClubIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/obra/$bookId': {
       id: '/obra/$bookId'
       path: '/obra/$bookId'
@@ -329,6 +349,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthCadastroRoute: AuthCadastroRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthRecuperarSenhaRoute: AuthRecuperarSenhaRoute,
+  ClubeClubIdRoute: ClubeClubIdRoute,
   ObraBookIdRoute: ObraBookIdRoute,
 }
 export const routeTree = rootRouteImport

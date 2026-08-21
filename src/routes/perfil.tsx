@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
 import { BookRow } from "@/components/tg/BookBits";
-import { Flame, BookOpen, Trophy, Settings } from "lucide-react";
+import { Flame, BookOpen, Trophy, Settings, ChevronRight as ChevronRightIcon } from "lucide-react";
+
 
 export const Route = createFileRoute("/perfil")({
   head: () => ({
@@ -122,18 +123,3 @@ function Perfil() {
   );
 }
 
-function ChevronRightIcon({ className }: { className?: string }) {
-  return (
-    <svg 
-      className={className} 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="currentColor" 
-      strokeWidth="2" 
-      strokeLinecap="round" 
-      strokeLinejoin="round"
-    >
-      <path d="M15 18l-6-6 6-6" />
-    </svg>
-  );
-}

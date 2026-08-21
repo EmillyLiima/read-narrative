@@ -6,6 +6,7 @@ import { MessageSquare, Users, Lock, ChevronRight } from "lucide-react";
 
 
 
+
 export const Route = createFileRoute("/comunidade")({
   head: () => ({
     meta: [
