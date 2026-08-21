@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Cover } from "@/components/tg/BookBits";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { useMemo } from "react";
+
 
 export const Route = createFileRoute("/perfil/$userId")({
   head: ({ params, loaderData }) => {
