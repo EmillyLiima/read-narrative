@@ -4,8 +4,6 @@ import { useTg } from "@/lib/tg-store";
 import { BookRow } from "@/components/tg/BookBits";
 import { Flame, BookOpen, Trophy, Settings, ChevronRight } from "lucide-react";
 
-
-
 export const Route = createFileRoute("/perfil")({
   head: () => ({
     meta: [
@@ -21,9 +19,14 @@ export const Route = createFileRoute("/perfil")({
 });
 
 function Perfil() {
-  const { reader, books } = useTg();
-  const lidos = books.filter(b => b.status === "lido");
-  const paginasLidas = books.reduce((acc, b) => acc + (b.status === "lido" ? b.pages : b.currentPage), 0);
+  const { reader, books, userBooks } = useTg();
+  
+  const userBooksLidos = userBooks.filter(ub => ub.status === "lido");
+  const paginasLidasCalculadas = userBooks.reduce((acc, ub) => {
+    const book = books.find(b => b.id === ub.bookId);
+    if (!book) return acc;
+    return acc + (ub.status === "lido" ? book.pages : ub.currentPage);
+  }, 0);
 
   return (
     <div className="pb-10">
@@ -59,8 +62,8 @@ function Perfil() {
         </div>
         <div className="grid grid-cols-3 gap-3 mt-3">
           {[
-            { label: "Lidos", value: reader.booksRead, icon: BookOpen },
-            { label: "Páginas", value: reader.pagesRead, icon: Trophy },
+            { label: "Lidos", value: userBooksLidos.length, icon: BookOpen },
+            { label: "Páginas", value: paginasLidasCalculadas, icon: Trophy },
             { label: "Ofensiva", value: reader.streak, icon: Flame, highlight: true, to: "/ofensiva" }
           ].map((stat, i) => (
             <Link 
@@ -74,7 +77,6 @@ function Perfil() {
             </Link>
           ))}
         </div>
-
       </section>
 
       {/* Minha Evolução */}
@@ -96,7 +98,7 @@ function Perfil() {
             <span>Dez</span>
           </div>
           <p className="text-[0.65rem] text-center text-muted-foreground mt-4 italic">
-            Você leu <span className="text-primary font-bold">2.4k páginas</span> nos últimos 30 dias.
+            Você leu <span className="text-primary font-bold">{Math.round(paginasLidasCalculadas / 12)} páginas</span> em média por mês.
           </p>
         </div>
       </section>
@@ -120,12 +122,16 @@ function Perfil() {
           <span className="text-[0.7rem] text-muted-foreground uppercase tracking-widest">Ver todos</span>
         </div>
         <ul className="divide-y divide-border/70">
-          {lidos.slice(0, 3).map(book => (
-            <li key={book.id}>
-              <BookRow book={book} />
-            </li>
-          ))}
-          {lidos.length === 0 && (
+          {userBooksLidos.slice(0, 3).map(ub => {
+            const book = books.find(b => b.id === ub.bookId);
+            if (!book) return null;
+            return (
+              <li key={ub.bookId}>
+                <BookRow book={book} userBook={ub} />
+              </li>
+            );
+          })}
+          {userBooksLidos.length === 0 && (
             <p className="px-5 py-4 text-sm text-muted-foreground italic text-center">
               Você ainda não marcou nenhuma obra como lida.
             </p>
@@ -147,4 +153,3 @@ function Perfil() {
     </div>
   );
 }
-
