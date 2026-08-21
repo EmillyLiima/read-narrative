@@ -196,43 +196,56 @@ function Clubes() {
           </div>
           {joinedClubs.length > 0 ? (
             <div className="space-y-4">
-              {joinedClubs.map(club => (
-                <div key={club.id} className="rounded-3xl bg-paper p-6 border border-border/50 cover-shadow">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <h3 className="title-xl text-xl leading-tight">{club.name}</h3>
-                      <p className="text-xs text-muted-foreground mt-1">{club.theme}</p>
-                    </div>
-                    <div className="flex -space-x-2">
-                      {club.members.slice(0, 4).map((m, i) => (
-                        <div key={i} className="size-8 rounded-full border-2 border-paper bg-accent flex items-center justify-center text-[0.6rem] font-bold shadow-sm">
-                          {m.name[0]}
+              {joinedClubs.map(club => {
+                const book = getBook(club.bookId);
+                return (
+                  <div key={club.id} className="rounded-3xl bg-paper p-0 border border-border/50 cover-shadow overflow-hidden group">
+                    <div className="flex p-5 gap-4">
+                      {book && (
+                        <div className="w-20 shrink-0">
+                          <img src={book.cover} alt={book.title} className="w-full aspect-[2/3] object-cover rounded-xl shadow-md" />
                         </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="mt-8 p-4 rounded-2xl bg-accent/20 border border-primary/5">
-                    <div className="flex items-center gap-3">
-                      <div className="size-10 rounded-xl bg-paper flex items-center justify-center shadow-sm">
-                        <BookOpen className="size-5 text-primary" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[0.6rem] text-muted-foreground uppercase tracking-widest font-bold">Progresso Médio</p>
-                        <p className="text-sm font-bold truncate">Meta do grupo</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-xs font-bold text-primary">53%</p>
-                        <p className="text-[0.6rem] text-muted-foreground uppercase">Média</p>
+                      )}
+                      <div className="flex-1 min-w-0 flex flex-col justify-center">
+                        <Badge className="w-fit mb-2 text-[0.6rem] bg-primary/10 text-primary border-none">{club.theme}</Badge>
+                        <h3 className="title-xl text-lg leading-tight truncate">{club.name}</h3>
+                        <p className="text-[0.7rem] text-muted-foreground line-clamp-1 mt-1">{club.description}</p>
                       </div>
                     </div>
-                  </div>
 
-                  <Button className="w-full mt-6 bg-primary text-primary-foreground rounded-xl py-5 font-bold shadow-md" onClick={() => navigate({ to: `/clube/${club.id}` })}>
-                    Entrar no Clube
-                  </Button>
-                </div>
-              ))}
+                    <div className="px-5 pb-5">
+                      <div className="flex items-center justify-between mb-4 text-[0.65rem] uppercase tracking-widest font-bold text-muted-foreground">
+                        <span>Progresso do grupo</span>
+                        <span className="text-primary">53%</span>
+                      </div>
+                      <div className="h-1.5 w-full bg-accent/30 rounded-full overflow-hidden mb-6">
+                        <div className="h-full bg-primary rounded-full transition-all duration-700" style={{ width: '53%' }} />
+                      </div>
+
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex -space-x-2">
+                          {club.members.slice(0, 4).map((m, i) => (
+                            <div key={i} className="size-8 rounded-full border-2 border-paper bg-accent flex items-center justify-center text-[0.6rem] font-bold shadow-sm overflow-hidden">
+                              {m.avatar ? <img src={m.avatar} className="size-full object-cover" /> : m.name[0]}
+                            </div>
+                          ))}
+                          {club.members.length > 4 && (
+                            <div className="size-8 rounded-full border-2 border-paper bg-muted flex items-center justify-center text-[0.6rem] font-bold text-muted-foreground">
+                              +{club.members.length - 4}
+                            </div>
+                          )}
+                        </div>
+                        <Button 
+                          className="flex-1 bg-primary text-primary-foreground rounded-xl font-bold active:scale-95 transition-transform" 
+                          onClick={() => navigate({ to: `/clube/${club.id}` })}
+                        >
+                          Entrar no Clube
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <div className="p-8 rounded-3xl border-2 border-dashed border-border/50 text-center">
