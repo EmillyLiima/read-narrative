@@ -90,7 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Aplicativo de leitura: biblioteca, progresso, caderno de leitura, ofensiva e clubes.",
       },
       { name: "author", content: "TG" },
-      { property: "og:title", content: "TG · Um espaço para viver histórias" },
+      { property: "og:title", content: "Trilha de Leitura · Um espaço para viver histórias" },
       {
         property: "og:description",
         content: "Descubra, leia, registre e compartilhe suas histórias em um só lugar.",

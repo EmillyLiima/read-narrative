@@ -200,20 +200,12 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
         }));
       },
       addBook: (bookData) => {
-        // Tentar encontrar obra idêntica
-        const existing = state.books.find(b => 
-          b.title.toLowerCase() === bookData.title.toLowerCase() && 
-          b.author.toLowerCase() === bookData.author.toLowerCase()
-        );
-        
-        if (existing) return existing.id;
-
         const id = `b${Date.now()}`;
         const newBook: Book = {
           ...bookData,
           id,
           createdAt: new Date().toISOString(),
-          addedCount: 1,
+          addedCount: 0,
           readingCount: 0,
           completedCount: 0,
         };
