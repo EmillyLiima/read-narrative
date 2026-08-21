@@ -1,13 +1,11 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ScreenHeader } from "@/components/tg/AppShell";
+import { useNavigate } from "@tanstack/react-router";
 import { useTg } from "@/lib/tg-store";
-import { ArrowLeft, Save, Trash2, UserMinus, Book, Info } from "lucide-react";
-import { useState, useMemo, useEffect } from "react";
+import { ArrowLeft, Save, Trash2, UserMinus, Info } from "lucide-react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -24,46 +22,30 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { type Club } from "@/lib/tg-data";
 
-export const Route = createFileRoute("/clube/$clubId")({
-  component: ClubeAdminView,
-});
+interface ClubeAdminViewProps {
+  club: Club;
+  onBack: () => void;
+}
 
-function ClubeAdminView() {
-  const { clubId } = (Route as any).useParams();
+export function ClubeAdminView({ club, onBack }: ClubeAdminViewProps) {
   const navigate = useNavigate();
   const { 
-    clubs, 
     reader, 
     books, 
     updateClub, 
     removeMember, 
     deleteClub, 
-    isAuthenticated 
   } = useTg();
   
-  const club = clubs.find(c => c.id === clubId);
-  
   const [formData, setFormData] = useState({
-    name: club?.name || "",
-    description: club?.description || "",
-    theme: club?.theme || "",
-    bookId: club?.bookId || "",
-    frequency: club?.frequency || "",
+    name: club.name,
+    description: club.description,
+    theme: club.theme,
+    bookId: club.bookId,
+    frequency: club.frequency,
   });
-
-  useEffect(() => {
-    if (!isAuthenticated) {
-      navigate({ to: "/auth/login" });
-      return;
-    }
-    if (club && club.adminId !== reader.id) {
-      toast.error("Acesso negado: você não é o administrador deste clube.");
-      navigate({ to: "/clube/$clubId", params: { clubId } });
-    }
-  }, [isAuthenticated, club, reader.id, navigate, clubId]);
-
-  if (!isAuthenticated || !club || club.adminId !== reader.id) return null;
 
   const handleSave = () => {
     if (!formData.name.trim()) {
@@ -72,7 +54,7 @@ function ClubeAdminView() {
     }
     updateClub(club.id, formData);
     toast.success("Configurações atualizadas com sucesso!");
-    navigate({ to: "/clube/$clubId", params: { clubId } });
+    onBack();
   };
 
   const handleDelete = () => {
@@ -94,7 +76,7 @@ function ClubeAdminView() {
     <div className="pb-32 bg-background min-h-screen">
       <header className="px-5 pt-8 pb-4 flex items-center justify-between border-b border-border/10 bg-paper/50 backdrop-blur-sm sticky top-0 z-50">
         <button 
-          onClick={() => navigate({ to: "/clube/$clubId", params: { clubId } })} 
+          onClick={onBack} 
           className="size-10 flex items-center justify-center rounded-full bg-accent/50 active:scale-90 transition-transform"
         >
           <ArrowLeft className="size-5" />
