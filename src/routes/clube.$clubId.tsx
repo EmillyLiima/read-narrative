@@ -66,7 +66,7 @@ function DiscussionForm({ initialData, onSubmit }: { initialData?: any, onSubmit
 function ClubeView() {
   const { clubId } = Route.useParams();
   const navigate = useNavigate();
-  const { clubs, reader, getBook, getUserBook, joinClub, leaveClub, discussions: allDiscussions, comments: allComments, addComment, isAuthenticated } = useTg();
+  const { clubs, reader, getBook, getUserBook, joinClub, leaveClub, discussions: allDiscussions, comments: allComments, addComment, addDiscussion, updateDiscussion, deleteDiscussion, isAuthenticated } = useTg();
   const club = clubs.find(c => c.id === clubId);
   const book = club ? getBook(club.bookId) : null;
   const userBook = club ? getUserBook(club.bookId) : null;
