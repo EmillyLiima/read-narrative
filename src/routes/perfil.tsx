@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
 import { BookRow } from "@/components/tg/BookBits";
