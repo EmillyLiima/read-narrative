@@ -37,7 +37,10 @@ function Login() {
     <div className="flex flex-col h-full">
       <div className="mb-8 text-center px-4">
         <h1 className="text-3xl font-display text-primary mb-2">Entrar</h1>
-        <p className="text-muted-foreground text-sm">Continue sua jornada literária. Tente <span className="font-bold text-primary">emilly@exemplo.com</span> / <span className="font-bold text-primary">senha123</span></p>
+        <p className="text-muted-foreground text-sm">Continue sua jornada literária.</p>
+        <div className="mt-4 p-3 bg-accent/20 rounded-2xl text-[0.7rem] text-primary/80 border border-primary/10">
+          Dica: Use <span className="font-bold">emilly@exemplo.com</span> / <span className="font-bold">senha123</span>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-5 flex-1">
