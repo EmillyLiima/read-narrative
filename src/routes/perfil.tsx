@@ -94,14 +94,15 @@ function Perfil() {
 
       {/* Configurações / Logout */}
       <section className="mt-12 px-5">
-        <button className="flex w-full items-center justify-between p-4 rounded-2xl bg-accent/10 border border-transparent active:bg-accent/20 transition-colors">
+        <Link to="/configuracoes" className="flex w-full items-center justify-between p-4 rounded-2xl bg-accent/10 border border-transparent active:bg-accent/20 transition-colors">
           <div className="flex items-center gap-3">
             <Settings className="size-5 text-muted-foreground" />
             <span className="text-sm font-medium">Configurações da conta</span>
           </div>
           <ChevronRight className="size-4 text-muted-foreground rotate-180" />
-        </button>
+        </Link>
       </section>
+
     </div>
   );
 }

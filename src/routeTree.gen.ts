@@ -12,9 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BibliotecaRouteImport } from './routes/biblioteca'
 import { Route as ComunidadeRouteImport } from './routes/comunidade'
+import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
 import { Route as DescobrirRouteImport } from './routes/descobrir'
 import { Route as NovaObraRouteImport } from './routes/nova-obra'
 import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as AuthCadastroRouteImport } from './routes/auth.cadastro'
+import { Route as AuthLoginRouteImport } from './routes/auth.login'
+import { Route as AuthRecuperarSenhaRouteImport } from './routes/auth.recuperar-senha'
 import { Route as ObraBookIdRouteImport } from './routes/obra.$bookId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -32,6 +36,11 @@ const ComunidadeRoute = ComunidadeRouteImport.update({
   path: '/comunidade',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConfiguracoesRoute = ConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DescobrirRoute = DescobrirRouteImport.update({
   id: '/descobrir',
   path: '/descobrir',
@@ -47,6 +56,21 @@ const PerfilRoute = PerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthCadastroRoute = AuthCadastroRouteImport.update({
+  id: '/auth/cadastro',
+  path: '/auth/cadastro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/auth/login',
+  path: '/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRecuperarSenhaRoute = AuthRecuperarSenhaRouteImport.update({
+  id: '/auth/recuperar-senha',
+  path: '/auth/recuperar-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ObraBookIdRoute = ObraBookIdRouteImport.update({
   id: '/obra/$bookId',
   path: '/obra/$bookId',
@@ -57,18 +81,26 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/biblioteca': typeof BibliotecaRoute
   '/comunidade': typeof ComunidadeRoute
+  '/configuracoes': typeof ConfiguracoesRoute
   '/descobrir': typeof DescobrirRoute
   '/nova-obra': typeof NovaObraRoute
   '/perfil': typeof PerfilRoute
+  '/auth/cadastro': typeof AuthCadastroRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/recuperar-senha': typeof AuthRecuperarSenhaRoute
   '/obra/$bookId': typeof ObraBookIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/biblioteca': typeof BibliotecaRoute
   '/comunidade': typeof ComunidadeRoute
+  '/configuracoes': typeof ConfiguracoesRoute
   '/descobrir': typeof DescobrirRoute
   '/nova-obra': typeof NovaObraRoute
   '/perfil': typeof PerfilRoute
+  '/auth/cadastro': typeof AuthCadastroRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/recuperar-senha': typeof AuthRecuperarSenhaRoute
   '/obra/$bookId': typeof ObraBookIdRoute
 }
 export interface FileRoutesById {
@@ -76,9 +108,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/biblioteca': typeof BibliotecaRoute
   '/comunidade': typeof ComunidadeRoute
+  '/configuracoes': typeof ConfiguracoesRoute
   '/descobrir': typeof DescobrirRoute
   '/nova-obra': typeof NovaObraRoute
   '/perfil': typeof PerfilRoute
+  '/auth/cadastro': typeof AuthCadastroRoute
+  '/auth/login': typeof AuthLoginRoute
+  '/auth/recuperar-senha': typeof AuthRecuperarSenhaRoute
   '/obra/$bookId': typeof ObraBookIdRoute
 }
 export interface FileRouteTypes {
@@ -87,27 +123,39 @@ export interface FileRouteTypes {
     | '/'
     | '/biblioteca'
     | '/comunidade'
+    | '/configuracoes'
     | '/descobrir'
     | '/nova-obra'
     | '/perfil'
+    | '/auth/cadastro'
+    | '/auth/login'
+    | '/auth/recuperar-senha'
     | '/obra/$bookId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/biblioteca'
     | '/comunidade'
+    | '/configuracoes'
     | '/descobrir'
     | '/nova-obra'
     | '/perfil'
+    | '/auth/cadastro'
+    | '/auth/login'
+    | '/auth/recuperar-senha'
     | '/obra/$bookId'
   id:
     | '__root__'
     | '/'
     | '/biblioteca'
     | '/comunidade'
+    | '/configuracoes'
     | '/descobrir'
     | '/nova-obra'
     | '/perfil'
+    | '/auth/cadastro'
+    | '/auth/login'
+    | '/auth/recuperar-senha'
     | '/obra/$bookId'
   fileRoutesById: FileRoutesById
 }
@@ -115,9 +163,13 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BibliotecaRoute: typeof BibliotecaRoute
   ComunidadeRoute: typeof ComunidadeRoute
+  ConfiguracoesRoute: typeof ConfiguracoesRoute
   DescobrirRoute: typeof DescobrirRoute
   NovaObraRoute: typeof NovaObraRoute
   PerfilRoute: typeof PerfilRoute
+  AuthCadastroRoute: typeof AuthCadastroRoute
+  AuthLoginRoute: typeof AuthLoginRoute
+  AuthRecuperarSenhaRoute: typeof AuthRecuperarSenhaRoute
   ObraBookIdRoute: typeof ObraBookIdRoute
 }
 
@@ -144,6 +196,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComunidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/configuracoes': {
+      id: '/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/configuracoes'
+      preLoaderRoute: typeof ConfiguracoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/descobrir': {
       id: '/descobrir'
       path: '/descobrir'
@@ -165,6 +224,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PerfilRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/cadastro': {
+      id: '/auth/cadastro'
+      path: '/auth/cadastro'
+      fullPath: '/auth/cadastro'
+      preLoaderRoute: typeof AuthCadastroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/login': {
+      id: '/auth/login'
+      path: '/auth/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/recuperar-senha': {
+      id: '/auth/recuperar-senha'
+      path: '/auth/recuperar-senha'
+      fullPath: '/auth/recuperar-senha'
+      preLoaderRoute: typeof AuthRecuperarSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/obra/$bookId': {
       id: '/obra/$bookId'
       path: '/obra/$bookId'
@@ -179,9 +259,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BibliotecaRoute: BibliotecaRoute,
   ComunidadeRoute: ComunidadeRoute,
+  ConfiguracoesRoute: ConfiguracoesRoute,
   DescobrirRoute: DescobrirRoute,
   NovaObraRoute: NovaObraRoute,
   PerfilRoute: PerfilRoute,
+  AuthCadastroRoute: AuthCadastroRoute,
+  AuthLoginRoute: AuthLoginRoute,
+  AuthRecuperarSenhaRoute: AuthRecuperarSenhaRoute,
   ObraBookIdRoute: ObraBookIdRoute,
 }
 export const routeTree = rootRouteImport
