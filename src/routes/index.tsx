@@ -3,14 +3,15 @@ import { ArrowRight, Flame, NotebookPen, Sparkles } from "lucide-react";
 import { Cover, ProgressBar } from "@/components/tg/BookBits";
 import { communityFeed, formatDate, percent } from "@/lib/tg-data";
 import { useTg } from "@/lib/tg-store";
+import { ScreenHeader } from "@/components/tg/AppShell";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Início · TG" },
-      { name: "description", content: "Continue sua leitura atual, sua ofensiva e seu caderno." },
-      { property: "og:title", content: "Início · TG" },
-      { property: "og:description", content: "Continue de onde você parou." },
+      { title: "Início · Trilha de Leitura" },
+      { name: "description", content: "Continue sua jornada literária." },
+      { property: "og:title", content: "Início · Trilha de Leitura" },
+      { property: "og:description", content: "Seu diário literário moderno." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -29,26 +30,100 @@ function saudacao() {
 function Inicio() {
   const { reader, books, entries } = useTg();
   const atual = books.find((b) => b.status === "lendo");
-  const outros = books.filter((b) => b.status === "lendo" && b.id !== atual?.id);
   const ultimoRegistro = entries[0];
+  const p = atual ? percent(atual) : 0;
 
   return (
-      <div className="px-5 py-8 prose prose-slate">
-        <p>Você está frustrado com um resultado de IA que claramente não atendeu à necessidade. Vou reescrever sua solicitação para que seja um prompt claro, técnico e eficaz para uma IA de programação.</p>
-        <p><strong>Prompt Melhorado:</strong></p>
-        <blockquote>
-          "Eu recebi um resultado de código que está claramente errado ou inútil. Preciso de ajuda para corrigir e entender o problema.
-          <br /><br />
-          <strong>Contexto:</strong> O código abaixo foi gerado por uma IA, mas apresenta um erro lógico/sintático que impede sua execução ou não realiza a tarefa desejada. Forneça o código problemático:
-          <pre><code>insira aqui o código que não funcionou</code></pre>
-          <strong>Sua Tarefa:</strong>
-          <ol>
-            <li><strong>Analise o código:</strong> Identifique e explique de forma técnica o(s) erro(s) específico(s). Mencione a linha exata, o conceito violado (ex: escopo de variável, lógica de loop, tratamento de exceção) e o resultado esperado versus o obtido.</li>
-            <li><strong>Forneça a Correção:</strong> Escreva uma versão corrigida e otimizada do código. Comente cada alteração significativa para destacar o que foi mudado e por quê.</li>
-            <li><strong>Explicação Pedagólica:</strong> Forneça uma explicação clara sobre o erro comum cometido e as boas práticas que devem ser seguidas para evitá-lo no futuro.</li>
-          </ol>
-          O objetivo é que eu aprenda com o erro e tenha um exemplo funcional e bem explicado."
-        </blockquote>
-      </div>
+    <div className="flex flex-col gap-8">
+      <ScreenHeader 
+        title={`${saudacao()}, ${reader.name}`} 
+        subtitle="Sua Jornada"
+        right={
+          <div className="flex items-center gap-1.5 rounded-full bg-accent/50 px-3 py-1.5 text-ember">
+            <Flame className="size-4 fill-ember" />
+            <span className="text-sm font-bold">{reader.streak}</span>
+          </div>
+        }
+      />
+
+      {/* Leitura Atual */}
+      <section className="px-5">
+        <h2 className="eyebrow mb-4">Lendo agora</h2>
+        {atual ? (
+          <div className="relative overflow-hidden rounded-3xl bg-paper p-5 cover-shadow">
+            <div className="flex gap-5">
+              <Cover book={atual} className="w-24 shrink-0" eager />
+              <div className="flex flex-1 flex-col justify-center min-w-0">
+                <h3 className="title-xl text-foreground truncate">{atual.title}</h3>
+                <p className="text-muted-foreground">{atual.author}</p>
+                
+                <div className="mt-4">
+                  <div className="flex justify-between text-[0.65rem] text-muted-foreground uppercase tracking-widest mb-1.5">
+                    <span>Progresso</span>
+                    <span>{p}%</span>
+                  </div>
+                  <ProgressBar value={p} />
+                </div>
+              </div>
+            </div>
+            <Link 
+              to="/obra/$bookId" 
+              params={{ bookId: atual.id }}
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-medium text-primary-foreground transition-transform active:scale-[0.98]"
+            >
+              Continuar lendo
+              <ArrowRight className="size-4" />
+            </Link>
+          </div>
+        ) : (
+          <div className="rounded-3xl border-2 border-dashed border-muted p-10 text-center">
+            <p className="text-muted-foreground">Nenhuma leitura em andamento.</p>
+            <Link to="/biblioteca" className="mt-4 inline-block text-sm font-medium text-primary underline">Ir para biblioteca</Link>
+          </div>
+        )}
+      </section>
+
+      {/* Acesso Rápido ao Caderno */}
+      <section className="px-5">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="eyebrow">Caderno</h2>
+          <Link to="/perfil" className="text-[0.7rem] text-muted-foreground uppercase tracking-widest">Ver tudo</Link>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-3 rounded-2xl bg-accent/30 p-4">
+            <NotebookPen className="size-5 text-primary" />
+            <div>
+              <p className="text-sm font-medium">Novo registro</p>
+              <p className="text-[0.65rem] text-muted-foreground">Pensamentos e notas</p>
+            </div>
+          </div>
+          <div className="flex flex-col gap-3 rounded-2xl bg-primary/5 p-4 border border-primary/10">
+            <Sparkles className="size-5 text-ember" />
+            <div>
+              <p className="text-sm font-medium">Memórias</p>
+              <p className="text-[0.65rem] text-muted-foreground">Recordações de leitura</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Atividade Recente */}
+      <section className="px-5">
+        <h2 className="eyebrow mb-4">Atividade recente</h2>
+        <div className="space-y-4">
+          {communityFeed.slice(0, 3).map((item, i) => (
+            <div key={i} className="flex items-start gap-3">
+              <div className="size-8 rounded-full bg-accent/50 flex-shrink-0" />
+              <div className="flex-1 text-sm leading-relaxed">
+                <span className="font-bold">{item.name}</span>{" "}
+                <span className="text-muted-foreground">{item.action}</span>{" "}
+                <span className="font-medium">{item.subject}</span>
+                <p className="text-[0.7rem] text-muted-foreground mt-0.5">{item.when}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }
