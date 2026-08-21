@@ -77,7 +77,31 @@ function Perfil() {
 
       </section>
 
-      {/* Conquistas / Gêneros Favoritos */}
+      {/* Minha Evolução */}
+      <section className="mt-10 px-5">
+        <h2 className="eyebrow mb-4">Minha evolução</h2>
+        <div className="rounded-3xl bg-paper p-5 border border-border/50 cover-shadow">
+          <div className="flex items-end justify-between h-32 gap-2 mb-2">
+            {[30, 45, 25, 60, 40, 55, 75, 50, 65, 80, 45, 90].map((h, i) => (
+              <div 
+                key={i} 
+                className="flex-1 bg-primary/20 rounded-t-lg transition-all hover:bg-primary"
+                style={{ height: `${h}%` }}
+              />
+            ))}
+          </div>
+          <div className="flex justify-between text-[0.5rem] text-muted-foreground font-bold uppercase tracking-tighter">
+            <span>Jan</span>
+            <span>Jun</span>
+            <span>Dez</span>
+          </div>
+          <p className="text-[0.65rem] text-center text-muted-foreground mt-4 italic">
+            Você leu <span className="text-primary font-bold">2.4k páginas</span> nos últimos 30 dias.
+          </p>
+        </div>
+      </section>
+
+      {/* Gêneros Favoritos */}
       <section className="mt-10 px-5">
         <h2 className="eyebrow mb-4">Gêneros favoritos</h2>
         <div className="flex flex-wrap gap-2">
@@ -116,7 +140,7 @@ function Perfil() {
             <Settings className="size-5 text-muted-foreground" />
             <span className="text-sm font-medium">Configurações da conta</span>
           </div>
-          <ChevronRight className="size-4 text-muted-foreground rotate-180" />
+          <ChevronRight className="size-4 text-muted-foreground" />
         </Link>
       </section>
 

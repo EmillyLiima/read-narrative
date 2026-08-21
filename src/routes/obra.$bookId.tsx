@@ -159,11 +159,12 @@ function PaginaDaObra() {
             entries.map((entry) => (
               <div key={entry.id} className="relative pl-10">
                 {/* Ponto da timeline */}
-                <div className="absolute left-0 top-1.5 size-[31px] -translate-x-1/2 rounded-full border-4 border-background bg-accent flex items-center justify-center">
+                <div className="absolute left-0 top-1.5 size-[31px] -translate-x-1/2 rounded-full border-4 border-paper bg-accent flex items-center justify-center shadow-sm">
                   {entry.kind === "nota" && <NotebookPen className="size-3 text-primary" />}
                   {entry.kind === "citacao" && <Quote className="size-3 text-primary" />}
                   {entry.kind === "memoria" && <Sparkles className="size-3 text-ember" />}
                   {entry.kind === "resenha" && <Star className="size-3 text-ember" />}
+                  {entry.kind === "foto" && <Camera className="size-3 text-primary" />}
                 </div>
                 
                 <div className="flex flex-col gap-1">
@@ -171,19 +172,33 @@ function PaginaDaObra() {
                     <span className="eyebrow text-[0.6rem]">{entryLabel[entry.kind]}</span>
                     <span className="text-[0.65rem] text-muted-foreground">{formatDate(entry.date)}</span>
                   </div>
-                  <div className="rounded-2xl bg-paper/50 p-4 border border-border/50">
-                    <p className={cn(
-                      "text-sm leading-relaxed text-foreground",
-                      entry.kind === "citacao" && "hand italic text-base"
-                    )}>
-                      {entry.text}
-                    </p>
-                    {entry.page && (
-                      <p className="mt-2 text-[0.65rem] text-muted-foreground text-right italic">
-                        Página {entry.page}
+                    <div className="rounded-3xl bg-paper/80 p-5 border border-border/50 cover-shadow relative overflow-hidden">
+                      <div className="absolute top-0 right-0 p-2 opacity-5 pointer-events-none">
+                        {entry.kind === "nota" && <NotebookPen className="size-16" />}
+                        {entry.kind === "citacao" && <Quote className="size-16" />}
+                        {entry.kind === "memoria" && <Sparkles className="size-16" />}
+                      </div>
+                      <p className={cn(
+                        "text-sm leading-relaxed text-foreground relative z-10",
+                        (entry.kind === "citacao" || entry.styles?.isQuote) && "hand italic text-base",
+                        entry.styles?.bold && "font-bold",
+                        entry.styles?.italic && "italic"
+                      )}>
+                        {entry.text}
                       </p>
-                    )}
-                  </div>
+                      {entry.images && entry.images.length > 0 && (
+                        <div className="mt-4 grid grid-cols-1 gap-2 relative z-10">
+                          {entry.images.map((img, i) => (
+                            <img key={i} src={img} className="rounded-xl w-full object-cover max-h-48 border border-border/30" alt="Registro" />
+                          ))}
+                        </div>
+                      )}
+                      {entry.page && (
+                        <p className="mt-4 text-[0.6rem] text-muted-foreground text-right font-bold uppercase tracking-widest relative z-10">
+                          p. {entry.page}
+                        </p>
+                      )}
+                    </div>
                 </div>
               </div>
             ))

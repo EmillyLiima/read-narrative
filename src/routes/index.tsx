@@ -7,7 +7,7 @@ O livro é o centro do aplicativo. Biblioteca, progresso, diário, comunidade e 
 Estética: biblioteca antiga renovada + diário artístico contemporâneo.
 Paleta: creme (fundo), verde pastel (identidade).
 */
-import { ArrowRight, Flame, NotebookPen, Sparkles } from "lucide-react";
+import { ArrowRight, Flame, NotebookPen, Sparkles, Quote, Star } from "lucide-react";
 import { Cover, ProgressBar } from "@/components/tg/BookBits";
 import { communityFeed, formatDate, percent } from "@/lib/tg-data";
 import { useTg } from "@/lib/tg-store";
@@ -130,17 +130,34 @@ function Inicio() {
       <section className="px-5">
         <h2 className="eyebrow mb-4">Atividade recente</h2>
         <div className="space-y-4">
-          {communityFeed.slice(0, 3).map((item, i) => (
-            <div key={i} className="flex items-start gap-3">
-              <div className="size-8 rounded-full bg-accent/50 flex-shrink-0" />
-              <div className="flex-1 text-sm leading-relaxed">
-                <span className="font-bold">{item.name}</span>{" "}
-                <span className="text-muted-foreground">{item.action}</span>{" "}
-                <span className="font-medium">{item.subject}</span>
-                <p className="text-[0.7rem] text-muted-foreground mt-0.5">{item.when}</p>
+          {entries.slice(0, 3).map((entry) => {
+            const entryBook = books.find(b => b.id === entry.bookId);
+            return (
+              <div key={entry.id} className="flex items-start gap-4 p-4 rounded-2xl bg-paper border border-border/40 cover-shadow">
+                <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                  {entry.kind === "nota" && <NotebookPen className="size-5 text-primary" />}
+                  {entry.kind === "citacao" && <Quote className="size-5 text-primary" />}
+                  {entry.kind === "memoria" && <Sparkles className="size-5 text-ember" />}
+                  {entry.kind === "resenha" && <Star className="size-5 text-ember" />}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between mb-1">
+                    <p className="text-[0.65rem] text-muted-foreground font-bold uppercase tracking-widest">{formatDate(entry.date)}</p>
+                    {entry.page && <p className="text-[0.6rem] text-muted-foreground italic">p. {entry.page}</p>}
+                  </div>
+                  <p className="text-xs font-bold truncate mb-1">{entryBook?.title || "Obra desconhecida"}</p>
+                  <p className="text-[0.7rem] text-muted-foreground line-clamp-2 italic">
+                    {entry.text}
+                  </p>
+                </div>
               </div>
+            );
+          })}
+          {entries.length === 0 && (
+            <div className="p-8 rounded-3xl border-2 border-dashed border-border/50 text-center">
+              <p className="text-sm text-muted-foreground">Sua timeline está vazia. Comece a registrar sua jornada!</p>
             </div>
-          ))}
+          )}
         </div>
       </section>
     </div>

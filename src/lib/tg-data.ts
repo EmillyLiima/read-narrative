@@ -13,7 +13,7 @@ export const covers = {
 export type BookStatus = "lendo" | "quero-ler" | "lido";
 export type WorkKind = "Livro" | "Mangá" | "HQ" | "Fanfic" | "Webnovel";
 
-export type EntryKind = "nota" | "citacao" | "memoria" | "resenha";
+export type EntryKind = "nota" | "citacao" | "memoria" | "resenha" | "foto";
 
 export type Entry = {
   id: string;
@@ -23,6 +23,12 @@ export type Entry = {
   text: string;
   page?: number | undefined;
   rating?: number | undefined;
+  images?: string[];
+  styles?: {
+    bold?: boolean;
+    italic?: boolean;
+    isQuote?: boolean;
+  };
 };
 
 export type Book = {
@@ -58,6 +64,13 @@ export type Club = {
   bookId: string;
   frequency: string;
   joined: boolean;
+  meta?: {
+    goal?: number;
+    startDate?: string;
+    isPublic?: boolean;
+    memberLimit?: number;
+    cover?: string;
+  };
 };
 
 export const seedBooks: Book[] = [
@@ -279,6 +292,7 @@ export const entryLabel: Record<EntryKind, string> = {
   citacao: "Citação",
   memoria: "Memória",
   resenha: "Resenha",
+  foto: "Foto",
 };
 
 export const formatDate = (iso: string) => {

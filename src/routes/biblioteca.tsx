@@ -25,30 +25,36 @@ const abas: BookStatus[] = ["lendo", "quero-ler", "lido"];
 
 function Biblioteca() {
   const { books } = useTg();
-  const [aba, setAba] = useState<BookStatus>("lendo");
-  const lista = books.filter((b) => b.status === aba);
+  const [aba, setAba] = useState<BookStatus | "todos">("lendo");
+  
+  const lista = books.filter((b) => {
+    if (aba === "todos") return true;
+    return b.status === aba;
+  });
+
+  const abasExtended = ["todos", ...abas];
 
   return (
-    <div>
+    <div className="pb-20">
       <ScreenHeader
         title="Biblioteca"
-        subtitle={`${books.length} obras`}
+        subtitle={`${books.length} obras cadastradas`}
         right={
           <Link
             to="/nova-obra"
-            className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm"
+            className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20 active:scale-90 transition-transform"
             aria-label="Adicionar obra"
           >
-            <Plus className="size-5" />
+            <Plus className="size-6" />
           </Link>
         }
       />
 
       <div className="no-scrollbar flex gap-2 overflow-x-auto px-5 pb-4">
-        {abas.map((s) => (
+        {abasExtended.map((s) => (
           <button
             key={s}
-            onClick={() => setAba(s)}
+            onClick={() => setAba(s as any)}
             className={cn(
               "h-9 shrink-0 rounded-full px-4 text-xs font-semibold tracking-wide transition-colors",
               aba === s
@@ -57,7 +63,7 @@ function Biblioteca() {
 
             )}
           >
-            {statusLabel[s]}
+            {s === "todos" ? "Todos" : statusLabel[s as BookStatus]}
           </button>
         ))}
       </div>

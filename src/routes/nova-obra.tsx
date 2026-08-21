@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Plus, Image as ImageIcon, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { genres, statusLabel, workKinds, type BookStatus, type WorkKind } from "@/lib/tg-data";
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/nova-obra")({
 });
 
 const field =
-  "h-12 w-full rounded-xl border border-input bg-card px-4 text-sm outline-none placeholder:text-muted-foreground/70 focus:border-primary";
+  "h-12 w-full rounded-2xl border border-border/50 bg-paper px-4 text-sm outline-none placeholder:text-muted-foreground/50 focus:border-primary/50 transition-all shadow-sm";
 
 function NovaObra() {
   const { addBook } = useTg();
@@ -34,28 +34,40 @@ function NovaObra() {
   const [status, setStatus] = useState<BookStatus>("quero-ler");
   const [cover, setCover] = useState("");
 
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setCover(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) {
-      toast("Dê um título para a obra.");
+      toast.error("O título é obrigatório");
       return;
     }
     const id = addBook({
-      title: title.trim(),
-      author: author.trim() || "Autor desconhecido",
-      kind,
+      title,
+      author,
       genre,
-      pages: Math.max(1, Number(pages) || 100),
+      pages: parseInt(pages) || 0,
+      cover: cover || "https://images.unsplash.com/photo-1543004218-ee141104975a?q=80&w=400",
       status,
-      cover: cover.trim() || undefined,
+      kind,
+      synopsis: "",
     });
-    toast("Obra adicionada à sua biblioteca.");
+    toast.success("Obra adicionada com sucesso!");
     navigate({ to: "/obra/$bookId", params: { bookId: id } });
   };
 
   return (
-    <div>
-      <header className="flex items-center gap-3 px-5 pt-8 pb-6">
+    <div className="pb-10">
+      <header className="flex h-20 items-center gap-4 px-5">
         <Link
           to="/biblioteca"
           className="flex size-10 items-center justify-center rounded-full bg-accent"
@@ -67,6 +79,32 @@ function NovaObra() {
       </header>
 
       <form onSubmit={submit} className="space-y-5 px-5 pb-10">
+        <section className="space-y-3">
+          <label className="eyebrow block ml-1">Capa da Obra</label>
+          <div className="flex justify-center">
+            {cover ? (
+              <div className="relative aspect-[3/4] w-36 rounded-3xl overflow-hidden border border-border shadow-md">
+                <img src={cover} className="size-full object-cover" alt="Capa preview" />
+                <button 
+                  type="button"
+                  onClick={() => setCover("")}
+                  className="absolute top-2 right-2 size-8 rounded-full bg-black/50 text-white flex items-center justify-center backdrop-blur-md active:scale-90"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            ) : (
+              <label className="w-full aspect-[16/9] rounded-[2rem] border-2 border-dashed border-border/50 bg-paper/50 flex flex-col items-center justify-center gap-2 text-muted-foreground hover:bg-accent/10 transition-colors cursor-pointer group">
+                <div className="size-12 rounded-2xl bg-primary/5 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <ImageIcon className="size-6 text-primary/40" />
+                </div>
+                <span className="text-[0.65rem] font-bold uppercase tracking-widest opacity-60">Upload da capa</span>
+                <input type="file" accept="image/*" className="sr-only" onChange={handleFileUpload} />
+              </label>
+            )}
+          </div>
+        </section>
+
         <div>
           <label className="eyebrow mb-2 block">Título</label>
           <input
@@ -85,88 +123,70 @@ function NovaObra() {
             placeholder="Ex.: Frank Herbert"
           />
         </div>
-        <div>
-          <label className="eyebrow mb-2 block">Páginas</label>
-          <input
-            className={field}
-            value={pages}
-            inputMode="numeric"
-            onChange={(e) => setPages(e.target.value.replace(/\D/g, ""))}
-            placeholder="412"
-          />
-        </div>
-        <div>
-          <label className="eyebrow mb-2 block">Tipo de obra</label>
-          <div className="flex flex-wrap gap-2">
-            {workKinds.map((k) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => setKind(k)}
-                className={cn(
-                  "h-10 rounded-full px-4 text-xs font-semibold",
-                  kind === k ? "bg-primary text-primary-foreground" : "bg-accent",
-                )}
-              >
-                {k}
-              </button>
-            ))}
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="eyebrow mb-2 block">Páginas</label>
+            <input
+              type="number"
+              className={field}
+              value={pages}
+              onChange={(e) => setPages(e.target.value)}
+              placeholder="0"
+            />
+          </div>
+          <div>
+            <label className="eyebrow mb-2 block">Gênero</label>
+            <select
+              className={field}
+              value={genre}
+              onChange={(e) => setGenre(e.target.value)}
+            >
+              {genres.map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
-        <div>
-          <label className="eyebrow mb-2 block">Gênero</label>
-          <div className="flex flex-wrap gap-2">
-            {genres.map((g) => (
-              <button
-                key={g}
-                type="button"
-                onClick={() => setGenre(g)}
-                className={cn(
-                  "h-10 rounded-full px-4 text-xs font-semibold",
-                  genre === g ? "bg-primary text-primary-foreground" : "bg-accent",
-                )}
-              >
-                {g}
-              </button>
-            ))}
+
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="eyebrow mb-2 block">Formato</label>
+            <select
+              className={field}
+              value={kind}
+              onChange={(e) => setKind(e.target.value as WorkKind)}
+            >
+              {workKinds.map((k) => (
+                <option key={k} value={k}>
+                  {k}
+                </option>
+              ))}
+            </select>
           </div>
-        </div>
-        <div>
-          <label className="eyebrow mb-2 block">Status</label>
-          <div className="flex gap-2">
-            {(["lendo", "quero-ler", "lido"] as BookStatus[]).map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setStatus(s)}
-                className={cn(
-                  "h-10 flex-1 rounded-full text-xs font-semibold",
-                  status === s ? "bg-primary text-primary-foreground" : "bg-accent",
-                )}
-              >
-                {statusLabel[s]}
-              </button>
-            ))}
+          <div>
+            <label className="eyebrow mb-2 block">Status inicial</label>
+            <select
+              className={field}
+              value={status}
+              onChange={(e) => setStatus(e.target.value as BookStatus)}
+            >
+              {(Object.keys(statusLabel) as BookStatus[]).map((s) => (
+                <option key={s} value={s}>
+                  {statusLabel[s]}
+                </option>
+              ))}
+            </select>
           </div>
-        </div>
-        <div>
-          <label className="eyebrow mb-2 block">Capa (link opcional)</label>
-          <input
-            className={field}
-            value={cover}
-            onChange={(e) => setCover(e.target.value)}
-            placeholder="https://..."
-          />
-          <p className="mt-2 text-[0.7rem] text-muted-foreground">
-            Sem capa, criamos uma capa tipográfica para a obra.
-          </p>
         </div>
 
         <button
           type="submit"
-          className="h-13 flex h-13 w-full items-center justify-center rounded-xl bg-primary py-4 text-sm font-semibold tracking-wide text-primary-foreground"
+          className="mt-4 h-14 w-full rounded-2xl bg-primary font-bold text-primary-foreground shadow-lg active:scale-[0.98] transition-transform"
         >
-          Adicionar à biblioteca
+          Salvar Obra
         </button>
       </form>
     </div>

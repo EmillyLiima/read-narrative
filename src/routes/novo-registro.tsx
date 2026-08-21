@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronLeft, Plus, X, NotebookPen, Quote, Sparkles, Camera, Star, Save } from "lucide-react";
+import { ChevronLeft, Plus, X, NotebookPen, Quote, Sparkles, Camera, Star, Save, Bold, Italic, List } from "lucide-react";
 import { useState } from "react";
 import { useTg } from "@/lib/tg-store";
 import { Button } from "@/components/ui/button";
@@ -25,11 +25,31 @@ function NovoRegistro() {
     text: "",
     page: activeBook?.currentPage || 0,
     rating: 0,
+    images: [] as string[],
+    styles: { bold: false, italic: false, isQuote: false } as { bold: boolean, italic: boolean, isQuote: boolean },
   });
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData(prev => ({ ...prev, images: [...prev.images, reader.result as string] }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const toggleStyle = (style: 'bold' | 'italic' | 'isQuote') => {
+    setFormData(prev => ({
+      ...prev,
+      styles: { ...prev.styles, [style]: !prev.styles[style] }
+    }));
+  };
 
   const handleSave = () => {
     if (!formData.text || !formData.bookId) return;
-    addEntry(formData.bookId, formData.kind, formData.text, formData.page, formData.rating);
+    addEntry(formData.bookId, formData.kind, formData.text, formData.page, formData.rating, formData.images, formData.styles);
     navigate({ to: `/obra/${formData.bookId}` });
   };
 
@@ -88,10 +108,32 @@ function NovoRegistro() {
 
         {/* Conteúdo */}
         <section className="space-y-3">
-          <Label className="eyebrow">Pensamentos</Label>
+          <div className="flex items-center justify-between mb-2">
+            <Label className="eyebrow">Pensamentos</Label>
+            <div className="flex gap-2">
+              <button 
+                onClick={() => toggleStyle('bold')}
+                className={`p-2 rounded-lg border ${formData.styles.bold ? 'bg-primary text-primary-foreground border-primary' : 'bg-paper border-border/50'}`}
+              >
+                <Bold className="size-3" />
+              </button>
+              <button 
+                onClick={() => toggleStyle('italic')}
+                className={`p-2 rounded-lg border ${formData.styles.italic ? 'bg-primary text-primary-foreground border-primary' : 'bg-paper border-border/50'}`}
+              >
+                <Italic className="size-3" />
+              </button>
+              <button 
+                onClick={() => toggleStyle('isQuote')}
+                className={`p-2 rounded-lg border ${formData.styles.isQuote ? 'bg-primary text-primary-foreground border-primary' : 'bg-paper border-border/50'}`}
+              >
+                <Quote className="size-3" />
+              </button>
+            </div>
+          </div>
           <Textarea 
             placeholder={formData.kind === 'citacao' ? "Escreva a citação aqui..." : "O que você está pensando?"}
-            className={`min-h-[150px] p-4 rounded-2xl bg-paper border-border/50 text-base leading-relaxed ${formData.kind === 'citacao' ? 'hand italic' : ''}`}
+            className={`min-h-[150px] p-4 rounded-2xl bg-paper border-border/50 text-base leading-relaxed ${formData.kind === 'citacao' || formData.styles.isQuote ? 'hand italic' : ''} ${formData.styles.bold ? 'font-bold' : ''} ${formData.styles.italic ? 'italic' : ''}`}
             value={formData.text}
             onChange={(e) => setFormData({...formData, text: e.target.value})}
           />
@@ -120,11 +162,25 @@ function NovoRegistro() {
 
         {/* Foto (Simulação) */}
         <section className="space-y-3">
-          <Label className="eyebrow">Adicionar Foto</Label>
-          <button className="w-full aspect-video rounded-3xl border-2 border-dashed border-border/50 flex flex-col items-center justify-center gap-2 text-muted-foreground hover:bg-accent/10 transition-colors">
-            <Camera className="size-8 opacity-40" />
-            <span className="text-xs">Toque para fazer upload</span>
-          </button>
+          <Label className="eyebrow">Adicionar Fotos e Imagens</Label>
+          <div className="grid grid-cols-2 gap-3">
+            {formData.images.map((img, i) => (
+              <div key={i} className="relative aspect-video rounded-2xl overflow-hidden border border-border/50 shadow-sm">
+                <img src={img} className="size-full object-cover" alt={`Upload ${i}`} />
+                <button 
+                  onClick={() => setFormData(prev => ({ ...prev, images: prev.images.filter((_, idx) => idx !== i) }))}
+                  className="absolute top-2 right-2 size-6 rounded-full bg-black/50 text-white flex items-center justify-center"
+                >
+                  <X className="size-3" />
+                </button>
+              </div>
+            ))}
+            <label className="aspect-video rounded-2xl border-2 border-dashed border-border/50 flex flex-col items-center justify-center gap-2 text-muted-foreground hover:bg-accent/10 transition-colors cursor-pointer">
+              <Camera className="size-6 opacity-40" />
+              <span className="text-[0.6rem] font-bold uppercase tracking-wider">Upload</span>
+              <input type="file" accept="image/*" className="sr-only" onChange={handleFileUpload} />
+            </label>
+          </div>
         </section>
 
         <Button onClick={handleSave} className="w-full bg-primary text-primary-foreground py-6 rounded-2xl text-base font-bold flex items-center gap-2">

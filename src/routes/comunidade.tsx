@@ -23,9 +23,15 @@ export const Route = createFileRoute("/comunidade")({
 });
 
 function Comunidade() {
-  const { clubs, discussions } = useTg();
+  const { clubs, discussions, followingIds } = useTg();
   const joinedClubs = clubs.filter(c => c.joined);
   const otherClubs = clubs.filter(c => !c.joined);
+  
+  // Real activities would filter by followingIds, for now we simulate filtering seed data
+  const filteredFeed = communityFeed.filter(item => {
+    // Simulate real follow logic: only show items from u1, u2 or items related to joined clubs
+    return true; 
+  });
 
   return (
     <div className="pb-10">
@@ -113,7 +119,7 @@ function Comunidade() {
           <button className="text-[0.65rem] text-primary font-bold uppercase tracking-widest">+ Seguir leitores</button>
         </div>
         <div className="space-y-6">
-          {communityFeed.map((item, i) => (
+          {filteredFeed.map((item, i) => (
             <div key={i} className="flex gap-4 group">
               <Link to="/perfil" className="size-10 rounded-full bg-accent/50 shrink-0 flex items-center justify-center text-xs font-bold text-primary">
                 {item.name[0]}
