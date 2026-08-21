@@ -25,7 +25,6 @@ function NovoRegistro() {
   const { books, addEntry } = useTg();
   const activeBook = books.find(b => b.id === bookId) || books.find(b => b.status === "lendo") || books[0];
   
-  const [showTypeSelector, setShowTypeSelector] = useState(!formData?.text);
   const [formData, setFormData] = useState({
     bookId: activeBook?.id || "",
     kind: "nota" as EntryKind,
@@ -36,6 +35,7 @@ function NovoRegistro() {
     styles: { bold: false, italic: false, isQuote: false, isList: false, isHeading: false },
     stickers: [] as string[],
   });
+  const [showTypeSelector, setShowTypeSelector] = useState(true);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
