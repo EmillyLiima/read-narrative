@@ -119,30 +119,53 @@ function PaginaDaObra() {
       </section>
 
       {/* Caderno de Leitura / Linha do Tempo */}
-      <section className="mt-10 px-5">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="eyebrow">Caderno de leitura</h3>
-          <Link to="/novo-registro" search={{ bookId: book.id }} className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm active:scale-95 transition-transform">
-            <Plus className="size-5" />
-          </Link>
-
+      <section className="mt-12 px-5">
+        <div className="flex flex-col gap-6 mb-8">
+           <div className="flex items-center justify-between">
+             <div className="space-y-1">
+               <h3 className="title-xl text-xl">Caderno de leitura</h3>
+               <p className="text-[0.6rem] eyebrow">Memórias, notas e sentimentos</p>
+             </div>
+             <Link to="/novo-registro" search={{ bookId: book.id }} className="flex size-12 items-center justify-center rounded-[1.5rem] bg-primary text-primary-foreground shadow-lg shadow-primary/20 active:scale-95 transition-transform">
+               <Plus className="size-6" />
+             </Link>
+           </div>
+           
+           <div className="flex items-center gap-6 p-4 rounded-[2rem] bg-accent/20 border border-border/30">
+              <div className="size-16 shrink-0 rounded-xl overflow-hidden shadow-sm rotate-2">
+                 {book.cover ? <img src={book.cover} className="size-full object-cover" /> : <div className="size-full bg-muted" />}
+              </div>
+              <div className="flex-1">
+                 <p className="text-sm font-display truncate">{book.title}</p>
+                 <p className="text-[0.6rem] text-muted-foreground uppercase tracking-widest mt-1">{book.author}</p>
+                 <div className="flex items-center gap-2 mt-2">
+                    <ProgressBar value={p} className="h-1 flex-1" />
+                    <span className="text-[0.6rem] font-bold">{p}%</span>
+                 </div>
+              </div>
+           </div>
         </div>
 
-        {/* Ações do Caderno */}
-        <div className="no-scrollbar -mx-5 flex gap-3 overflow-x-auto px-5 mb-8">
+        {/* Seletor Visual de Novo Registro */}
+        <div className="no-scrollbar -mx-5 flex gap-4 overflow-x-auto px-5 mb-10">
           {[
-            { icon: NotebookPen, label: "Nota" },
-            { icon: Quote, label: "Citação" },
-            { icon: Camera, label: "Foto" },
-            { icon: Sparkles, label: "Memória" },
+            { kind: "memoria", icon: Sparkles, label: "Memória", color: "bg-ember/10 text-ember" },
+            { kind: "resenha", icon: Star, label: "Resenha", color: "bg-primary/10 text-primary" },
+            { kind: "citacao", icon: Quote, label: "Citação", color: "bg-accent text-primary" },
+            { kind: "foto", icon: Camera, label: "Foto", color: "bg-accent/50 text-primary" },
+            { kind: "nota", icon: NotebookPen, label: "Nota", color: "bg-paper border border-border/40 text-muted-foreground" },
           ].map((item) => (
-            <button 
-              key={item.label}
-              className="flex min-w-[80px] flex-col items-center gap-2 rounded-2xl bg-accent/30 py-3 active:bg-accent/60"
+            <Link 
+              key={item.kind}
+              to="/novo-registro"
+              search={{ bookId: book.id }}
+              className="flex min-w-[90px] flex-col items-center gap-3 rounded-[2rem] bg-paper border border-border/30 p-4 soft-shadow active:scale-95 transition-all"
             >
-              <item.icon className="size-5 text-primary" />
-              <span className="text-[0.65rem] font-medium uppercase tracking-widest">{item.label}</span>
-            </button>
+              <div className={cn("size-10 rounded-2xl flex items-center justify-center", item.color)}>
+                <item.icon className="size-5" />
+              </div>
+              <span className="text-[0.6rem] font-bold uppercase tracking-widest">{item.label}</span>
+            </Link>
           ))}
         </div>
 
