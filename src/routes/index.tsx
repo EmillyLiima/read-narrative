@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 O Trilha de Leitura é um espaço onde o usuário pode descobrir, organizar, ler, registrar e compartilhar suas experiências com histórias.
 O livro é o centro do aplicativo. Biblioteca, progresso, diário, comunidade e clubes devem estar conectados à leitura.
 Estética: biblioteca antiga renovada + diário artístico contemporâneo.
-Paleta: creme (fundo), azul-marinho (identidade).
+Paleta: creme (fundo), verde pastel (identidade).
 */
 import { ArrowRight, Flame, NotebookPen, Sparkles } from "lucide-react";
 import { Cover, ProgressBar } from "@/components/tg/BookBits";
@@ -45,7 +45,7 @@ function Inicio() {
         title={`${saudacao()}, ${reader.name}`} 
         subtitle="Sua Jornada"
         right={
-          <div className="flex items-center gap-1.5 rounded-full bg-accent/50 px-3 py-1.5 text-ember">
+          <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-ember">
             <Flame className="size-4 fill-ember" />
             <span className="text-sm font-bold">{reader.streak}</span>
           </div>
@@ -75,7 +75,7 @@ function Inicio() {
             <Link 
               to="/obra/$bookId" 
               params={{ bookId: atual.id }}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-medium text-primary-foreground transition-transform active:scale-[0.98]"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-bold text-primary-foreground transition-transform active:scale-[0.98]"
             >
               Continuar lendo
               <ArrowRight className="size-4" />

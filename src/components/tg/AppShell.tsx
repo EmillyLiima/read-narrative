@@ -15,11 +15,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   return (
-    <div className="min-h-screen bg-secondary/60 md:py-8">
+    <div className="min-h-screen bg-accent/40 md:py-8">
       <div className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col bg-background md:min-h-[860px] md:rounded-[2rem] md:soft-shadow">
         <main className="flex-1 pb-24">{children}</main>
 
-        <nav className="fixed bottom-0 left-1/2 z-40 w-full max-w-[420px] -translate-x-1/2 border-t border-primary/15 bg-primary text-primary-foreground md:rounded-b-[2rem]">
+        <nav className="fixed bottom-0 left-1/2 z-40 w-full max-w-[420px] -translate-x-1/2 border-t border-primary/20 bg-background text-primary md:rounded-b-[2rem]">
           <ul className="flex items-stretch">
             {tabs.map(({ to, label, icon: Icon }) => {
               const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
@@ -36,7 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     <span>{label}</span>
                     <span
                       className={cn(
-                        "h-[2px] w-6 rounded-full bg-primary-foreground transition-opacity",
+                        "h-[2px] w-6 rounded-full bg-primary transition-opacity",
                         active ? "opacity-100" : "opacity-0",
                       )}
                     />
