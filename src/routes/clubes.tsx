@@ -15,7 +15,7 @@ export const Route = createFileRoute("/clubes")({
 
 function Clubes() {
   const navigate = useNavigate();
-  const { clubs, addClub, toggleClub } = useTg();
+  const { clubs, addClub, toggleClub, getBook } = useTg();
   const [showCreate, setShowCreate] = useState(false);
   
   const [newClub, setNewClub] = useState({
