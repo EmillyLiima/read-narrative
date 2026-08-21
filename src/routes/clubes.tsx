@@ -65,7 +65,7 @@ function Clubes() {
       bookId: newClub.bookId,
       frequency: newClub.frequency,
       isPublic: newClub.isPublic,
-      adminId: "u0", // Current user
+      adminId: state.reader.id, // Current user
       meta: meta
     });
     toast.success("Clube criado com sucesso!");
