@@ -163,11 +163,18 @@ function ClubeView() {
           </div>
 
           {discussions.map((d) => {
-            const isLocked = userProgress < d.unlockAt;
+            const isLocked = userProgress < d.unlockAtPercent;
             return (
               <div 
                 key={d.id}
                 className={`flex items-center gap-4 p-4 rounded-2xl border transition-all ${isLocked ? 'bg-paper/50 border-border/30 opacity-60' : 'bg-paper border-border/50 active:scale-[0.98] cursor-pointer'}`}
+                onClick={() => {
+                  if (!isLocked) {
+                    navigate({ to: `/clube/${clubId}/discussao/${d.id}` });
+                  } else {
+                    toast.error(`Você precisa ler ${d.unlockAtPercent}% da obra para acessar esta discussão.`);
+                  }
+                }}
               >
                 <div className={`size-10 rounded-xl flex items-center justify-center shrink-0 ${isLocked ? 'bg-accent/20' : 'bg-primary/10'}`}>
                   {isLocked ? <Lock className="size-4 text-muted-foreground" /> : <MessageSquare className="size-4 text-primary" />}
@@ -176,8 +183,8 @@ function ClubeView() {
                   <h3 className="text-xs font-bold truncate">{d.title}</h3>
                   <p className="text-[0.6rem] text-muted-foreground mt-0.5">
                     {isLocked 
-                      ? `Desbloqueia em ${d.unlockAt}% da leitura` 
-                      : `${d.comments} comentários • Discussão ativa`}
+                      ? `Desbloqueia em ${d.unlockAtPercent}% da leitura` 
+                      : `${d.commentsCount} comentários • Discussão ativa`}
                   </p>
                 </div>
                 {!isLocked && <ChevronRight className="size-4 text-muted-foreground/40" />}
