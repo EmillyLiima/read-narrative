@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
 import { ArrowLeft, MessageSquare, Send, Users, ShieldAlert, Info, Lock, BookOpen, ChevronRight, MessageCircle } from "lucide-react";
+import { ClubeAdminView } from "@/components/tg/ClubeAdminView";
 import { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";

@@ -30,7 +30,6 @@ import { Route as AuthRecuperarSenhaRouteImport } from './routes/auth/recuperar-
 import { Route as ClubeClubIdRouteImport } from './routes/clube.$clubId'
 import { Route as ObraBookIdRouteImport } from './routes/obra.$bookId'
 import { Route as PerfilUserIdRouteImport } from './routes/perfil.$userId'
-import { Route as ClubeClubIdConfigRouteImport } from './routes/clube.$clubId.config'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -136,11 +135,6 @@ const PerfilUserIdRoute = PerfilUserIdRouteImport.update({
   path: '/$userId',
   getParentRoute: () => PerfilRoute,
 } as any)
-const ClubeClubIdConfigRoute = ClubeClubIdConfigRouteImport.update({
-  id: '/config',
-  path: '/config',
-  getParentRoute: () => ClubeClubIdRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -160,10 +154,9 @@ export interface FileRoutesByFullPath {
   '/auth/cadastro': typeof AuthCadastroRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/recuperar-senha': typeof AuthRecuperarSenhaRoute
-  '/clube/$clubId': typeof ClubeClubIdRouteWithChildren
+  '/clube/$clubId': typeof ClubeClubIdRoute
   '/obra/$bookId': typeof ObraBookIdRoute
   '/perfil/$userId': typeof PerfilUserIdRoute
-  '/clube/$clubId/config': typeof ClubeClubIdConfigRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -183,10 +176,9 @@ export interface FileRoutesByTo {
   '/auth/cadastro': typeof AuthCadastroRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/recuperar-senha': typeof AuthRecuperarSenhaRoute
-  '/clube/$clubId': typeof ClubeClubIdRouteWithChildren
+  '/clube/$clubId': typeof ClubeClubIdRoute
   '/obra/$bookId': typeof ObraBookIdRoute
   '/perfil/$userId': typeof PerfilUserIdRoute
-  '/clube/$clubId/config': typeof ClubeClubIdConfigRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -208,10 +200,9 @@ export interface FileRoutesById {
   '/auth/cadastro': typeof AuthCadastroRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/recuperar-senha': typeof AuthRecuperarSenhaRoute
-  '/clube/$clubId': typeof ClubeClubIdRouteWithChildren
+  '/clube/$clubId': typeof ClubeClubIdRoute
   '/obra/$bookId': typeof ObraBookIdRoute
   '/perfil/$userId': typeof PerfilUserIdRoute
-  '/clube/$clubId/config': typeof ClubeClubIdConfigRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -236,7 +227,6 @@ export interface FileRouteTypes {
     | '/clube/$clubId'
     | '/obra/$bookId'
     | '/perfil/$userId'
-    | '/clube/$clubId/config'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -259,7 +249,6 @@ export interface FileRouteTypes {
     | '/clube/$clubId'
     | '/obra/$bookId'
     | '/perfil/$userId'
-    | '/clube/$clubId/config'
   id:
     | '__root__'
     | '/'
@@ -283,7 +272,6 @@ export interface FileRouteTypes {
     | '/clube/$clubId'
     | '/obra/$bookId'
     | '/perfil/$userId'
-    | '/clube/$clubId/config'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -301,7 +289,7 @@ export interface RootRouteChildren {
   OfensivaRoute: typeof OfensivaRoute
   PerfilRoute: typeof PerfilRouteWithChildren
   SeguidoresRoute: typeof SeguidoresRoute
-  ClubeClubIdRoute: typeof ClubeClubIdRouteWithChildren
+  ClubeClubIdRoute: typeof ClubeClubIdRoute
   ObraBookIdRoute: typeof ObraBookIdRoute
 }
 
@@ -454,13 +442,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PerfilUserIdRouteImport
       parentRoute: typeof PerfilRoute
     }
-    '/clube/$clubId/config': {
-      id: '/clube/$clubId/config'
-      path: '/config'
-      fullPath: '/clube/$clubId/config'
-      preLoaderRoute: typeof ClubeClubIdConfigRouteImport
-      parentRoute: typeof ClubeClubIdRoute
-    }
   }
 }
 
@@ -493,18 +474,6 @@ const PerfilRouteChildren: PerfilRouteChildren = {
 const PerfilRouteWithChildren =
   PerfilRoute._addFileChildren(PerfilRouteChildren)
 
-interface ClubeClubIdRouteChildren {
-  ClubeClubIdConfigRoute: typeof ClubeClubIdConfigRoute
-}
-
-const ClubeClubIdRouteChildren: ClubeClubIdRouteChildren = {
-  ClubeClubIdConfigRoute: ClubeClubIdConfigRoute,
-}
-
-const ClubeClubIdRouteWithChildren = ClubeClubIdRoute._addFileChildren(
-  ClubeClubIdRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
@@ -520,7 +489,7 @@ const rootRouteChildren: RootRouteChildren = {
   OfensivaRoute: OfensivaRoute,
   PerfilRoute: PerfilRouteWithChildren,
   SeguidoresRoute: SeguidoresRoute,
-  ClubeClubIdRoute: ClubeClubIdRouteWithChildren,
+  ClubeClubIdRoute: ClubeClubIdRoute,
   ObraBookIdRoute: ObraBookIdRoute,
 }
 export const routeTree = rootRouteImport
