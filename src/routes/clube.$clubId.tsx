@@ -16,7 +16,6 @@ function ClubeView() {
   const { clubId } = Route.useParams();
   const navigate = useNavigate();
   const { clubs, reader, getBook, getUserBook, toggleClub, discussions: allDiscussions } = useTg();
-  const discussions = allDiscussions.filter(d => d.clubId === clubId);
   const club = clubs.find(c => c.id === clubId);
   const book = club ? getBook(club.bookId) : null;
   const userBook = club ? getUserBook(club.bookId) : null;
@@ -26,8 +25,7 @@ function ClubeView() {
   if (!club) return null;
 
   const userProgress = (book && userBook) ? (userBook.currentPage / book.pages) * 100 : 0;
-  
-  const discussions = useTg((s) => s.discussions.filter(d => d.clubId === clubId));
+  const discussions = allDiscussions.filter(d => d.clubId === clubId);
 
   if (!club.joined) {
     return (
