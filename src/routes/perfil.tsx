@@ -50,22 +50,22 @@ function Perfil() {
   if (!isAuthenticated) return null;
 
   
-  const userBooksLidos = useMemo(() => userBooks.filter(ub => ub.status === "lido"), [userBooks]);
-  const userBooksLendo = useMemo(() => userBooks.filter(ub => ub.status === "lendo"), [userBooks]);
-  const userBooksQueroLer = useMemo(() => userBooks.filter(ub => ub.status === "quero-ler"), [userBooks]);
+  const userBooksLidos = useMemo(() => userBooks.filter(ub => ub.status === "lido" && ub.userId === reader.id), [userBooks, reader.id]);
+  const userBooksLendo = useMemo(() => userBooks.filter(ub => ub.status === "lendo" && ub.userId === reader.id), [userBooks, reader.id]);
+  const userBooksQueroLer = useMemo(() => userBooks.filter(ub => ub.status === "quero-ler" && ub.userId === reader.id), [userBooks, reader.id]);
   
-  const paginasLidasCalculadas = useMemo(() => userBooks.reduce((acc, ub) => {
+  const paginasLidasCalculadas = useMemo(() => userBooks.filter(ub => ub.userId === reader.id).reduce((acc, ub) => {
     const book = books.find(b => b.id === ub.bookId);
     if (!book) return acc;
     return acc + (ub.status === "lido" ? book.pages : ub.currentPage);
-  }, 0), [userBooks, books]);
+  }, 0), [userBooks, books, reader.id]);
 
   const meusClubes = useMemo(() => clubs.filter(c => c.joined), [clubs]);
 
   // Gêneros mais lidos
   const generosLidos = useMemo(() => {
     const counts: Record<string, number> = {};
-    userBooks.forEach(ub => {
+    userBooks.filter(ub => ub.userId === reader.id).forEach(ub => {
       const book = books.find(b => b.id === ub.bookId);
       if (book) {
         counts[book.genre] = (counts[book.genre] || 0) + 1;

@@ -39,6 +39,7 @@ function Biblioteca() {
 
   
   const filteredUserBooks = userBooks.filter((ub) => {
+    if (ub.userId !== reader.id) return false;
     if (aba === "todos") return true;
     return ub.status === aba;
   });

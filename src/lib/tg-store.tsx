@@ -185,7 +185,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
       ...state,
       discussions: seedDiscussions,
       getBook: (id) => state.books.find((b) => b.id === id),
-      getUserBook: (bookId) => state.userBooks.find((ub) => ub.bookId === bookId),
+      getUserBook: (bookId) => state.userBooks.find((ub) => ub.bookId === bookId && ub.userId === state.reader.id),
       entriesFor: (bookId) =>
         state.entries
           .filter((e) => e.bookId === bookId)
@@ -193,7 +193,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           .sort((a, b) => (a.date < b.date ? 1 : -1)),
       updateProgress: (bookId, page) => {
         const book = state.books.find((b) => b.id === bookId);
-        const userBook = state.userBooks.find((ub) => ub.bookId === bookId);
+        const userBook = state.userBooks.find((ub) => ub.bookId === bookId && ub.userId === state.reader.id);
         if (!book || !userBook) return;
         
         const clamped = Math.max(0, Math.min(book.pages, Math.round(page)));
@@ -246,7 +246,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
         }
       },
       setStatus: (bookId, status) => {
-        const userBook = state.userBooks.find((ub) => ub.bookId === bookId);
+        const userBook = state.userBooks.find((ub) => ub.bookId === bookId && ub.userId === state.reader.id);
         if (!userBook) return;
         
         patchUserBook(bookId, { 
@@ -258,7 +258,8 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
       rate: (bookId, rating) => {
         patchUserBook(bookId, { rating });
         const book = state.books.find(b => b.id === bookId);
-        value.addActivity(state.reader.id, "rated_book", bookId, undefined, { bookTitle: book?.title, rating });
+        const readerId = state.reader.id;
+        value.addActivity(readerId, "rated_book", bookId, undefined, { bookTitle: book?.title, rating });
       },
       addEntry: (bookId, kind, text, page, rating, images, styles, stickers) => {
         const today = new Date().toISOString().slice(0, 10);

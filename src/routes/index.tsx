@@ -542,7 +542,7 @@ function Inicio() {
 
   if (!isAuthenticated) return null;
 
-  const ubAtual = userBooks.find((ub) => ub.status === "lendo");
+  const ubAtual = userBooks.find((ub) => ub.status === "lendo" && ub.userId === reader.id);
   const atual = ubAtual ? books.find(b => b.id === ubAtual.bookId) : null;
   const p = (atual && ubAtual) ? percent(atual.pages, ubAtual.currentPage) : 0;
 
@@ -660,7 +660,7 @@ function Inicio() {
       <section className="px-5">
         <h2 className="eyebrow mb-4">Atividade recente</h2>
         <div className="space-y-4">
-          {entries.slice(0, 3).map((entry) => {
+          {entries.filter(e => e.userId === reader.id).slice(0, 3).map((entry) => {
             const entryBook = books.find(b => b.id === entry.bookId);
             return (
               <div key={entry.id} className="flex items-start gap-4 p-4 rounded-2xl bg-paper border border-border/40 cover-shadow">
