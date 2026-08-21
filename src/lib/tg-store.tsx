@@ -140,7 +140,9 @@ type TgContextType = State & {
   addToLibrary: (bookId: string, status: BookStatus, categories?: string[]) => void;
   followUser: (userId: string) => void;
   unfollowUser: (userId: string) => void;
+  isFollowing: (userId: string) => boolean;
   updateReader: (data: Partial<Reader>) => void;
+
   addCategory: (name: string) => void;
   addGenre: (name: string) => void;
   getBook: (id: string) => Book | undefined;

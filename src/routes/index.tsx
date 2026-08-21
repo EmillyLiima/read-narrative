@@ -1,23 +1,21 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 
 /**
- * For the code present, I get the error below.
+ * # TRILHA DE LEITURA — PROMPT 9C
  * 
- * Please think step-by-step in order to resolve it.
- * ```
- * Rendered more hooks than during the previous render.
+ * ## COMUNIDADE + SEGUIDORES (CONCLUÍDO)
  * 
- * {
- *   "timestamp": 1787355680673,
- *   "error_type": "RUNTIME_ERROR",
- *   "filename": "/clube/club-1787355658866-784",
- *   "lineno": 0,
- *   "colno": 0,
- *   "stack": "Error: Rendered more hooks than during the previous render.\n    at updateWorkInProgressHook (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/node_modules/.vite/deps/react-dom_client.js?v=78954c4d:4325:12)\n    at updateReducer (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/node_modules/.vite/deps/react-dom_client.js?v=78954c4d:4416:29)\n    at Object.useState (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/node_modules/.vite/deps/react-dom_client.js?v=78954c4d:13299:13)\n    at exports.useState (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/node_modules/.vite/deps/react.js?v=78954c4d:748:31)\n    at ClubeView (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/src/routes/clube.$clubId.tsx?t=1787355400143&tsr-split=component:314:40)\n    at Object.react_stack_bottom_frame (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/node_modules/.vite/deps/react-dom_client.js?v=78954c4d:12864:12)\n    at renderWithHooks (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/node_modules/.vite/deps/react-dom_client.js?v=78954c4d:4211:19)\n    at updateFunctionComponent (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/node_modules/.vite/deps/react-dom_client.js?v=78954c4d:5567:16)\n    at beginWork (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/node_modules/.vite/deps/react-dom_client.js?v=78954c4d:6138:20)\n    at runWithFiberInDEV (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/node_modules/.vite/deps/react-dom_client.js?v=78954c4d:850:66)",
- *   "has_blank_screen": true
- * }
- * ```
+ * Esta etapa conecta o sistema social do aplicativo, garantindo que as relações de seguidores e o feed de atividades funcionem com dados reais.
+ * 
+ * Funcionalidades implementadas:
+ * - Sistema de seguir/deixar de seguir com persistência e atualização de contadores.
+ * - Perfil público detalhado para outros leitores (capas, progresso, bio, estatísticas).
+ * - Integração do feed da comunidade com atividades reais do Store.
+ * - Busca funcional de leitores por nome ou @username.
+ * - Gestão de privacidade (isolamento de dados privados em perfis públicos).
+ * - Navegação fluida entre atividades, perfis e obras.
  */
+
 
 import { useState, useEffect, useMemo } from "react";
 
