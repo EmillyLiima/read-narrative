@@ -29,7 +29,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     to={to}
                     className={cn(
                       "flex h-16 flex-col items-center justify-center gap-1 text-[0.625rem] tracking-wide transition-opacity",
-                      active ? "opacity-100" : "opacity-55",
+                      active ? "opacity-100" : "opacity-70",
                     )}
                   >
                     <Icon className="size-5" strokeWidth={active ? 2.1 : 1.6} />
