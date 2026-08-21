@@ -70,7 +70,6 @@ function NovoRegistro() {
     navigate({ to: `/obra/${formData.bookId}` });
   };
 
-  return (
   if (showTypeSelector) {
     return (
       <div className="min-h-screen bg-background p-6 flex flex-col justify-center animate-in fade-in duration-500">
