@@ -172,6 +172,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           entries: s.entries.filter((e) => e.id !== entryId),
         }));
       },
+      addBook: (book) => {
         const id = `b${Date.now()}`;
         setState((s) => ({ ...s, books: [{ ...book, id, currentPage: 0 }, ...s.books] }));
         return id;
