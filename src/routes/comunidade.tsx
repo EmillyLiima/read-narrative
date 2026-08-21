@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
-import { Activity, User } from "@/lib/tg-data";
+import { Activity, User, ActivityType } from "@/lib/tg-data";
 import { MessageSquare, Users, ChevronRight, Search, Heart, UserPlus, UserCheck, BookOpen, CheckCircle2, Star, PlusCircle } from "lucide-react";
 import { useState, useMemo } from "react";
 import { Input } from "@/components/ui/input";
@@ -236,12 +236,9 @@ function Comunidade() {
           <section className="mt-8 px-5">
             <h2 className="eyebrow uppercase tracking-[0.2em] mb-4">Seguindo</h2>
             <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-5 px-5">
-              <button 
-                onClick={() => toast.info("Funcionalidade de busca de amigos")}
-                className="size-14 rounded-full bg-accent/20 border-2 border-dashed border-primary/20 flex items-center justify-center shrink-0 active:scale-95 transition-transform"
-              >
-                <PlusCircle className="size-6 text-primary" />
-              </button>
+            <Link to="/seguidores" className="text-[0.65rem] font-bold text-muted-foreground uppercase tracking-widest hover:text-foreground transition-colors">
+              Ver tudo
+            </Link>
               {followingIds.map(id => {
                 const user = users.find(u => u.id === id);
                 if (!user) return null;
