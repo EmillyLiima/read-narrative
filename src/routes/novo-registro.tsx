@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { ChevronLeft, Plus, X, NotebookPen, Quote, Sparkles, Camera, Star, Save, Bold, Italic, List, BookOpen } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useTg } from "@/lib/tg-store";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -23,7 +24,16 @@ function NovoRegistro() {
   const navigate = useNavigate();
   const search = useSearch({ from: '/novo-registro' });
   const bookId = search.bookId;
-  const { books, userBooks, addEntry } = useTg();
+  const { books, userBooks, addEntry, isAuthenticated } = useTg();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate({ to: "/auth/login" });
+    }
+  }, [isAuthenticated, navigate]);
+
+  if (!isAuthenticated) return null;
+
   
   const ubAtual = userBooks.find(ub => ub.bookId === bookId) || userBooks.find(ub => ub.status === "lendo") || userBooks[0];
   const activeBook = ubAtual ? books.find(b => b.id === ubAtual.bookId) : books[0];
