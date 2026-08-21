@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { ChevronLeft, Plus, X, NotebookPen, Quote, Sparkles, Camera, Star, Save, Bold, Italic, List } from "lucide-react";
+import { ChevronLeft, Plus, X, NotebookPen, Quote, Sparkles, Camera, Star, Save, Bold, Italic, List, BookOpen } from "lucide-react";
 import { useState } from "react";
 import { useTg } from "@/lib/tg-store";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Stars } from "@/components/tg/BookBits";
-import { type EntryKind } from "@/lib/tg-data";
+import { type EntryKind, entryLabel } from "@/lib/tg-data";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/novo-registro")({
   validateSearch: (search: Record<string, unknown>) => {
@@ -144,7 +145,7 @@ function NovoRegistro() {
         {/* Seleção de Obra (Discreta) */}
         <div className="flex items-center gap-3 px-2">
            <div className="size-8 rounded-lg bg-accent/30 flex items-center justify-center overflow-hidden">
-             {activeBook?.coverUrl ? <img src={activeBook.coverUrl} className="size-full object-cover" /> : <BookOpen className="size-4 opacity-30" />}
+             {activeBook?.cover ? <img src={activeBook.cover} className="size-full object-cover" /> : <BookOpen className="size-4 opacity-30" />}
            </div>
            <div>
              <p className="text-[0.6rem] eyebrow leading-none mb-1">Registrando em</p>
