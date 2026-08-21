@@ -1,6 +1,8 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
+import { useEffect } from "react";
+
 import { Plus, Users, Search, Info, Lock, ChevronRight, MessageSquare, BookOpen, X, Globe, UserCheck, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +17,16 @@ export const Route = createFileRoute("/clubes")({
 
 function Clubes() {
   const navigate = useNavigate();
-  const { clubs, addClub, toggleClub, getBook } = useTg();
+  const { clubs, addClub, toggleClub, getBook, isAuthenticated } = useTg();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate({ to: "/auth/login" });
+    }
+  }, [isAuthenticated, navigate]);
+
+  if (!isAuthenticated) return null;
+
   const [showCreate, setShowCreate] = useState(false);
   
   const [newClub, setNewClub] = useState({

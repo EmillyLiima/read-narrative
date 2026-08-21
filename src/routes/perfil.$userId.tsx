@@ -1,6 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
+import { useEffect, useMemo } from "react";
+
 import { UserBook, Book, Entry } from "@/lib/tg-data";
 import { BookOpen, CheckCircle2, Bookmark, Flame, Calendar, MapPin, ChevronLeft, UserPlus, UserCheck, Heart, MessageSquare } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -30,7 +32,17 @@ export const Route = createFileRoute("/perfil/$userId")({
 
 function PerfilPublico() {
   const { userId } = Route.useParams();
-  const { users, userBooks, books, entries, activities, followingIds, followUser, unfollowUser } = useTg();
+  const { users, userBooks, books, entries, activities, followingIds, followUser, unfollowUser, isAuthenticated } = useTg();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate({ to: "/auth/login" });
+    }
+  }, [isAuthenticated, navigate]);
+
+  if (!isAuthenticated) return null;
+
   
   const user = useMemo(() => users.find(u => u.id === userId), [users, userId]);
   const isFollowing = useMemo(() => followingIds.includes(userId), [followingIds, userId]);

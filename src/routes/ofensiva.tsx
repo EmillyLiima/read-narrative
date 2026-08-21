@@ -1,15 +1,26 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
-import { Flame, Calendar as CalIcon, ChevronLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Flame, Calendar as CalIcon, Trophy } from "lucide-react";
+import { useEffect } from "react";
+
 
 export const Route = createFileRoute("/ofensiva")({
   component: Ofensiva,
 });
 
 function Ofensiva() {
-  const { reader } = useTg();
+  const { reader, isAuthenticated } = useTg();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate({ to: "/auth/login" });
+    }
+  }, [isAuthenticated, navigate]);
+
+  if (!isAuthenticated) return null;
+
 
   return (
     <div className="min-h-screen bg-accent/10 pb-32">
@@ -69,4 +80,3 @@ function Ofensiva() {
   );
 }
 
-import { Trophy } from "lucide-react";

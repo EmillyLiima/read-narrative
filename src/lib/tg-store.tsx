@@ -39,6 +39,7 @@ type Reader = {
 };
 
 type State = {
+  isAuthenticated: boolean;
   reader: Reader;
   books: Book[];
   userBooks: UserBook[];
@@ -53,35 +54,54 @@ type State = {
   customGenres: string[];
 };
 
-const initialState: State = {
-  reader: {
-    name: "Emilly",
-    username: "@emilly.le",
-    email: "emilly@exemplo.com",
-    bio: "Leio devagar e anoto tudo. Fantasia, mistério e cadernos cheios.",
-    avatar: "",
 
-    streak: 8,
-    bestStreak: 24,
-    lastRead: new Date().toISOString().slice(0, 10),
+const initialState: State = {
+  isAuthenticated: false,
+  reader: {
+    name: "Visitante",
+    username: "@visitante",
+    email: "",
+    bio: "",
+    avatar: "",
+    streak: 0,
+    bestStreak: 0,
+    lastRead: "",
     dailyGoal: 20,
-    dailyGoalProgress: 5,
-    followers: 124,
-    following: 89,
-    booksRead: 12,
-    pagesRead: 3450,
+    dailyGoalProgress: 0,
+    followers: 0,
+    following: 0,
+    booksRead: 0,
+    pagesRead: 0,
   },
   books: seedBooks,
-  userBooks: seedUserBooks,
-  entries: seedEntries,
+  userBooks: [],
+  entries: [],
   clubs: seedClubs,
   discussions: seedDiscussions,
   comments: seedComments,
-  followingIds: ["u1", "u2"],
+  followingIds: [],
   activities: seedActivities,
   users: seedUsers,
   userCategories: ["Favoritos", "Quero reler", "Fanfics", "2026"],
   customGenres: [],
+};
+
+
+const demoUser: Reader = {
+  name: "Emilly",
+  username: "@emilly.le",
+  email: "emilly@exemplo.com",
+  bio: "Leio devagar e anoto tudo. Fantasia, mistério e cadernos cheios.",
+  avatar: "",
+  streak: 8,
+  bestStreak: 24,
+  lastRead: new Date().toISOString().slice(0, 10),
+  dailyGoal: 20,
+  dailyGoalProgress: 5,
+  followers: 124,
+  following: 89,
+  booksRead: 12,
+  pagesRead: 3450,
 };
 
 type TgContextType = State & {
@@ -118,6 +138,8 @@ type TgContextType = State & {
   addActivity: (userId: string, type: ActivityType, bookId?: string, clubId?: string, data?: Activity["data"]) => void;
   addClub: (club: Omit<Club, "id" | "joined" | "members">) => string;
   toggleClub: (clubId: string) => void;
+  login: (email: string, pass: string) => Promise<{ success: boolean; error?: string }>;
+  signup: (data: { name: string; username: string; email: string; pass: string }) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
 };
 
@@ -474,8 +496,34 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           activities: [newActivity, ...s.activities]
         }));
       },
+      login: async (email, pass) => {
+        if (email === "emilly@exemplo.com" && pass === "senha123") {
+          setState(s => ({ ...s, isAuthenticated: true, reader: demoUser }));
+          return { success: true };
+        }
+        if (email.includes("@")) {
+          const name = email.split('@')[0] || "Usuário";
+          setState(s => ({ ...s, isAuthenticated: true, reader: { ...initialState.reader, email, name } }));
+          return { success: true };
+        }
+        return { success: false, error: "Email ou senha incorretos." };
+      },
+      signup: async (data) => {
+        setState(s => ({ 
+          ...s, 
+          isAuthenticated: true, 
+          reader: { 
+            ...initialState.reader, 
+            name: data.name, 
+            username: data.username.startsWith('@') ? data.username : `@${data.username}`,
+            email: data.email 
+          } 
+        }));
+        return { success: true };
+      },
       logout: () => {
         localStorage.removeItem(STORAGE_KEY);
+        setState(initialState);
         window.location.href = "/auth/login";
       },
     }),

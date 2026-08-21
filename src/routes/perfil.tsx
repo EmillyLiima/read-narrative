@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
+import { useEffect } from "react";
+
 import { BookRow, Cover } from "@/components/tg/BookBits";
 import { Flame, BookOpen, Trophy, Settings, ChevronRight, Edit3, LogOut, Users, BookMarked, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -32,7 +34,17 @@ export const Route = createFileRoute("/perfil")({
 });
 
 function Perfil() {
-  const { reader, books, userBooks, clubs, logout, entries } = useTg();
+  const { reader, books, userBooks, clubs, logout, entries, isAuthenticated } = useTg();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate({ to: "/auth/login" });
+    }
+  }, [isAuthenticated, navigate]);
+
+  if (!isAuthenticated) return null;
+
   
   const userBooksLidos = useMemo(() => userBooks.filter(ub => ub.status === "lido"), [userBooks]);
   const userBooksLendo = useMemo(() => userBooks.filter(ub => ub.status === "lendo"), [userBooks]);

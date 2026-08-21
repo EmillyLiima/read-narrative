@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 
 export const Route = createFileRoute("/seguidores")({
   head: () => ({
@@ -64,9 +64,18 @@ function UserRow({ user }: { user: User }) {
 }
 
 function Seguidores() {
-  const { users, followingIds } = useTg();
+  const { users, followingIds, isAuthenticated } = useTg();
   const [activeTab, setActiveTab] = useState("seguindo");
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate({ to: "/auth/login" });
+    }
+  }, [isAuthenticated, navigate]);
+
+  if (!isAuthenticated) return null;
+
 
   const following = useMemo(() => users.filter(u => followingIds.includes(u.id)), [users, followingIds]);
   // For demo, followers are a subset of other users

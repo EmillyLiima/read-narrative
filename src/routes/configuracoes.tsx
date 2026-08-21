@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTg } from "@/lib/tg-store";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+
 
 export const Route = createFileRoute("/configuracoes")({
   component: Configuracoes,
@@ -14,7 +15,16 @@ export const Route = createFileRoute("/configuracoes")({
 
 function Configuracoes() {
   const navigate = useNavigate();
-  const { reader, updateReader } = useTg();
+  const { reader, updateReader, isAuthenticated } = useTg();
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate({ to: "/auth/login" });
+    }
+  }, [isAuthenticated, navigate]);
+
+  if (!isAuthenticated) return null;
+
   const [formData, setFormData] = useState({
     name: reader.name,
     username: reader.username,
