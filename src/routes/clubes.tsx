@@ -39,18 +39,20 @@ function Clubes() {
       toast.error("O nome do clube é obrigatório");
       return;
     }
+    const meta: Club["meta"] = {
+      goal: newClub.goal,
+      startDate: newClub.startDate || new Date().toISOString().split('T')[0],
+      isPublic: newClub.isPublic,
+    };
+    if (newClub.memberLimit > 0) meta.memberLimit = newClub.memberLimit;
+
     const id = addClub({
       name: newClub.name,
       theme: newClub.theme,
       description: newClub.description,
       bookId: newClub.bookId,
       frequency: newClub.frequency,
-      meta: {
-        goal: newClub.goal,
-        startDate: newClub.startDate || new Date().toISOString().split('T')[0],
-        isPublic: newClub.isPublic,
-        memberLimit: newClub.memberLimit > 0 ? newClub.memberLimit : undefined
-      }
+      meta
     });
     toast.success("Clube criado com sucesso!");
     setShowCreate(false);
