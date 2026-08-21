@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { toast } from "sonner";
-import { genres } from "@/lib/tg-data";
+import { genres, type Club } from "@/lib/tg-data";
 
 export const Route = createFileRoute("/clubes")({
   component: Clubes,
