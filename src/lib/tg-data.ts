@@ -49,19 +49,19 @@ export type Activity = {
   id: string;
   userId: string;
   userName: string;
-  userAvatar?: string;
+  userAvatar?: string | undefined;
   type: ActivityType;
-  bookId?: string;
-  clubId?: string;
-  entryId?: string;
+  bookId?: string | undefined;
+  clubId?: string | undefined;
+  entryId?: string | undefined;
   createdAt: string;
   data?: {
-    progress?: number;
-    rating?: number;
-    text?: string;
-    bookTitle?: string;
-    clubName?: string;
-  };
+    progress?: number | undefined;
+    rating?: number | undefined;
+    text?: string | undefined;
+    bookTitle?: string | undefined;
+    clubName?: string | undefined;
+  } | undefined;
 };
 
 export type User = {
