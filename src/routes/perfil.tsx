@@ -45,19 +45,34 @@ function Perfil() {
 
       {/* Estatísticas Rápidas */}
       <section className="mt-4 px-5">
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-3">
+          <Link to="/perfil" className="flex flex-col items-center justify-center rounded-2xl bg-paper p-4 border border-border/50 cover-shadow">
+            <span className="text-lg font-display">{reader.followers}</span>
+            <span className="text-[0.6rem] text-muted-foreground uppercase tracking-widest">Seguidores</span>
+          </Link>
+          <Link to="/perfil" className="flex flex-col items-center justify-center rounded-2xl bg-paper p-4 border border-border/50 cover-shadow">
+            <span className="text-lg font-display">{reader.following}</span>
+            <span className="text-[0.6rem] text-muted-foreground uppercase tracking-widest">Seguindo</span>
+          </Link>
+        </div>
+        <div className="grid grid-cols-3 gap-3 mt-3">
           {[
-            { label: "Lidos", value: lidos.length, icon: BookOpen },
-            { label: "Páginas", value: paginasLidas, icon: Trophy },
-            { label: "Ofensiva", value: reader.streak, icon: Flame, highlight: true }
+            { label: "Lidos", value: reader.booksRead, icon: BookOpen },
+            { label: "Páginas", value: reader.pagesRead, icon: Trophy },
+            { label: "Ofensiva", value: reader.streak, icon: Flame, highlight: true, to: "/ofensiva" }
           ].map((stat, i) => (
-            <div key={i} className="flex flex-col items-center justify-center rounded-2xl bg-paper p-4 border border-border/50 cover-shadow">
+            <Link 
+              key={i} 
+              to={stat.to || "/perfil"}
+              className="flex flex-col items-center justify-center rounded-2xl bg-paper p-4 border border-border/50 cover-shadow"
+            >
               <stat.icon className={`size-4 mb-2 ${stat.highlight ? 'text-ember fill-ember' : 'text-primary'}`} />
               <span className="text-lg font-display">{stat.value}</span>
               <span className="text-[0.6rem] text-muted-foreground uppercase tracking-widest">{stat.label}</span>
-            </div>
+            </Link>
           ))}
         </div>
+
       </section>
 
       {/* Conquistas / Gêneros Favoritos */}
