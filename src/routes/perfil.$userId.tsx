@@ -13,8 +13,11 @@ import { useMemo } from "react";
 export const Route = createFileRoute("/perfil/$userId")({
   head: () => ({
     meta: [
-      { title: "Perfil · Trilha de Leitura" },
-      { property: "og:type", content: "website" },
+      { title: `${user?.name || 'Leitor'} · Trilha de Leitura` },
+      { property: "og:type", content: "profile" },
+      { property: "og:title", content: `${user?.name || 'Leitor'} · Trilha de Leitura` },
+      { property: "og:description", content: `Veja a jornada literária de ${user?.name || 'este leitor'} no Trilha de Leitura.` },
+
     ],
   }),
   component: PerfilPublico,
@@ -43,9 +46,16 @@ function PerfilPublico() {
   }
 
   // Derived user data (simulated based on their library/entries)
-  const userLibrary = userBooks.filter(ub => ub.bookId.includes(userId) || ['duna', 'kioto', 'farol', 'jardim'].includes(ub.bookId)); // Simulating their library
+  const userLibrary = userBooks.filter(ub => ub.bookId.includes(userId) || ['duna', 'kioto', 'farol', 'jardim'].includes(ub.bookId));
   const currentBooks = userLibrary.filter(ub => ub.status === 'lendo');
   const finishedBooks = userLibrary.filter(ub => ub.status === 'lido');
+  
+  // Calculate total pages from user's public library
+  const pagesReadCount = userLibrary.reduce((acc, ub) => {
+    const book = books.find(b => b.id === ub.bookId);
+    return acc + (ub.status === 'lido' ? (book?.pages || 0) : ub.currentPage);
+  }, 0);
+
   
   const userActivities = activities.filter(act => act.userId === userId);
 
@@ -120,7 +130,7 @@ function PerfilPublico() {
               </div>
               <span className="text-[0.6rem] font-bold text-muted-foreground uppercase tracking-widest">Lidos</span>
             </div>
-            <p className="text-2xl font-bold">{user.booksRead}</p>
+            <p className="text-2xl font-bold">{finishedBooks.length}</p>
             <p className="text-[0.6rem] text-muted-foreground mt-1">Livros completados</p>
           </div>
           <div className="bg-paper border border-border/50 rounded-3xl p-5 cover-shadow">
@@ -130,7 +140,7 @@ function PerfilPublico() {
               </div>
               <span className="text-[0.6rem] font-bold text-muted-foreground uppercase tracking-widest">Páginas</span>
             </div>
-            <p className="text-2xl font-bold">{user.pagesRead.toLocaleString('pt-BR')}</p>
+            <p className="text-2xl font-bold">{pagesReadCount.toLocaleString('pt-BR')}</p>
             <p className="text-[0.6rem] text-muted-foreground mt-1">Total lido</p>
           </div>
         </div>
