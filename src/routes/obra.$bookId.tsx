@@ -146,92 +146,96 @@ function PaginaDaObra() {
           ))}
         </div>
 
-        {/* Registros */}
-        <div className="space-y-8 relative">
-          {/* Linha da timeline */}
-          <div className="absolute left-[15px] top-2 bottom-0 w-px bg-border/50" />
+        {/* Timeline do Sketchbook */}
+        <div className="space-y-12 relative pb-10">
+          {/* Linha da timeline estilo costura/tracejado */}
+          <div className="absolute left-[15px] top-2 bottom-0 w-[2px] bg-border/30 border-l border-dashed border-primary/20" />
           
           {entries.length === 0 ? (
-            <div className="pl-10 py-4 text-sm text-muted-foreground italic">
-              Nenhum registro neste caderno ainda. Comece a anotar sua jornada!
+            <div className="pl-10 py-10 text-sm text-muted-foreground italic sketchbook-paper rounded-[2rem] border border-dashed border-border/40 m-2">
+              Seu diário para esta obra está vazio. Adicione sua primeira memória!
             </div>
           ) : (
-            entries.map((entry) => (
-              <div key={entry.id} className="relative pl-10">
-                {/* Ponto da timeline */}
-                <div className="absolute left-0 top-1.5 size-[31px] -translate-x-1/2 rounded-full border-4 border-paper bg-accent flex items-center justify-center shadow-sm z-20">
-                  {entry.kind === "nota" && <NotebookPen className="size-3 text-primary" />}
-                  {entry.kind === "citacao" && <Quote className="size-3 text-primary" />}
-                  {entry.kind === "memoria" && <Sparkles className="size-3 text-ember" />}
-                  {entry.kind === "resenha" && <Star className="size-3 text-ember" />}
-                  {entry.kind === "foto" && <Camera className="size-3 text-primary" />}
+            entries.map((entry, index) => (
+              <div key={entry.id} className={cn(
+                "relative pl-10 animate-in fade-in slide-in-from-left-4 duration-500",
+                index % 2 === 0 ? "pr-2" : "pr-6"
+              )} style={{ animationDelay: `${index * 100}ms` }}>
+                {/* Ponto da timeline - Pequeno marcador */}
+                <div className="absolute left-0 top-6 size-8 -translate-x-1/2 rounded-full border-2 border-background bg-accent flex items-center justify-center shadow-sm z-20">
+                   <div className="size-2 rounded-full bg-primary" />
                 </div>
                 
-                <div className="flex flex-col gap-1 group">
-                  <div className="flex items-center justify-between">
-                    <span className="eyebrow text-[0.6rem]">{entryLabel[entry.kind]}</span>
-                    <span className="text-[0.65rem] text-muted-foreground">{formatDate(entry.date)}</span>
+                <div className={cn(
+                  "flex flex-col gap-2 group transition-all",
+                  index % 2 !== 0 && "-rotate-1"
+                )}>
+                  <div className="flex items-center justify-between px-2">
+                    <span className="eyebrow text-[0.6rem] opacity-60">{formatDate(entry.date)}</span>
+                    <div className="h-px bg-border/20 flex-1 mx-4" />
+                    <span className="text-[0.6rem] font-bold uppercase tracking-widest text-primary/50">{entryLabel[entry.kind]}</span>
                   </div>
+
+                  <div className={cn(
+                    "rounded-[2.5rem] p-8 border border-border/40 soft-shadow relative overflow-hidden sketchbook-paper transition-all group-active:scale-[0.99] group-active:rotate-0",
+                    entry.kind === 'resenha' ? 'ring-2 ring-primary/10 bg-primary/5' : 'bg-paper/80',
+                    index % 2 === 0 ? "rotate-1" : "-rotate-1"
+                  )}>
+                    {/* Decoração Scrapbook - Canto de página ou clip */}
+                    <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-bl from-accent/20 to-transparent pointer-events-none" />
+                    {index % 3 === 0 && <div className="absolute top-4 left-1/2 -translate-x-1/2 w-12 h-4 bg-primary/10 rotate-2 pointer-events-none opacity-40 shadow-sm" title="fita adesiva" />}
+
+                    {entry.kind === 'resenha' && entry.rating && (
+                      <div className="mb-4 flex flex-col gap-1 relative z-10">
+                        <p className="eyebrow text-[0.5rem]">Minha avaliação</p>
+                        <Stars value={entry.rating} size={14} />
+                      </div>
+                    )}
+
                     <div className={cn(
-                      "rounded-[2rem] p-6 border border-border/40 soft-shadow relative overflow-hidden sketchbook-paper transition-all group-active:scale-[0.98]",
-                      entry.kind === 'resenha' ? 'bg-primary/5' : 'bg-paper/80'
+                      "text-sm leading-relaxed text-foreground relative z-10",
+                      (entry.kind === "citacao" || entry.styles?.isQuote) && "hand italic text-xl",
+                      entry.styles?.bold && "font-bold",
+                      entry.styles?.italic && "italic",
+                      entry.styles?.isHeading && "font-display text-2xl leading-tight mb-3 text-primary",
+                      entry.styles?.isList && "list-disc pl-6 space-y-1"
                     )}>
-                      {/* Decoração de Scrapbook */}
-                      <div className="absolute -top-2 -right-2 opacity-10 pointer-events-none rotate-12">
-                        {entry.kind === "nota" && <NotebookPen className="size-16" />}
-                        {entry.kind === "citacao" && <Quote className="size-16" />}
-                        {entry.kind === "memoria" && <Sparkles className="size-16" />}
-                        {entry.kind === "resenha" && <Star className="size-16" />}
-                      </div>
-
-                      {entry.kind === 'resenha' && entry.rating && (
-                        <div className="mb-3 flex justify-between items-start">
-                          <Stars value={entry.rating} size={14} />
-                          {entry.styles?.isHeading && <div className="h-px bg-primary/20 flex-1 mx-4 mt-2" />}
-                        </div>
-                      )}
-
-                      <div className={cn(
-                        "text-sm leading-relaxed text-foreground relative z-10",
-                        (entry.kind === "citacao" || entry.styles?.isQuote) && "hand italic text-lg",
-                        entry.styles?.bold && "font-bold",
-                        entry.styles?.italic && "italic",
-                        entry.styles?.isHeading && "font-display text-xl leading-tight mb-2",
-                        entry.styles?.isList && "list-disc pl-5"
-                      )}>
-                        {entry.text}
-                      </div>
-
-                      {entry.images && entry.images.length > 0 && (
-                        <div className={cn(
-                          "mt-5 grid gap-2 relative z-10",
-                          entry.images.length > 1 ? "grid-cols-2" : "grid-cols-1"
-                        )}>
-                          {entry.images.map((img, i) => (
-                            <div key={i} className="relative aspect-square rounded-2xl overflow-hidden border border-border/20 shadow-sm rotate-1 first:-rotate-1">
-                              <img src={img} className="size-full object-cover" alt="Registro" />
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      {entry.stickers && entry.stickers.length > 0 && (
-                        <div className="mt-4 flex flex-wrap gap-2 relative z-10">
-                          {entry.stickers.map((s, i) => (
-                            <span key={i} className="text-2xl drop-shadow-sm animate-in zoom-in-50 duration-500" style={{ animationDelay: `${i * 100}ms` }}>{s}</span>
-                          ))}
-                        </div>
-                      )}
-
-                      {entry.page && (
-                        <div className="mt-5 flex items-center justify-end gap-2 relative z-10 opacity-40">
-                           <div className="h-px w-8 bg-current" />
-                           <p className="text-[0.6rem] font-bold uppercase tracking-widest">
-                             pág. {entry.page}
-                           </p>
-                        </div>
-                      )}
+                      {entry.text}
                     </div>
+
+                    {entry.images && entry.images.length > 0 && (
+                      <div className={cn(
+                        "mt-6 grid gap-4 relative z-10",
+                        entry.images.length > 1 ? "grid-cols-2" : "grid-cols-1"
+                      )}>
+                        {entry.images.map((img, i) => (
+                          <div key={i} className={cn(
+                            "relative aspect-square rounded-2xl overflow-hidden border-4 border-white shadow-md transition-transform hover:scale-105 hover:rotate-0",
+                            i % 2 === 0 ? "rotate-3" : "-rotate-3"
+                          )}>
+                            <img src={img} className="size-full object-cover" alt="Memória visual" />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {entry.stickers && entry.stickers.length > 0 && (
+                      <div className="mt-6 flex flex-wrap gap-3 relative z-10">
+                        {entry.stickers.map((s, i) => (
+                          <span key={i} className="text-3xl drop-shadow-md animate-in zoom-in-50 duration-500 hover:scale-125 transition-transform" style={{ 
+                            animationDelay: `${i * 100}ms`,
+                            transform: `rotate(${((i % 5) - 2) * 10}deg)`
+                          }}>{s}</span>
+                        ))}
+                      </div>
+                    )}
+
+                    {entry.page && (
+                      <div className="mt-8 flex items-center justify-end gap-3 relative z-10 opacity-30 italic">
+                         <span className="text-[0.6rem] font-display">pág. {entry.page}</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             ))
