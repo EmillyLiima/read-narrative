@@ -18,6 +18,7 @@ export const Route = createFileRoute("/clubes")({
 function Clubes() {
   const navigate = useNavigate();
   const { clubs, addClub, toggleClub, getBook, isAuthenticated, reader } = useTg();
+  const [showCreate, setShowCreate] = useState(false);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -26,8 +27,6 @@ function Clubes() {
   }, [isAuthenticated, navigate]);
 
   if (!isAuthenticated) return null;
-
-  const [showCreate, setShowCreate] = useState(false);
   
   const [newClub, setNewClub] = useState({
     name: "",
