@@ -299,7 +299,7 @@ export const seedClubs: Club[] = [
     frequency: "Um livro por mês",
     bookId: "duna",
     joined: true,
-    adminId: "u1",
+    adminId: "u1", // adminId seed compatível
     isPublic: true,
     members: [
       { name: "Emilly", userId: "u0", percent: 53 },

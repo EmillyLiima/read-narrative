@@ -131,7 +131,12 @@ type TgContextType = State & {
   joinClub: (clubId: string) => void;
   leaveClub: (clubId: string) => void;
   addDiscussion: (clubId: string, data: { title: string; text: string; unlockAtPercent: number }) => void;
+  updateDiscussion: (clubId: string, discussionId: string, data: { title: string; text: string; unlockAtPercent: number }) => void;
+  deleteDiscussion: (clubId: string, discussionId: string) => void;
   addComment: (discussionId: string, text: string) => void;
+  updateClub: (clubId: string, data: Partial<Club>) => void;
+  removeMember: (clubId: string, userId: string) => void;
+  deleteClub: (clubId: string) => void;
   addToLibrary: (bookId: string, status: BookStatus, categories?: string[]) => void;
   followUser: (userId: string) => void;
   unfollowUser: (userId: string) => void;
@@ -426,6 +431,9 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
         }));
       },
       addDiscussion: (clubId, data) => {
+        const club = state.clubs.find(c => c.id === clubId);
+        if (club?.adminId !== state.reader.id) return;
+
         const id = `d${Date.now()}`;
         setState((s) => ({
           ...s,
@@ -441,6 +449,23 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
             },
             ...s.discussions,
           ],
+        }));
+      },
+      updateDiscussion: (clubId, discussionId, data) => {
+        const club = state.clubs.find(c => c.id === clubId);
+        if (club?.adminId !== state.reader.id) return;
+        setState(s => ({
+          ...s,
+          discussions: s.discussions.map(d => d.id === discussionId ? { ...d, ...data } : d)
+        }));
+      },
+      deleteDiscussion: (clubId, discussionId) => {
+        const club = state.clubs.find(c => c.id === clubId);
+        if (club?.adminId !== state.reader.id) return;
+        setState(s => ({
+          ...s,
+          discussions: s.discussions.filter(d => d.id !== discussionId),
+          comments: s.comments.filter(c => c.discussionId !== discussionId)
         }));
       },
       addComment: (discussionId, text) => {
@@ -480,6 +505,31 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
         }));
         value.addActivity(state.reader.id, "created_club", undefined, id, { clubName: club.name });
         return id;
+      },
+      updateClub: (clubId, data) => {
+        const club = state.clubs.find(c => c.id === clubId);
+        if (club?.adminId !== state.reader.id) return;
+        setState(s => ({
+          ...s,
+          clubs: s.clubs.map(c => c.id === clubId ? { ...c, ...data } : c)
+        }));
+      },
+      removeMember: (clubId, userId) => {
+        const club = state.clubs.find(c => c.id === clubId);
+        if (club?.adminId !== state.reader.id || userId === club.adminId) return;
+        setState(s => ({
+          ...s,
+          clubs: s.clubs.map(c => c.id === clubId ? { ...c, members: c.members.filter(m => m.userId !== userId) } : c)
+        }));
+      },
+      deleteClub: (clubId) => {
+        const club = state.clubs.find(c => c.id === clubId);
+        if (club?.adminId !== state.reader.id) return;
+        setState(s => ({
+          ...s,
+          clubs: s.clubs.filter(c => c.id !== clubId),
+          discussions: s.discussions.filter(d => d.clubId !== clubId)
+        }));
       },
       followUser: (userId) => {
         setState((s) => {

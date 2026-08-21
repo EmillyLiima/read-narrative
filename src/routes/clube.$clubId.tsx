@@ -1,22 +1,72 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
-import { ArrowLeft, MessageSquare, Send, Users, ShieldAlert, Info, Lock, BookOpen, ChevronRight, MessageCircle } from "lucide-react";
+import { ArrowLeft, MessageSquare, Send, Users, ShieldAlert, Info, Lock, BookOpen, ChevronRight, MessageCircle, Edit2, Trash2 } from "lucide-react";
+import { ClubeAdminView } from "@/components/tg/ClubeAdminView";
 import { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/clube/$clubId")({
   component: ClubeView,
 });
 
+function DiscussionForm({ initialData, onSubmit }: { initialData?: any, onSubmit: (data: any) => void }) {
+  const [data, setData] = useState(initialData || { title: "", text: "", unlockAtPercent: 0 });
+  
+  return (
+    <div className="space-y-4 py-4">
+      <div className="space-y-1.5">
+        <label className="text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground ml-1">Título</label>
+        <Input 
+          value={data.title} 
+          onChange={e => setData((d: any) => ({ ...d, title: e.target.value }))}
+          placeholder="Ex: Capítulos 1-5"
+        />
+      </div>
+      <div className="space-y-1.5">
+        <label className="text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground ml-1">Descrição</label>
+        <Textarea 
+          value={data.text} 
+          onChange={e => setData((d: any) => ({ ...d, text: e.target.value }))}
+          placeholder="Sobre o que vamos conversar?"
+        />
+      </div>
+      <div className="space-y-1.5">
+        <label className="text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground ml-1">Desbloquear em (%)</label>
+        <Input 
+          type="number"
+          min="0"
+          max="100"
+          value={data.unlockAtPercent} 
+          onChange={e => setData((d: any) => ({ ...d, unlockAtPercent: parseInt(e.target.value) || 0 }))}
+        />
+      </div>
+      <Button 
+        onClick={() => onSubmit(data)}
+        className="w-full rounded-xl py-6 font-bold bg-primary text-primary-foreground"
+      >
+        Salvar Discussão
+      </Button>
+    </div>
+  );
+}
+
 function ClubeView() {
   const { clubId } = Route.useParams();
   const navigate = useNavigate();
-  const { clubs, reader, getBook, getUserBook, joinClub, leaveClub, discussions: allDiscussions, comments: allComments, addComment, isAuthenticated } = useTg();
+  const { clubs, reader, getBook, getUserBook, joinClub, leaveClub, discussions: allDiscussions, comments: allComments, addComment, addDiscussion, updateDiscussion, deleteDiscussion, isAuthenticated } = useTg();
   const club = clubs.find(c => c.id === clubId);
   const book = club ? getBook(club.bookId) : null;
   const userBook = club ? getUserBook(club.bookId) : null;
@@ -75,6 +125,16 @@ function ClubeView() {
             Participar do Clube
           </Button>
         </div>
+      </div>
+    );
+  }
+
+  const [isAdminMode, setIsAdminMode] = useState(false);
+
+  if (isAdminMode && club.adminId === reader.id) {
+    return (
+      <div className="animate-in fade-in slide-in-from-bottom-4 duration-300">
+        <ClubeAdminView club={club} onBack={() => setIsAdminMode(false)} />
       </div>
     );
   }
@@ -296,7 +356,7 @@ function ClubeView() {
                       <h3 className={cn("text-xs font-bold truncate", isLocked && "text-muted-foreground")}>{d.title}</h3>
                       <div className="flex items-center gap-2 mt-1">
                         {isLocked ? (
-                          <Badge variant="outline" className="text-[0.5rem] px-1.5 py-0 border-muted-foreground/30 text-muted-foreground">
+                          <Badge variant="outline" className="text-[0.6rem] px-1.5 py-0 border-muted-foreground/30 text-muted-foreground">
                             Bloqueado • {d.unlockAtPercent}%
                           </Badge>
                         ) : (
@@ -308,7 +368,40 @@ function ClubeView() {
                         )}
                       </div>
                     </div>
-                    {!isLocked && <ChevronRight className="size-4 text-muted-foreground/30" />}
+                    {!isLocked && club.adminId === reader.id ? (
+                      <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <button className="size-8 flex items-center justify-center rounded-lg bg-accent/50 text-muted-foreground hover:text-primary transition-colors">
+                              <Edit2 className="size-3.5" />
+                            </button>
+                          </DialogTrigger>
+                          <DialogContent className="rounded-3xl w-[90%] max-w-[400px]">
+                            <DialogHeader>
+                              <DialogTitle className="text-center font-display text-xl">Editar Discussão</DialogTitle>
+                            </DialogHeader>
+                            <DiscussionForm 
+                              initialData={d}
+                              onSubmit={(data) => {
+                                updateDiscussion(club.id, d.id, data);
+                                toast.success("Discussão atualizada!");
+                              }} 
+                            />
+                          </DialogContent>
+                        </Dialog>
+                        <button 
+                          onClick={() => {
+                            if(confirm("Excluir esta discussão e todos os seus comentários?")) {
+                              deleteDiscussion(club.id, d.id);
+                              toast.success("Discussão excluída.");
+                            }
+                          }}
+                          className="size-8 flex items-center justify-center rounded-lg bg-ember/10 text-ember hover:bg-ember/20 transition-colors"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </div>
+                    ) : !isLocked && <ChevronRight className="size-4 text-muted-foreground/30" />}
                   </div>
                 );
               })
@@ -324,9 +417,35 @@ function ClubeView() {
           </div>
           
           {club.adminId === reader.id && (
-            <Button className="w-full mt-6 bg-paper border border-primary/20 text-primary rounded-xl py-6 font-bold hover:bg-primary/5">
-              Criar Nova Discussão
-            </Button>
+            <div className="flex flex-col gap-3">
+              <button 
+                onClick={() => setIsAdminMode(true)}
+                className="w-full flex items-center justify-center gap-2 bg-paper border border-primary/20 text-primary rounded-xl py-4 font-bold hover:bg-primary/5 transition-all active:scale-[0.98]"
+              >
+                <Info className="size-4" />
+                Administrar Clube
+              </button>
+              
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground rounded-xl py-6 font-bold transition-all active:scale-[0.98]">
+                    <MessageCircle className="size-4" />
+                    Criar Nova Discussão
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="rounded-3xl w-[90%] max-w-[400px]">
+                  <DialogHeader>
+                    <DialogTitle className="text-center font-display text-xl">Nova Discussão</DialogTitle>
+                  </DialogHeader>
+                  <DiscussionForm 
+                    onSubmit={(data) => {
+                      addDiscussion(club.id, data);
+                      toast.success("Discussão criada com sucesso!");
+                    }} 
+                  />
+                </DialogContent>
+              </Dialog>
+            </div>
           )}
         </section>
       )}
