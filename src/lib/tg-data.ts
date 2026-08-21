@@ -300,23 +300,7 @@ export const communityFeed = [
 ];
 
 
-export const discoverLists = [
-  {
-    title: "Para noites longas",
-    subtitle: "Mistério e atmosfera",
-    items: ["A Casa do Farol", "O Hóspede de Junho", "Cartas do Inverno"],
-  },
-  {
-    title: "Mundos para se perder",
-    subtitle: "Fantasia",
-    items: ["O Jardim das Palavras", "Duna", "A Torre de Vidro"],
-  },
-  {
-    title: "Leituras curtas",
-    subtitle: "Menos de 200 páginas",
-    items: ["Ventos de Kioto", "Pequenas Marés", "Diário de um Verão"],
-  },
-];
+export const discoverLists = [];
 
 export const genres = [
   "Fantasia",
