@@ -247,11 +247,15 @@ function Comunidade() {
                 if (!user) return null;
                 return (
                   <div key={user.id} className="flex flex-col items-center gap-1.5 shrink-0 animate-in zoom-in duration-300">
-                    <div className="size-14 rounded-full bg-primary/10 p-0.5 border-2 border-primary shadow-sm">
+                    <Link 
+                      to="/perfil/$userId"
+                      params={{ userId: user.id }}
+                      className="size-14 rounded-full bg-primary/10 p-0.5 border-2 border-primary shadow-sm"
+                    >
                       <div className="size-full rounded-full bg-accent/50 flex items-center justify-center text-xs font-bold text-primary overflow-hidden">
                         {user.avatar ? <img src={user.avatar} className="size-full object-cover" /> : user.name[0]}
                       </div>
-                    </div>
+                    </Link>
                     <span className="text-[0.6rem] font-bold text-muted-foreground truncate w-14 text-center">{user.name.split(' ')[0]}</span>
                   </div>
                 );

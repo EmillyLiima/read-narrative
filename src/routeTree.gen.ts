@@ -19,6 +19,7 @@ import { Route as NovaObraRouteImport } from './routes/nova-obra'
 import { Route as NovoRegistroRouteImport } from './routes/novo-registro'
 import { Route as OfensivaRouteImport } from './routes/ofensiva'
 import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as SeguidoresRouteImport } from './routes/seguidores'
 import { Route as AuthCadastroRouteImport } from './routes/auth.cadastro'
 import { Route as AuthLoginRouteImport } from './routes/auth.login'
 import { Route as AuthRecuperarSenhaRouteImport } from './routes/auth.recuperar-senha'
@@ -76,6 +77,11 @@ const PerfilRoute = PerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SeguidoresRoute = SeguidoresRouteImport.update({
+  id: '/seguidores',
+  path: '/seguidores',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCadastroRoute = AuthCadastroRouteImport.update({
   id: '/auth/cadastro',
   path: '/auth/cadastro',
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/novo-registro': typeof NovoRegistroRoute
   '/ofensiva': typeof OfensivaRoute
   '/perfil': typeof PerfilRouteWithChildren
+  '/seguidores': typeof SeguidoresRoute
   '/auth/cadastro': typeof AuthCadastroRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/recuperar-senha': typeof AuthRecuperarSenhaRoute
@@ -136,6 +143,7 @@ export interface FileRoutesByTo {
   '/novo-registro': typeof NovoRegistroRoute
   '/ofensiva': typeof OfensivaRoute
   '/perfil': typeof PerfilRouteWithChildren
+  '/seguidores': typeof SeguidoresRoute
   '/auth/cadastro': typeof AuthCadastroRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/recuperar-senha': typeof AuthRecuperarSenhaRoute
@@ -155,6 +163,7 @@ export interface FileRoutesById {
   '/novo-registro': typeof NovoRegistroRoute
   '/ofensiva': typeof OfensivaRoute
   '/perfil': typeof PerfilRouteWithChildren
+  '/seguidores': typeof SeguidoresRoute
   '/auth/cadastro': typeof AuthCadastroRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/recuperar-senha': typeof AuthRecuperarSenhaRoute
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
     | '/novo-registro'
     | '/ofensiva'
     | '/perfil'
+    | '/seguidores'
     | '/auth/cadastro'
     | '/auth/login'
     | '/auth/recuperar-senha'
@@ -193,6 +203,7 @@ export interface FileRouteTypes {
     | '/novo-registro'
     | '/ofensiva'
     | '/perfil'
+    | '/seguidores'
     | '/auth/cadastro'
     | '/auth/login'
     | '/auth/recuperar-senha'
@@ -211,6 +222,7 @@ export interface FileRouteTypes {
     | '/novo-registro'
     | '/ofensiva'
     | '/perfil'
+    | '/seguidores'
     | '/auth/cadastro'
     | '/auth/login'
     | '/auth/recuperar-senha'
@@ -230,6 +242,7 @@ export interface RootRouteChildren {
   NovoRegistroRoute: typeof NovoRegistroRoute
   OfensivaRoute: typeof OfensivaRoute
   PerfilRoute: typeof PerfilRouteWithChildren
+  SeguidoresRoute: typeof SeguidoresRoute
   AuthCadastroRoute: typeof AuthCadastroRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthRecuperarSenhaRoute: typeof AuthRecuperarSenhaRoute
@@ -309,6 +322,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PerfilRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/seguidores': {
+      id: '/seguidores'
+      path: '/seguidores'
+      fullPath: '/seguidores'
+      preLoaderRoute: typeof SeguidoresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/cadastro': {
       id: '/auth/cadastro'
       path: '/auth/cadastro'
@@ -376,6 +396,7 @@ const rootRouteChildren: RootRouteChildren = {
   NovoRegistroRoute: NovoRegistroRoute,
   OfensivaRoute: OfensivaRoute,
   PerfilRoute: PerfilRouteWithChildren,
+  SeguidoresRoute: SeguidoresRoute,
   AuthCadastroRoute: AuthCadastroRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthRecuperarSenhaRoute: AuthRecuperarSenhaRoute,
