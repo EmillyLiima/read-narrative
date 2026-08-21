@@ -36,10 +36,51 @@ export function Cover({
   );
 }
 
-export function ProgressBar({ value, className }: { value: number; className?: string }) {
+export function ProgressBar({ 
+  value, 
+  className,
+  onChange 
+}: { 
+  value: number; 
+  className?: string;
+  onChange?: (val: number) => void;
+}) {
+  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!onChange) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const percentage = Math.round((x / rect.width) * 100);
+    onChange(Math.max(0, Math.min(100, percentage)));
+  };
+
+  const handleTouch = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!onChange) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const touch = e.touches[0];
+    const x = touch.clientX - rect.left;
+    const percentage = Math.round((x / rect.width) * 100);
+    onChange(Math.max(0, Math.min(100, percentage)));
+  };
+
   return (
-    <div className={cn("h-[3px] w-full overflow-hidden rounded-full bg-primary/20", className)}>
-      <div className="h-full rounded-full bg-primary" style={{ width: `${value}%` }} />
+    <div 
+      className={cn(
+        "h-[6px] w-full overflow-hidden rounded-full bg-primary/20 relative group", 
+        onChange && "cursor-pointer h-2",
+        className
+      )}
+      onClick={handleClick}
+      onTouchStart={handleTouch}
+      onTouchMove={handleTouch}
+    >
+      <div 
+        className="h-full rounded-full bg-primary transition-all duration-300 relative" 
+        style={{ width: `${value}%` }} 
+      >
+        {onChange && (
+          <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 size-3 rounded-full bg-primary border-2 border-paper opacity-0 group-hover:opacity-100 transition-opacity shadow-sm" />
+        )}
+      </div>
     </div>
   );
 }
