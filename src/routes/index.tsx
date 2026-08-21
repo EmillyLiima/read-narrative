@@ -102,7 +102,6 @@ function Inicio() {
       <section className="px-5">
         <div className="flex items-center justify-between mb-4">
           <h2 className="eyebrow">Caderno</h2>
-          <span className="text-[0.7rem] text-muted-foreground uppercase tracking-widest">Ver tudo</span>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Link to="/novo-registro" search={{ bookId: undefined }} className="flex flex-col gap-3 rounded-2xl bg-accent/30 p-4 active:scale-95 transition-transform">
