@@ -63,12 +63,25 @@ export type UserBook = {
   personalCategories: string[];
 };
 
+export type Comment = {
+  id: string;
+  discussionId: string;
+  userId: string;
+  authorName: string;
+  text: string;
+  date: string;
+};
+
 export type Discussion = {
   id: string;
   clubId: string;
+  userId: string;
+  authorName: string;
   title: string;
+  text: string;
   unlockAtPercent: number;
-  messages: { author: string; text: string }[];
+  createdAt: string;
+  commentsCount: number;
 };
 
 export type Club = {
@@ -76,14 +89,17 @@ export type Club = {
   name: string;
   theme: string;
   description: string;
-  members: { name: string; percent: number }[];
+  rules?: string;
+  members: { name: string; userId: string; percent: number; avatar?: string }[];
   bookId: string;
+  nextBookId?: string;
+  adminId: string;
   frequency: string;
   joined: boolean;
+  isPublic: boolean;
   meta?: {
     goal?: number;
     startDate?: string;
-    isPublic?: boolean;
     memberLimit?: number;
     cover?: string;
   };
