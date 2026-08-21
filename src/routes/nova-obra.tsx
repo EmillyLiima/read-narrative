@@ -80,25 +80,29 @@ function NovaObra() {
 
       <form onSubmit={submit} className="space-y-5 px-5 pb-10">
         <section className="space-y-3">
-          <label className="eyebrow block">Capa da Obra</label>
-          {cover ? (
-            <div className="relative aspect-[3/4] w-32 rounded-xl overflow-hidden border border-border shadow-md mx-auto">
-              <img src={cover} className="size-full object-cover" alt="Capa preview" />
-              <button 
-                type="button"
-                onClick={() => setCover("")}
-                className="absolute top-1 right-1 size-6 rounded-full bg-black/50 text-white flex items-center justify-center"
-              >
-                <X className="size-3" />
-              </button>
-            </div>
-          ) : (
-            <label className="w-full aspect-video rounded-3xl border-2 border-dashed border-border flex flex-col items-center justify-center gap-2 text-muted-foreground hover:bg-accent/10 transition-colors cursor-pointer">
-              <ImageIcon className="size-8 opacity-40" />
-              <span className="text-xs">Toque para fazer upload da capa</span>
-              <input type="file" accept="image/*" className="sr-only" onChange={handleFileUpload} />
-            </label>
-          )}
+          <label className="eyebrow block ml-1">Capa da Obra</label>
+          <div className="flex justify-center">
+            {cover ? (
+              <div className="relative aspect-[3/4] w-36 rounded-3xl overflow-hidden border border-border shadow-md">
+                <img src={cover} className="size-full object-cover" alt="Capa preview" />
+                <button 
+                  type="button"
+                  onClick={() => setCover("")}
+                  className="absolute top-2 right-2 size-8 rounded-full bg-black/50 text-white flex items-center justify-center backdrop-blur-md active:scale-90"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            ) : (
+              <label className="w-full aspect-[16/9] rounded-[2rem] border-2 border-dashed border-border/50 bg-paper/50 flex flex-col items-center justify-center gap-2 text-muted-foreground hover:bg-accent/10 transition-colors cursor-pointer group">
+                <div className="size-12 rounded-2xl bg-primary/5 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <ImageIcon className="size-6 text-primary/40" />
+                </div>
+                <span className="text-[0.65rem] font-bold uppercase tracking-widest opacity-60">Upload da capa</span>
+                <input type="file" accept="image/*" className="sr-only" onChange={handleFileUpload} />
+              </label>
+            )}
+          </div>
         </section>
 
         <div>
