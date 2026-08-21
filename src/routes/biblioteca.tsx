@@ -35,17 +35,17 @@ function Biblioteca() {
   const abasExtended = ["todos", ...abas];
 
   return (
-    <div>
+    <div className="pb-20">
       <ScreenHeader
         title="Biblioteca"
-        subtitle={`${books.length} obras`}
+        subtitle={`${books.length} obras cadastradas`}
         right={
           <Link
             to="/nova-obra"
-            className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm"
+            className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20 active:scale-90 transition-transform"
             aria-label="Adicionar obra"
           >
-            <Plus className="size-5" />
+            <Plus className="size-6" />
           </Link>
         }
       />
