@@ -234,20 +234,22 @@ function NovoRegistro() {
 
         {/* Foto (Real) */}
         <section className="space-y-3">
-          <Label className="eyebrow">Adicionar Fotos e Imagens</Label>
+          <Label className="eyebrow">Adicionar Memória Visual</Label>
           <div className="grid grid-cols-2 gap-3">
             {formData.images.map((img, i) => (
-              <div key={i} className="relative aspect-video rounded-3xl overflow-hidden border border-border/50 shadow-sm">
-                <img src={img} className="size-full object-cover" alt={`Upload ${i}`} />
+              <div key={i} className="relative aspect-video rounded-3xl overflow-hidden border border-border/20 shadow-md sketchbook-paper p-1">
+                <div className="size-full rounded-2xl overflow-hidden">
+                  <img src={img} className="size-full object-cover" alt={`Upload ${i}`} />
+                </div>
                 <button 
                   onClick={() => setFormData(prev => ({ ...prev, images: prev.images.filter((_, idx) => idx !== i) }))}
-                  className="absolute top-2 right-2 size-6 rounded-full bg-black/50 text-white flex items-center justify-center"
+                  className="absolute top-2 right-2 size-6 rounded-full bg-black/50 text-white flex items-center justify-center backdrop-blur-sm"
                 >
                   <X className="size-3" />
                 </button>
               </div>
             ))}
-            <label className="aspect-video rounded-3xl border-2 border-dashed border-border/50 flex flex-col items-center justify-center gap-2 text-muted-foreground hover:bg-accent/10 transition-colors cursor-pointer group">
+            <label className="aspect-video rounded-[2rem] border-2 border-dashed border-border/30 flex flex-col items-center justify-center gap-2 text-muted-foreground hover:bg-accent/10 transition-all cursor-pointer group">
               <div className="size-10 rounded-2xl bg-primary/5 flex items-center justify-center group-hover:scale-110 transition-transform">
                 <Camera className="size-5 text-primary/40" />
               </div>
@@ -288,11 +290,11 @@ function NovoRegistro() {
           )}
         </section>
 
-        <div className="flex gap-4 pt-4">
-          <Button onClick={() => navigate({ to: "/" })} variant="outline" className="flex-1 py-6 rounded-2xl">Cancelar</Button>
-          <Button onClick={handleSave} className="flex-1 bg-primary text-primary-foreground py-6 rounded-2xl text-base font-bold flex items-center gap-2">
+        <div className="flex gap-4 pt-6 border-t border-border/10">
+          <Button onClick={() => setShowTypeSelector(true)} variant="outline" className="flex-1 py-7 rounded-[2rem] border-border/30 text-muted-foreground hover:bg-accent/10">Trocar Tipo</Button>
+          <Button onClick={handleSave} className="flex-1 bg-primary text-primary-foreground py-7 rounded-[2.5rem] text-base font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/20 active:scale-95 transition-all">
             <Save className="size-5" />
-            Salvar
+            Guardar Página
           </Button>
         </div>
       </div>
