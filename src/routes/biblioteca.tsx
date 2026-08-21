@@ -25,7 +25,7 @@ export const Route = createFileRoute("/biblioteca")({
 const abas: BookStatus[] = ["lendo", "quero-ler", "lido"];
 
 function Biblioteca() {
-  const { books, userBooks, isAuthenticated } = useTg();
+  const { books, userBooks, isAuthenticated, reader } = useTg();
   const [aba, setAba] = useState<BookStatus | "todos">("lendo");
   const navigate = useNavigate();
 
