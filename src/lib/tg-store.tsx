@@ -30,6 +30,7 @@ type State = {
   books: Book[];
   entries: Entry[];
   clubs: Club[];
+  followingIds: string[];
 };
 
 const initialState: State = {
@@ -59,7 +60,18 @@ type Ctx = State & {
   updateProgress: (bookId: string, page: number) => void;
   setStatus: (bookId: string, status: Book["status"]) => void;
   rate: (bookId: string, rating: number) => void;
-  addEntry: (bookId: string, kind: EntryKind, text: string, page?: number, rating?: number) => void;
+  addEntry: (
+    bookId: string,
+    kind: EntryKind,
+    text: string,
+    page?: number,
+    rating?: number,
+    images?: string[],
+    styles?: Entry["styles"]
+  ) => void;
+  addClub: (club: Omit<Club, "id" | "joined" | "members">) => string;
+  followUser: (userId: string) => void;
+  unfollowUser: (userId: string) => void;
   addBook: (book: Omit<Book, "id" | "currentPage">) => string;
   toggleClub: (clubId: string) => void;
 };
@@ -115,22 +127,34 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
       },
       setStatus: (bookId, status) => patchBook(bookId, { status }),
       rate: (bookId, rating) => patchBook(bookId, { rating }),
-      addEntry: (bookId, kind, text, page, rating) =>
-        setState((s) => ({
-          ...s,
-          entries: [
-            {
-              id: `e${Date.now()}`,
-              bookId,
-              kind,
-              text,
-              page,
-              rating,
-              date: new Date().toISOString().slice(0, 10),
+      addEntry: (bookId, kind, text, page, rating, images, styles) => {
+        const today = new Date().toISOString().slice(0, 10);
+        setState((s) => {
+          const isNewDay = s.reader.lastRead !== today;
+          return {
+            ...s,
+            reader: {
+              ...s.reader,
+              lastRead: today,
+              streak: isNewDay ? s.reader.streak + 1 : s.reader.streak,
             },
-            ...s.entries,
-          ],
-        })),
+            entries: [
+              {
+                id: `e${Date.now()}`,
+                bookId,
+                kind,
+                text,
+                page,
+                rating,
+                images,
+                styles,
+                date: today,
+              },
+              ...s.entries,
+            ],
+          };
+        });
+      },
       addBook: (book) => {
         const id = `b${Date.now()}`;
         setState((s) => ({ ...s, books: [{ ...book, id, currentPage: 0 }, ...s.books] }));
@@ -140,6 +164,34 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
         setState((s) => ({
           ...s,
           clubs: s.clubs.map((c) => (c.id === clubId ? { ...c, joined: !c.joined } : c)),
+        })),
+      addClub: (club) => {
+        const id = `c${Date.now()}`;
+        setState((s) => ({
+          ...s,
+          clubs: [
+            {
+              ...club,
+              id,
+              joined: true,
+              members: [{ name: s.reader.name, percent: 0 }],
+            },
+            ...s.clubs,
+          ],
+        }));
+        return id;
+      },
+      followUser: (userId) =>
+        setState((s) => ({
+          ...s,
+          followingIds: [...s.followingIds, userId],
+          reader: { ...s.reader, following: s.reader.following + 1 },
+        })),
+      unfollowUser: (userId) =>
+        setState((s) => ({
+          ...s,
+          followingIds: s.followingIds.filter((id) => id !== userId),
+          reader: { ...s.reader, following: Math.max(0, s.reader.following - 1) },
         })),
     }),
     [state, patchBook],
