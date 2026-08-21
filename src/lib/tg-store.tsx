@@ -251,6 +251,72 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           ...s,
           clubs: s.clubs.map((c) => (c.id === clubId ? { ...c, joined: !c.joined } : c)),
         })),
+      joinClub: (clubId) => {
+        setState((s) => ({
+          ...s,
+          clubs: s.clubs.map((c) =>
+            c.id === clubId
+              ? {
+                  ...c,
+                  joined: true,
+                  members: [...c.members, { name: s.reader.name, userId: "u0", percent: 0 }],
+                }
+              : c
+          ),
+        }));
+      },
+      leaveClub: (clubId) => {
+        setState((s) => ({
+          ...s,
+          clubs: s.clubs.map((c) =>
+            c.id === clubId
+              ? {
+                  ...c,
+                  joined: false,
+                  members: c.members.filter((m) => m.userId !== "u0"),
+                }
+              : c
+          ),
+        }));
+      },
+      addDiscussion: (clubId, data) => {
+        const id = `d${Date.now()}`;
+        setState((s) => ({
+          ...s,
+          discussions: [
+            {
+              ...data,
+              id,
+              clubId,
+              userId: "u0",
+              authorName: s.reader.name,
+              createdAt: new Date().toISOString(),
+              commentsCount: 0,
+            },
+            ...s.discussions,
+          ],
+        }));
+      },
+      addComment: (discussionId, text) => {
+        const id = `c${Date.now()}`;
+        setState((s) => ({
+          ...s,
+          comments: [
+            ...s.comments,
+            {
+              id,
+              discussionId,
+              userId: "u0",
+              authorName: s.reader.name,
+              text,
+              date: new Date().toISOString(),
+            },
+          ],
+          discussions: s.discussions.map((d) =>
+            d.id === discussionId ? { ...d, commentsCount: d.commentsCount + 1 } : d
+          ),
+        }));
+      },
       addClub: (club) => {
         const id = `c${Date.now()}`;
         setState((s) => ({
@@ -260,7 +326,8 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
               ...club,
               id,
               joined: true,
-              members: [{ name: s.reader.name, percent: 0 }],
+              adminId: "u0",
+              members: [{ name: s.reader.name, userId: "u0", percent: 0 }],
             },
             ...s.clubs,
           ],
