@@ -32,7 +32,7 @@ export type Entry = {
     isList?: boolean;
     isHeading?: boolean;
   };
-  isPublic: boolean;
+  isPublic?: boolean;
 };
 
 export type ActivityType = 
