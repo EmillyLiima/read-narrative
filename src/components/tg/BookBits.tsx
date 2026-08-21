@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Star } from "lucide-react";
-import { percent, type Book } from "@/lib/tg-data";
+import { percent, type Book, type UserBook } from "@/lib/tg-data";
 import { cn } from "@/lib/utils";
 
 export function Cover({
@@ -40,7 +40,6 @@ export function ProgressBar({ value, className }: { value: number; className?: s
   return (
     <div className={cn("h-[3px] w-full overflow-hidden rounded-full bg-primary/20", className)}>
       <div className="h-full rounded-full bg-primary" style={{ width: `${value}%` }} />
-
     </div>
   );
 }
@@ -78,8 +77,8 @@ export function Stars({
   );
 }
 
-export function BookRow({ book }: { book: Book }) {
-  const p = percent(book);
+export function BookRow({ book, userBook }: { book: Book; userBook?: UserBook }) {
+  const p = userBook ? percent(book.pages, userBook.currentPage) : 0;
   return (
     <Link
       to="/obra/$bookId"
@@ -93,15 +92,15 @@ export function BookRow({ book }: { book: Book }) {
         <p className="mt-1 text-[0.65rem] tracking-wide text-muted-foreground/80 uppercase">
           {book.kind} · {book.genre}
         </p>
-        {book.status === "lendo" && (
+        {userBook?.status === "lendo" && (
           <div className="mt-2 flex items-center gap-2">
             <ProgressBar value={p} className="max-w-32" />
             <span className="text-[0.65rem] text-muted-foreground">{p}%</span>
           </div>
         )}
-        {book.status === "lido" && book.rating ? (
+        {userBook?.status === "lido" && userBook.rating ? (
           <div className="mt-2">
-            <Stars value={book.rating} size={13} />
+            <Stars value={userBook.rating} size={13} />
           </div>
         ) : null}
       </div>
