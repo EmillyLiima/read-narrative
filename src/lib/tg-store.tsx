@@ -77,16 +77,10 @@ const initialState: State = {
   customGenres: [],
 };
 
-type Ctx = State & {
-  discussions: typeof seedDiscussions;
-  comments: typeof seedComments;
-  getBook: (id: string) => Book | undefined;
-  getUserBook: (bookId: string) => UserBook | undefined;
-  entriesFor: (bookId: string) => Entry[];
+type TgContextType = State & {
   updateProgress: (bookId: string, page: number) => void;
   setStatus: (bookId: string, status: BookStatus) => void;
   rate: (bookId: string, rating: number) => void;
-  updateReader: (data: Partial<Reader>) => void;
   addEntry: (
     bookId: string,
     kind: EntryKind,
@@ -99,23 +93,27 @@ type Ctx = State & {
   ) => void;
   updateEntry: (entryId: string, updates: Partial<Entry>) => void;
   deleteEntry: (entryId: string) => void;
-  addClub: (club: Omit<Club, "id" | "joined" | "members">) => string;
+  addBook: (book: Omit<Book, "id" | "createdAt" | "addedCount" | "readingCount" | "completedCount">) => string;
   joinClub: (clubId: string) => void;
   leaveClub: (clubId: string) => void;
   addDiscussion: (clubId: string, data: { title: string; text: string; unlockAtPercent: number }) => void;
   addComment: (discussionId: string, text: string) => void;
+  addToLibrary: (bookId: string, status: BookStatus, categories?: string[]) => void;
   followUser: (userId: string) => void;
   unfollowUser: (userId: string) => void;
-  addBook: (book: Omit<Book, "id" | "createdAt" | "addedCount" | "readingCount" | "completedCount">) => string;
-  addToLibrary: (bookId: string, initialStatus: BookStatus, categories?: string[]) => void;
-  toggleClub: (clubId: string) => void;
+  updateReader: (data: Partial<Reader>) => void;
   addCategory: (name: string) => void;
   addGenre: (name: string) => void;
-  addActivity: (userId: string, type: ActivityType, bookId?: string, clubId?: string, data?: Activity["data"]) => void;
+  getBook: (id: string) => Book | undefined;
+  getUserBook: (bookId: string) => UserBook | undefined;
+  entriesFor: (bookId: string) => Entry[];
   getUser: (userId: string) => User | undefined;
+  addActivity: (userId: string, type: ActivityType, bookId?: string, clubId?: string, data?: Activity["data"]) => void;
+  addClub: (club: Omit<Club, "id" | "joined" | "members">) => string;
+  toggleClub: (clubId: string) => void;
 };
 
-const TgContext = createContext<Ctx | null>(null);
+const TgContext = createContext<TgContextType | null>(null);
 const STORAGE_KEY = "tg-leitura-v2"; // Mudança de versão devido à alteração de estrutura
 
 export function TgProvider({ children }: { children: React.ReactNode }) {
@@ -145,7 +143,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const value = useMemo<Ctx>(
+  const value = useMemo<TgContextType>(
     () => ({
       ...state,
       discussions: seedDiscussions,
