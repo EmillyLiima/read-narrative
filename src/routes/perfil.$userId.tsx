@@ -11,17 +11,22 @@ import { toast } from "sonner";
 import { useMemo } from "react";
 
 export const Route = createFileRoute("/perfil/$userId")({
-  head: () => ({
-    meta: [
-      { title: `${user?.name || 'Leitor'} · Trilha de Leitura` },
-      { property: "og:type", content: "profile" },
-      { property: "og:title", content: `${user?.name || 'Leitor'} · Trilha de Leitura` },
-      { property: "og:description", content: `Veja a jornada literária de ${user?.name || 'este leitor'} no Trilha de Leitura.` },
-
-    ],
-  }),
+  head: ({ params, loaderData }) => {
+    // Note: head() doesn't have access to component-level useTg()
+    // In a real app, we'd fetch the user in a loader.
+    // For now, we'll use generic titles since we can't easily access the user here.
+    return {
+      meta: [
+        { title: "Perfil · Trilha de Leitura" },
+        { property: "og:type", content: "profile" },
+        { property: "og:title", content: "Perfil · Trilha de Leitura" },
+        { property: "og:description", content: "Veja a jornada literária de um leitor no Trilha de Leitura." },
+      ],
+    };
+  },
   component: PerfilPublico,
 });
+
 
 function PerfilPublico() {
   const { userId } = Route.useParams();
