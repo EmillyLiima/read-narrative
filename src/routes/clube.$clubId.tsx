@@ -325,9 +325,14 @@ function ClubeView() {
           
           {club.adminId === reader.id && (
             <div className="flex flex-col gap-3">
-              <Button onClick={() => toast.info("Funcionalidade de edição em desenvolvimento")} className="w-full bg-paper border border-primary/20 text-primary rounded-xl py-6 font-bold hover:bg-primary/5">
+              <Link 
+                to="/clube/$clubId/admin" 
+                params={{ clubId: club.id }}
+                className="w-full flex items-center justify-center gap-2 bg-paper border border-primary/20 text-primary rounded-xl py-4 font-bold hover:bg-primary/5 transition-all active:scale-[0.98]"
+              >
+                <Info className="size-4" />
                 Administrar Clube
-              </Button>
+              </Link>
             </div>
           )}
         </section>
