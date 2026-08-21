@@ -41,13 +41,26 @@ export type Book = {
   kind: WorkKind;
   genre: string;
   pages: number;
-  currentPage: number;
-  status: BookStatus;
   cover?: string | undefined;
-  rating?: number | undefined;
   readers?: number | undefined;
-  clubId?: string | undefined;
   synopsis?: string | undefined;
+  createdBy?: string;
+  createdAt: string;
+  globalRating?: number;
+  addedCount: number;
+  readingCount: number;
+  completedCount: number;
+};
+
+export type UserBook = {
+  bookId: string;
+  status: BookStatus;
+  currentPage: number;
+  startedAt?: string;
+  finishedAt?: string;
+  rating?: number;
+  isFavorite: boolean;
+  personalCategories: string[];
 };
 
 export type Discussion = {
@@ -84,13 +97,13 @@ export const seedBooks: Book[] = [
     kind: "Livro",
     genre: "Ficção científica",
     pages: 412,
-    currentPage: 218,
-    status: "lendo",
     cover: covers.duna,
     readers: 12,
-    clubId: "fantasia",
-    synopsis:
-      "Em um planeta de areia e profecias, uma família assume o controle da especiaria mais valiosa do universo.",
+    synopsis: "Em um planeta de areia e profecias, uma família assume o controle da especiaria mais valiosa do universo.",
+    createdAt: "2026-01-01",
+    addedCount: 45,
+    readingCount: 12,
+    completedCount: 8,
   },
   {
     id: "kioto",
@@ -99,11 +112,13 @@ export const seedBooks: Book[] = [
     kind: "Mangá",
     genre: "Drama",
     pages: 192,
-    currentPage: 64,
-    status: "lendo",
     cover: covers.kioto,
     readers: 5,
     synopsis: "Volume 3. Uma jornada silenciosa entre montanhas, memórias e recomeços.",
+    createdAt: "2026-02-15",
+    addedCount: 22,
+    readingCount: 5,
+    completedCount: 15,
   },
   {
     id: "farol",
@@ -112,11 +127,13 @@ export const seedBooks: Book[] = [
     kind: "Livro",
     genre: "Mistério",
     pages: 288,
-    currentPage: 0,
-    status: "quero-ler",
     cover: covers.farol,
     readers: 8,
     synopsis: "Alguns lugares não se encontram no mapa.",
+    createdAt: "2026-03-20",
+    addedCount: 30,
+    readingCount: 8,
+    completedCount: 2,
   },
   {
     id: "jardim",
@@ -125,12 +142,45 @@ export const seedBooks: Book[] = [
     kind: "Livro",
     genre: "Fantasia",
     pages: 336,
-    currentPage: 336,
-    status: "lido",
     cover: covers.jardim,
-    rating: 5,
     readers: 21,
     synopsis: "Uma biblioteca suspensa no céu guarda todas as histórias que ninguém contou.",
+    createdAt: "2026-04-10",
+    addedCount: 55,
+    readingCount: 4,
+    completedCount: 21,
+  },
+];
+
+export const seedUserBooks: UserBook[] = [
+  {
+    bookId: "duna",
+    status: "lendo",
+    currentPage: 218,
+    isFavorite: true,
+    personalCategories: ["Favoritos", "Ficção Científica"],
+  },
+  {
+    bookId: "kioto",
+    status: "lendo",
+    currentPage: 64,
+    isFavorite: false,
+    personalCategories: ["Mangás"],
+  },
+  {
+    bookId: "farol",
+    status: "quero-ler",
+    currentPage: 0,
+    isFavorite: false,
+    personalCategories: ["Suspense"],
+  },
+  {
+    bookId: "jardim",
+    status: "lido",
+    currentPage: 336,
+    rating: 5,
+    isFavorite: true,
+    personalCategories: ["Favoritos"],
   },
 ];
 
@@ -281,8 +331,8 @@ export const genres = [
 
 export const workKinds: WorkKind[] = ["Livro", "Mangá", "HQ", "Fanfic", "Webnovel"];
 
-export const percent = (b: Book) =>
-  b.pages > 0 ? Math.min(100, Math.round((b.currentPage / b.pages) * 100)) : 0;
+export const percent = (pages: number, current: number) =>
+  pages > 0 ? Math.min(100, Math.round((current / pages) * 100)) : 0;
 
 export const statusLabel: Record<BookStatus, string> = {
   lendo: "Lendo agora",
