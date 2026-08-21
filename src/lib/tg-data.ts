@@ -68,7 +68,7 @@ export type User = {
   id: string;
   name: string;
   username: string;
-  avatar?: string;
+  avatar?: string | undefined;
   bio: string;
   followersCount: number;
   followingCount: number;
