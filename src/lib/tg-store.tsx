@@ -36,6 +36,8 @@ type State = {
   userBooks: UserBook[];
   entries: Entry[];
   clubs: Club[];
+  discussions: Discussion[];
+  comments: Comment[];
   followingIds: string[];
   userCategories: string[];
   customGenres: string[];
