@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Stars } from "@/components/tg/BookBits";
 import { type EntryKind, entryLabel } from "@/lib/tg-data";
 import { cn } from "@/lib/utils";
@@ -24,14 +23,16 @@ function NovoRegistro() {
   const navigate = useNavigate();
   const search = useSearch({ from: '/novo-registro' });
   const bookId = search.bookId;
-  const { books, addEntry } = useTg();
-  const activeBook = books.find(b => b.id === bookId) || books.find(b => b.status === "lendo") || books[0];
+  const { books, userBooks, addEntry } = useTg();
+  
+  const ubAtual = userBooks.find(ub => ub.bookId === bookId) || userBooks.find(ub => ub.status === "lendo") || userBooks[0];
+  const activeBook = ubAtual ? books.find(b => b.id === ubAtual.bookId) : books[0];
   
   const [formData, setFormData] = useState({
     bookId: activeBook?.id || "",
     kind: "nota" as EntryKind,
     text: "",
-    page: activeBook?.currentPage || 0,
+    page: ubAtual?.currentPage || 0,
     rating: 0,
     images: [] as string[],
     styles: { bold: false, italic: false, isQuote: false, isList: false, isHeading: false },
