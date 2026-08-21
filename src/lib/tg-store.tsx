@@ -22,7 +22,9 @@ import {
 } from "./tg-data";
 
 type Reader = {
+  id: string;
   name: string;
+
   username: string;
   email?: string;
   bio: string;
