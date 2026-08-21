@@ -106,13 +106,13 @@ function Inicio() {
           <span className="text-[0.7rem] text-muted-foreground uppercase tracking-widest">Ver tudo</span>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <div className="flex flex-col gap-3 rounded-2xl bg-accent/30 p-4">
+          <Link to="/novo-registro" className="flex flex-col gap-3 rounded-2xl bg-accent/30 p-4 active:scale-95 transition-transform">
             <NotebookPen className="size-5 text-primary" />
             <div>
               <p className="text-sm font-medium">Novo registro</p>
               <p className="text-[0.65rem] text-muted-foreground">Pensamentos e notas</p>
             </div>
-          </div>
+          </Link>
           <div className="flex flex-col gap-3 rounded-2xl bg-primary/5 p-4 border border-primary/10">
             <Sparkles className="size-5 text-ember" />
             <div>
@@ -121,6 +121,7 @@ function Inicio() {
             </div>
           </div>
         </div>
+
       </section>
 
       {/* Atividade Recente */}
