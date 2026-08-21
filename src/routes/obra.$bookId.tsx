@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { 
   ChevronLeft, 
   BookOpen, 
@@ -10,14 +10,34 @@ import {
   Users,
   Star,
   Plus,
-  Minus
+  Minus,
+  CheckCircle2,
+  Clock,
+  MoreVertical,
+  LayoutGrid
 } from "lucide-react";
 import { useTg } from "@/lib/tg-store";
 import { Cover, ProgressBar, Stars } from "@/components/tg/BookBits";
-import { percent, entryLabel, formatDate } from "@/lib/tg-data";
+import { percent, entryLabel, formatDate, type BookStatus, statusLabel } from "@/lib/tg-data";
 import { cn } from "@/lib/utils";
+import { useState, useEffect, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export const Route = createFileRoute("/obra/$bookId")({
+  validateSearch: (search: Record<string, unknown>) => {
+    return {
+      status: search['status'] as 'reading' | 'details' | 'journal' | undefined,
+    };
+  },
   component: PaginaDaObra,
 });
 
