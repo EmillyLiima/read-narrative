@@ -110,7 +110,7 @@ function PaginaDaObra() {
               </button>
             </div>
             
-            <button className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground active:scale-95 transition-transform">
+            <button className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground active:scale-95 transition-transform">
               <BookOpen className="size-3.5" />
               Continuar
             </button>
@@ -122,7 +122,7 @@ function PaginaDaObra() {
       <section className="mt-10 px-5">
         <div className="flex items-center justify-between mb-6">
           <h3 className="eyebrow">Caderno de leitura</h3>
-          <button className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          <button className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm">
             <Plus className="size-5" />
           </button>
         </div>

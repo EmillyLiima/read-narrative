@@ -15,7 +15,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   return (
-    <div className="min-h-screen bg-secondary/60 md:py-8">
+    <div className="min-h-screen bg-accent/40 md:py-8">
       <div className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col bg-background md:min-h-[860px] md:rounded-[2rem] md:soft-shadow">
         <main className="flex-1 pb-24">{children}</main>
 

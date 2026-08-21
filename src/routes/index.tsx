@@ -45,7 +45,7 @@ function Inicio() {
         title={`${saudacao()}, ${reader.name}`} 
         subtitle="Sua Jornada"
         right={
-          <div className="flex items-center gap-1.5 rounded-full bg-accent/50 px-3 py-1.5 text-ember">
+          <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-ember">
             <Flame className="size-4 fill-ember" />
             <span className="text-sm font-bold">{reader.streak}</span>
           </div>

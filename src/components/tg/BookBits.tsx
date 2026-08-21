@@ -38,8 +38,9 @@ export function Cover({
 
 export function ProgressBar({ value, className }: { value: number; className?: string }) {
   return (
-    <div className={cn("h-[3px] w-full overflow-hidden rounded-full bg-accent", className)}>
+    <div className={cn("h-[3px] w-full overflow-hidden rounded-full bg-primary/20", className)}>
       <div className="h-full rounded-full bg-primary" style={{ width: `${value}%` }} />
+
     </div>
   );
 }
