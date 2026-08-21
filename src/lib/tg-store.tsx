@@ -376,6 +376,27 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           customGenres: [...new Set([...s.customGenres, name.trim()])]
         }));
       }
+      getUser: (userId) => state.users.find(u => u.id === userId),
+      addActivity: (userId, type, bookId, clubId, data) => {
+        const user = userId === "u0" ? { name: state.reader.name } : state.users.find(u => u.id === userId);
+        if (!user) return;
+        
+        const newActivity: Activity = {
+          id: `act${Date.now()}`,
+          userId,
+          userName: user.name,
+          type,
+          bookId,
+          clubId,
+          createdAt: new Date().toISOString(),
+          data
+        };
+        
+        setState(s => ({
+          ...s,
+          activities: [newActivity, ...s.activities]
+        }));
+      },
     }),
     [state, patchUserBook]
   );
