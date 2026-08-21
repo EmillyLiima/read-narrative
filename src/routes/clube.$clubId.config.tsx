@@ -25,7 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-export const Route = createFileRoute("/clube/$clubId/admin" as any)({
+export const Route = createFileRoute("/clube/$clubId")({
   component: ClubeAdminView,
 });
 

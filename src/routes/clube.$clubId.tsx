@@ -79,6 +79,12 @@ function ClubeView() {
     );
   }
 
+  const [isAdminMode, setIsAdminMode] = useState(false);
+
+  if (isAdminMode && club.adminId === reader.id) {
+    return <ClubeAdminView club={club} onBack={() => setIsAdminMode(false)} />;
+  }
+
   return (
     <div className="pb-32">
       <header className="px-5 pt-8 pb-4 flex items-center justify-between">
@@ -325,14 +331,13 @@ function ClubeView() {
           
           {club.adminId === reader.id && (
             <div className="flex flex-col gap-3">
-              <Link 
-                to="/clube/$clubId/admin" 
-                params={{ clubId: club.id }}
+              <button 
+                onClick={() => setIsAdminMode(true)}
                 className="w-full flex items-center justify-center gap-2 bg-paper border border-primary/20 text-primary rounded-xl py-4 font-bold hover:bg-primary/5 transition-all active:scale-[0.98]"
               >
                 <Info className="size-4" />
                 Administrar Clube
-              </Link>
+              </button>
             </div>
           )}
         </section>
