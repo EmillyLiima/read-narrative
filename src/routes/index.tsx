@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 /*
 # TRILHA DE LEITURA — PROMPT 9
@@ -540,9 +540,13 @@ function Inicio() {
     }
   }, [isAuthenticated, navigate]);
 
+  const ubAtual = useMemo(() => {
+    if (!isAuthenticated) return null;
+    return userBooks.find((ub) => ub.status === "lendo" && ub.userId === reader.id);
+  }, [userBooks, reader.id, isAuthenticated]);
+
   if (!isAuthenticated) return null;
 
-  const ubAtual = userBooks.find((ub) => ub.status === "lendo" && ub.userId === reader.id);
   const atual = ubAtual ? books.find(b => b.id === ubAtual.bookId) : null;
   const p = (atual && ubAtual) ? percent(atual.pages, ubAtual.currentPage) : 0;
 

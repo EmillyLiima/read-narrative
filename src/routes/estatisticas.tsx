@@ -34,8 +34,9 @@ function Estatisticas() {
 
 
   const stats = useMemo(() => {
-    const lidos = userBooks.filter(ub => ub.status === "lido");
-    const paginas = userBooks.reduce((acc, ub) => {
+    if (!isAuthenticated) return null;
+    const lidos = userBooks.filter(ub => ub.status === "lido" && ub.userId === reader.id);
+    const paginas = userBooks.filter(ub => ub.userId === reader.id).reduce((acc, ub) => {
       const book = books.find(b => b.id === ub.bookId);
       if (!book) return acc;
       return acc + (ub.status === "lido" ? book.pages : ub.currentPage);
@@ -65,9 +66,10 @@ function Estatisticas() {
       totalPaginas: paginas,
       topGeneros,
       topAutores,
-      mediaMensal: Math.round(paginas / 12), // Simulação simples
+      mediaMensal: Math.round(paginas / 12),
     };
-  }, [userBooks, books]);
+  }, [userBooks, books, reader.id, isAuthenticated]);
+
 
   if (userBooks.length === 0) {
     return (
@@ -83,6 +85,8 @@ function Estatisticas() {
       </div>
     );
   }
+
+  if (!stats) return null;
 
   return (
     <div className="min-h-screen bg-accent/10 pb-32">

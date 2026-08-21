@@ -25,12 +25,12 @@ function Configuracoes() {
 
   if (!isAuthenticated) return null;
 
-  const [formData, setFormData] = useState({
-    name: reader.name,
-    username: reader.username,
-    bio: reader.bio,
+  const [formData, setFormData] = useState(() => ({
+    name: reader.name || "",
+    username: reader.username || "",
+    bio: reader.bio || "",
     email: reader.email || "",
-  });
+  }));
 
   const handleSave = () => {
     updateReader(formData);

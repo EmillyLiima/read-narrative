@@ -35,14 +35,14 @@ function Biblioteca() {
     }
   }, [isAuthenticated, navigate]);
 
-  if (!isAuthenticated) return null;
-
-  
   const filteredUserBooks = userBooks.filter((ub) => {
-    if (ub.userId !== reader.id) return false;
+    if (!isAuthenticated || ub.userId !== reader.id) return false;
     if (aba === "todos") return true;
     return ub.status === aba;
   });
+
+  if (!isAuthenticated) return null;
+
 
   const abasExtended = ["todos", ...abas];
 
