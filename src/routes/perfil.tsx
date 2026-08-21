@@ -114,7 +114,7 @@ function Perfil() {
             <Settings className="size-5 text-muted-foreground" />
             <span className="text-sm font-medium">Configurações da conta</span>
           </div>
-          <ChevronRight className="size-4 text-muted-foreground rotate-180" />
+          <ChevronRightIcon className="size-4 text-muted-foreground rotate-180" />
         </Link>
       </section>
 
@@ -122,7 +122,7 @@ function Perfil() {
   );
 }
 
-function ChevronRight({ className }: { className?: string }) {
+function ChevronRightIcon({ className }: { className?: string }) {
   return (
     <svg 
       className={className} 
