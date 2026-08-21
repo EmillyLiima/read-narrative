@@ -33,6 +33,7 @@ type Reader = {
   following: number;
   booksRead: number;
   pagesRead: number;
+  avatar?: string;
 };
 
 type State = {
@@ -56,6 +57,8 @@ const initialState: State = {
     username: "@emilly.le",
     email: "emilly@exemplo.com",
     bio: "Leio devagar e anoto tudo. Fantasia, mistério e cadernos cheios.",
+    avatar: "",
+
     streak: 8,
     lastRead: "hoje",
     dailyGoal: 20,
@@ -111,6 +114,7 @@ type TgContextType = State & {
   addActivity: (userId: string, type: ActivityType, bookId?: string, clubId?: string, data?: Activity["data"]) => void;
   addClub: (club: Omit<Club, "id" | "joined" | "members">) => string;
   toggleClub: (clubId: string) => void;
+  logout: () => void;
 };
 
 const TgContext = createContext<TgContextType | null>(null);
@@ -417,6 +421,10 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           ...s,
           activities: [newActivity, ...s.activities]
         }));
+      },
+      logout: () => {
+        localStorage.removeItem(STORAGE_KEY);
+        window.location.href = "/auth/login";
       },
     }),
     [state, patchUserBook]
