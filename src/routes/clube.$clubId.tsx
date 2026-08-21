@@ -352,7 +352,7 @@ function ClubeView() {
                       <h3 className={cn("text-xs font-bold truncate", isLocked && "text-muted-foreground")}>{d.title}</h3>
                       <div className="flex items-center gap-2 mt-1">
                         {isLocked ? (
-                          <Badge variant="outline" className="text-[0.5rem] px-1.5 py-0 border-muted-foreground/30 text-muted-foreground">
+                          <Badge variant="outline" className="text-[0.6rem] px-1.5 py-0 border-muted-foreground/30 text-muted-foreground">
                             Bloqueado • {d.unlockAtPercent}%
                           </Badge>
                         ) : (
@@ -364,7 +364,40 @@ function ClubeView() {
                         )}
                       </div>
                     </div>
-                    {!isLocked && <ChevronRight className="size-4 text-muted-foreground/30" />}
+                    {!isLocked && club.adminId === reader.id ? (
+                      <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <button className="size-8 flex items-center justify-center rounded-lg bg-accent/50 text-muted-foreground hover:text-primary transition-colors">
+                              <Edit2 className="size-3.5" />
+                            </button>
+                          </DialogTrigger>
+                          <DialogContent className="rounded-3xl w-[90%] max-w-[400px]">
+                            <DialogHeader>
+                              <DialogTitle className="text-center font-display text-xl">Editar Discussão</DialogTitle>
+                            </DialogHeader>
+                            <DiscussionForm 
+                              initialData={d}
+                              onSubmit={(data) => {
+                                updateDiscussion(club.id, d.id, data);
+                                toast.success("Discussão atualizada!");
+                              }} 
+                            />
+                          </DialogContent>
+                        </Dialog>
+                        <button 
+                          onClick={() => {
+                            if(confirm("Excluir esta discussão e todos os seus comentários?")) {
+                              deleteDiscussion(club.id, d.id);
+                              toast.success("Discussão excluída.");
+                            }
+                          }}
+                          className="size-8 flex items-center justify-center rounded-lg bg-ember/10 text-ember hover:bg-ember/20 transition-colors"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
+                      </div>
+                    ) : !isLocked && <ChevronRight className="size-4 text-muted-foreground/30" />}
                   </div>
                 );
               })
