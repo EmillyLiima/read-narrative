@@ -27,7 +27,7 @@ function Clubes() {
     isPublic: true,
     memberLimit: 0,
     goal: 100,
-    startDate: new Date().toISOString().split('T')[0]
+    startDate: new Date().toISOString().split('T')[0] as string
   });
 
   const joinedClubs = clubs.filter(c => c.joined);
@@ -39,10 +39,9 @@ function Clubes() {
       toast.error("O nome do clube é obrigatório");
       return;
     }
-    const startDate = newClub.startDate || new Date().toISOString().split('T')[0];
     const meta: NonNullable<Club["meta"]> = {
       goal: newClub.goal,
-      startDate,
+      startDate: newClub.startDate,
       isPublic: newClub.isPublic,
     };
     if (newClub.memberLimit > 0) {
