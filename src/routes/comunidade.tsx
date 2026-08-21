@@ -209,12 +209,17 @@ function Comunidade() {
         <section className="mt-8 px-5 animate-in fade-in slide-in-from-top-4 duration-300">
           <div className="flex items-center justify-between mb-4">
             <h2 className="eyebrow uppercase tracking-[0.2em]">Resultados da busca</h2>
-            <button 
-              onClick={() => { setSearch(""); setIsSearching(false); }}
-              className="text-[0.65rem] font-bold text-muted-foreground uppercase tracking-widest hover:text-foreground transition-colors"
-            >
-              Limpar
-            </button>
+            <div className="flex items-center gap-4">
+              <Link to="/seguidores" className="text-[0.65rem] font-bold text-muted-foreground uppercase tracking-widest hover:text-foreground transition-colors">
+                Rede Social
+              </Link>
+              <button 
+                onClick={() => { setSearch(""); setIsSearching(false); }}
+                className="text-[0.65rem] font-bold text-muted-foreground uppercase tracking-widest hover:text-foreground transition-colors"
+              >
+                Limpar
+              </button>
+            </div>
           </div>
           
           <div className="space-y-3">
@@ -236,9 +241,13 @@ function Comunidade() {
           <section className="mt-8 px-5">
             <h2 className="eyebrow uppercase tracking-[0.2em] mb-4">Seguindo</h2>
             <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-5 px-5">
-            <Link to="/seguidores" className="text-[0.65rem] font-bold text-muted-foreground uppercase tracking-widest hover:text-foreground transition-colors">
-              Ver tudo
-            </Link>
+            <div className="flex items-center gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-5 px-5">
+              <Link 
+                to="/seguidores" 
+                className="size-14 rounded-full bg-accent/20 border-2 border-dashed border-primary/20 flex items-center justify-center shrink-0 active:scale-95 transition-transform"
+              >
+                <PlusCircle className="size-6 text-primary" />
+              </Link>
               {followingIds.map(id => {
                 const user = users.find(u => u.id === id);
                 if (!user) return null;
