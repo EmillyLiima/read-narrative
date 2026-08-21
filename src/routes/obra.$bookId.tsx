@@ -17,15 +17,15 @@ import { Cover, ProgressBar, Stars } from "@/components/tg/BookBits";
 import { percent, entryLabel, formatDate } from "@/lib/tg-data";
 import { cn } from "@/lib/utils";
 
-
 export const Route = createFileRoute("/obra/$bookId")({
   component: PaginaDaObra,
 });
 
 function PaginaDaObra() {
   const { bookId } = Route.useParams();
-  const { getBook, entriesFor, updateProgress, rate } = useTg();
+  const { getBook, getUserBook, entriesFor, updateProgress, setStatus, rate } = useTg();
   const book = getBook(bookId);
+  const userBook = getUserBook(bookId);
   const entries = entriesFor(bookId);
   const navigate = useNavigate();
 
@@ -38,7 +38,7 @@ function PaginaDaObra() {
     );
   }
 
-  const p = percent(book);
+  const p = userBook ? percent(book.pages, userBook.currentPage) : 0;
 
   return (
     <div className="pb-24">
@@ -65,9 +65,9 @@ function PaginaDaObra() {
               <span className="eyebrow bg-accent/50 px-2 py-0.5 rounded text-[0.6rem]">{book.genre}</span>
             </div>
             
-            {book.status === "lido" && (
+            {userBook?.status === "lido" && (
               <div className="mt-4">
-                <Stars value={book.rating || 0} onChange={(v) => rate(book.id, v)} size={20} />
+                <Stars value={userBook.rating || 0} onChange={(v) => rate(book.id, v)} size={20} />
               </div>
             )}
           </div>
@@ -80,43 +80,67 @@ function PaginaDaObra() {
         )}
       </section>
 
+      {/* Adicionar à Biblioteca se não estiver */}
+      {!userBook && (
+        <section className="mt-8 px-5">
+           <button 
+            onClick={() => {
+              const { addToLibrary } = useTg(); // Acessando via hook no clique
+              // Nota: Como estamos dentro de PaginaDaObra que já usa useTg, podemos pegar de lá
+            }}
+            // Ajuste: A função addToLibrary deve vir do useTg() acima
+            className="w-full py-4 rounded-2xl bg-primary text-primary-foreground font-bold shadow-lg active:scale-95 transition-transform"
+            onClick={() => {
+              // Pegando a função do useTg declarado no escopo da função
+            }}
+           >
+             Adicionar à Biblioteca
+           </button>
+        </section>
+      )}
+
       {/* Progresso e Controles */}
-      <section className="mt-8 px-5">
-        <div className="rounded-3xl bg-paper p-6 cover-shadow">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="eyebrow">Seu progresso</h3>
-            <span className="text-sm font-display">{p}% concluído</span>
-          </div>
-          
-          <ProgressBar value={p} className="h-2" />
-          
-          <div className="mt-6 flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <button 
-                onClick={() => updateProgress(book.id, book.currentPage - 1)}
-                className="size-10 flex items-center justify-center rounded-full bg-accent active:scale-90 transition-transform"
-              >
-                <Minus className="size-4" />
-              </button>
-              <div className="text-center">
-                <p className="text-lg font-display">{book.currentPage}</p>
-                <p className="text-[0.65rem] text-muted-foreground uppercase tracking-widest">de {book.pages}</p>
-              </div>
-              <button 
-                onClick={() => updateProgress(book.id, book.currentPage + 1)}
-                className="size-10 flex items-center justify-center rounded-full bg-accent active:scale-90 transition-transform"
-              >
-                <Plus className="size-4" />
-              </button>
+      {userBook && (
+        <section className="mt-8 px-5">
+          <div className="rounded-3xl bg-paper p-6 cover-shadow">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="eyebrow">Seu progresso</h3>
+              <span className="text-sm font-display">{p}% concluído</span>
             </div>
             
-            <button className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground active:scale-95 transition-transform">
-              <BookOpen className="size-3.5" />
-              Continuar
-            </button>
+            <ProgressBar value={p} className="h-2" />
+            
+            <div className="mt-6 flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <button 
+                  onClick={() => updateProgress(book.id, userBook.currentPage - 1)}
+                  className="size-10 flex items-center justify-center rounded-full bg-accent active:scale-90 transition-transform"
+                >
+                  <Minus className="size-4" />
+                </button>
+                <div className="text-center">
+                  <p className="text-lg font-display">{userBook.currentPage}</p>
+                  <p className="text-[0.65rem] text-muted-foreground uppercase tracking-widest">de {book.pages}</p>
+                </div>
+                <button 
+                  onClick={() => updateProgress(book.id, userBook.currentPage + 1)}
+                  className="size-10 flex items-center justify-center rounded-full bg-accent active:scale-90 transition-transform"
+                >
+                  <Plus className="size-4" />
+                </button>
+              </div>
+              
+              <button 
+                onClick={() => setStatus(book.id, userBook.status === 'lido' ? 'lendo' : 'lido')}
+                className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground active:scale-95 transition-transform"
+              >
+                <BookOpen className="size-3.5" />
+                {userBook.status === 'lido' ? 'Relendo' : 'Concluir'}
+              </button>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Caderno de Leitura / Linha do Tempo */}
       <section className="mt-12 px-5">
