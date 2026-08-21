@@ -44,7 +44,9 @@ function Clubes() {
       startDate: newClub.startDate || new Date().toISOString().split('T')[0],
       isPublic: newClub.isPublic,
     };
-    if (newClub.memberLimit > 0) meta.memberLimit = newClub.memberLimit;
+    if (newClub.memberLimit > 0) {
+      meta.memberLimit = newClub.memberLimit;
+    }
 
     const id = addClub({
       name: newClub.name,
