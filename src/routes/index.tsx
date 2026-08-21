@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect, useMemo } from "react";
 
+/*
 # TRILHA DE LEITURA — PROMPT 9B
 
 ## SINCRONIZAÇÃO REAL DO PROGRESSO
@@ -198,6 +199,7 @@ Se encontrar uma estrutura duplicada de progresso, prefira adaptar a estrutura e
 Se houver risco de quebrar uma funcionalidade existente, pare e informe o problema em vez de fazer uma grande refatoração.
 
 Ao terminar, informe exatamente quais arquivos foram alterados e quais fluxos foram testados.
+*/
 
 import { ArrowRight, Flame, NotebookPen, Sparkles, Quote, Star } from "lucide-react";
 import { Cover, ProgressBar } from "@/components/tg/BookBits";
