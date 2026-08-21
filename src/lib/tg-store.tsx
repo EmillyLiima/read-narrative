@@ -60,6 +60,7 @@ type Ctx = State & {
   updateProgress: (bookId: string, page: number) => void;
   setStatus: (bookId: string, status: Book["status"]) => void;
   rate: (bookId: string, rating: number) => void;
+  updateReader: (data: Partial<Reader>) => void;
   addEntry: (
     bookId: string,
     kind: EntryKind,
@@ -192,6 +193,11 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           ...s,
           followingIds: s.followingIds.filter((id) => id !== userId),
           reader: { ...s.reader, following: Math.max(0, s.reader.following - 1) },
+        })),
+      updateReader: (data) =>
+        setState((s) => ({
+          ...s,
+          reader: { ...s.reader, ...data },
         })),
     }),
     [state, patchBook]

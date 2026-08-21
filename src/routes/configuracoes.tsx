@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { ChevronLeft, LogOut, User, Lock, Bell, Eye, BookMarked, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,13 +15,18 @@ export const Route = createFileRoute("/configuracoes")({
 
 function Configuracoes() {
   const navigate = useNavigate();
-  const { reader } = useTg();
+  const { reader, updateReader } = useTg();
   const [formData, setFormData] = useState({
     name: reader.name,
     username: reader.username,
     bio: reader.bio,
     email: reader.email || "",
   });
+
+  const handleSave = () => {
+    updateReader(formData);
+    toast.success("Perfil atualizado com sucesso!");
+  };
 
   return (
     <div className="pb-24">
@@ -68,7 +74,7 @@ function Configuracoes() {
                 <Label htmlFor="edit-bio">Biografia</Label>
                 <Input id="edit-bio" value={formData.bio} onChange={(e) => setFormData({...formData, bio: e.target.value})} />
               </div>
-              <Button className="w-full bg-primary text-primary-foreground mt-4">Salvar Alterações</Button>
+              <Button onClick={handleSave} className="w-full bg-primary text-primary-foreground mt-4">Salvar Alterações</Button>
             </div>
           </TabsContent>
 
@@ -85,14 +91,14 @@ function Configuracoes() {
                     <Lock className="size-4 text-muted-foreground" />
                     <span className="text-sm font-medium">Alterar Senha</span>
                   </div>
-                  <ChevronLeft className="size-4 rotate-180 text-muted-foreground" />
+                  <ChevronLeft className="size-4 text-muted-foreground" />
                 </button>
                 <button className="flex w-full items-center justify-between p-4 rounded-xl bg-accent/10">
                   <div className="flex items-center gap-3">
                     <Eye className="size-4 text-muted-foreground" />
                     <span className="text-sm font-medium">Privacidade</span>
                   </div>
-                  <ChevronLeft className="size-4 rotate-180 text-muted-foreground" />
+                  <ChevronLeft className="size-4 text-muted-foreground" />
                 </button>
               </div>
 
@@ -118,7 +124,7 @@ function Configuracoes() {
                 <BookMarked className="size-4 text-muted-foreground" />
                 <span className="text-sm font-medium">Preferências de Leitura</span>
               </div>
-              <ChevronLeft className="size-4 rotate-180 text-muted-foreground" />
+              <ChevronLeft className="size-4 text-muted-foreground" />
             </button>
           </TabsContent>
         </Tabs>
