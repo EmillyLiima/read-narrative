@@ -32,6 +32,49 @@ export type Entry = {
     isList?: boolean;
     isHeading?: boolean;
   };
+  isPublic: boolean;
+};
+
+export type ActivityType = 
+  | "started_reading" 
+  | "updated_progress" 
+  | "finished_reading" 
+  | "rated_book" 
+  | "added_to_library"
+  | "created_entry"
+  | "joined_club"
+  | "created_club";
+
+export type Activity = {
+  id: string;
+  userId: string;
+  userName: string;
+  userAvatar?: string;
+  type: ActivityType;
+  bookId?: string;
+  clubId?: string;
+  entryId?: string;
+  createdAt: string;
+  data?: {
+    progress?: number;
+    rating?: number;
+    text?: string;
+    bookTitle?: string;
+    clubName?: string;
+  };
+};
+
+export type User = {
+  id: string;
+  name: string;
+  username: string;
+  avatar?: string;
+  bio: string;
+  followersCount: number;
+  followingCount: number;
+  booksRead: number;
+  pagesRead: number;
+  isPublic: boolean;
 };
 
 export type Book = {
