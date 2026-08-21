@@ -3,6 +3,7 @@ import {
   seedBooks,
   seedClubs,
   seedDiscussions,
+  seedComments,
   seedEntries,
   seedUserBooks,
   type Book,
@@ -11,6 +12,8 @@ import {
   type EntryKind,
   type UserBook,
   type BookStatus,
+  type Discussion,
+  type Comment,
 } from "./tg-data";
 
 type Reader = {
