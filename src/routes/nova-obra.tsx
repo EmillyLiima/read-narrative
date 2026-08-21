@@ -21,7 +21,7 @@ export const Route = createFileRoute("/nova-obra")({
 });
 
 const field =
-  "h-12 w-full rounded-xl border border-input bg-card px-4 text-sm outline-none placeholder:text-muted-foreground/70 focus:border-primary";
+  "h-12 w-full rounded-2xl border border-border/50 bg-paper px-4 text-sm outline-none placeholder:text-muted-foreground/50 focus:border-primary/50 transition-all shadow-sm";
 
 function NovaObra() {
   const { addBook } = useTg();
