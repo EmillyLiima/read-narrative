@@ -169,18 +169,51 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
         
         const clamped = Math.max(0, Math.min(book.pages, Math.round(page)));
         const newStatus = clamped >= book.pages ? "lido" : "lendo";
+        const pagesReadToday = Math.max(0, clamped - userBook.currentPage);
         
-        patchUserBook(bookId, {
-          currentPage: clamped,
-          status: newStatus,
-          finishedAt: newStatus === "lido" ? new Date().toISOString() : userBook.finishedAt,
+        const today = new Date().toISOString().slice(0, 10);
+        
+        setState((s) => {
+          const isNewDayOfActivity = s.reader.lastRead !== today;
+          
+          let newStreak = s.reader.streak;
+          if (isNewDayOfActivity) {
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const yesterdayStr = yesterday.toISOString().slice(0, 10);
+            
+            if (s.reader.lastRead === yesterdayStr) {
+              newStreak += 1;
+            } else {
+              newStreak = 1;
+            }
+          }
+
+          return {
+            ...s,
+            reader: {
+              ...s.reader,
+              lastRead: today,
+              streak: newStreak,
+              bestStreak: Math.max(s.reader.bestStreak, newStreak),
+              dailyGoalProgress: isNewDayOfActivity ? pagesReadToday : s.reader.dailyGoalProgress + pagesReadToday,
+            },
+            userBooks: s.userBooks.map((ub) => 
+              ub.bookId === bookId ? { 
+                ...ub, 
+                currentPage: clamped, 
+                status: newStatus,
+                finishedAt: newStatus === "lido" ? new Date().toISOString() : ub.finishedAt 
+              } : ub
+            ),
+          };
         });
 
-        // Add activity if status changed or major progress
+        // Add activity
         if (newStatus === "lido" && userBook.status !== "lido") {
           value.addActivity("u0", "finished_reading", bookId, undefined, { bookTitle: book.title });
-        } else if (clamped > userBook.currentPage + (book.pages * 0.1)) {
-           value.addActivity("u0", "updated_progress", bookId, undefined, { bookTitle: book.title, progress: clamped });
+        } else if (pagesReadToday > 0) {
+          value.addActivity("u0", "updated_progress", bookId, undefined, { bookTitle: book.title, progress: clamped });
         }
       },
       setStatus: (bookId, status) => {
@@ -201,13 +234,28 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
       addEntry: (bookId, kind, text, page, rating, images, styles, stickers) => {
         const today = new Date().toISOString().slice(0, 10);
         setState((s) => {
-          const isNewDay = s.reader.lastRead !== today;
+          const isNewDayOfActivity = s.reader.lastRead !== today;
+          
+          let newStreak = s.reader.streak;
+          if (isNewDayOfActivity) {
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const yesterdayStr = yesterday.toISOString().slice(0, 10);
+            
+            if (s.reader.lastRead === yesterdayStr) {
+              newStreak += 1;
+            } else {
+              newStreak = 1;
+            }
+          }
+
           return {
             ...s,
             reader: {
               ...s.reader,
               lastRead: today,
-              streak: isNewDay ? s.reader.streak + 1 : s.reader.streak,
+              streak: newStreak,
+              bestStreak: Math.max(s.reader.bestStreak, newStreak),
             },
             entries: [
               {
