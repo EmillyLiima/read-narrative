@@ -311,7 +311,7 @@ function Perfil() {
         </AlertDialog>
         
         <p className="text-[0.6rem] text-center text-muted-foreground/40 uppercase tracking-widest font-bold pb-10">
-          Trilha de Leitura v1.0.4
+          Trilha de Leitura v1.0.8
         </p>
       </section>
     </div>
