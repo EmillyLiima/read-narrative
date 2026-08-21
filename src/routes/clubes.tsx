@@ -47,7 +47,7 @@ function Clubes() {
       frequency: newClub.frequency,
       meta: {
         goal: newClub.goal,
-        startDate: newClub.startDate,
+        startDate: newClub.startDate || new Date().toISOString().split('T')[0],
         isPublic: newClub.isPublic,
         memberLimit: newClub.memberLimit > 0 ? newClub.memberLimit : undefined
       }
