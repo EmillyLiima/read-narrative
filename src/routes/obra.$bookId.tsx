@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export const Route = createFileRoute("/obra/$bookId")({
-  validateSearch: (search: Record<string, unknown>) => {
+  validateSearch: (search: Record<string, unknown>): { status?: 'reading' | 'details' | 'journal' } => {
     return {
       status: (search['status'] as 'reading' | 'details' | 'journal') || undefined,
     };
