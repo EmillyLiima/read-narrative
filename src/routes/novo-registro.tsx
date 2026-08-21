@@ -183,10 +183,13 @@ function NovoRegistro() {
           </div>
         </section>
 
-        <Button onClick={handleSave} className="w-full bg-primary text-primary-foreground py-6 rounded-2xl text-base font-bold flex items-center gap-2">
-          <Save className="size-5" />
-          Salvar Registro no Caderno
-        </Button>
+        <div className="flex gap-4 pt-4">
+          <Button onClick={() => navigate({ to: "/" })} variant="outline" className="flex-1 py-6 rounded-2xl">Cancelar</Button>
+          <Button onClick={handleSave} className="flex-1 bg-primary text-primary-foreground py-6 rounded-2xl text-base font-bold flex items-center gap-2">
+            <Save className="size-5" />
+            Salvar
+          </Button>
+        </div>
       </div>
     </div>
   );
