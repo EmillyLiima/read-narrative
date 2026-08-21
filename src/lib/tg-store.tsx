@@ -74,17 +74,18 @@ const initialState: State = {
     pagesRead: 0,
   },
   books: seedBooks,
-  userBooks: [],
-  entries: [],
+  userBooks: seedUserBooks,
+  entries: seedEntries,
   clubs: seedClubs,
   discussions: seedDiscussions,
   comments: seedComments,
-  followingIds: [],
+  followingIds: ["u1", "u2"],
   activities: seedActivities,
   users: seedUsers,
   userCategories: ["Favoritos", "Quero reler", "Fanfics", "2026"],
   customGenres: [],
 };
+
 
 
 const demoUser: Reader = {
