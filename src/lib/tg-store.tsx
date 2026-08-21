@@ -27,8 +27,10 @@ type Reader = {
   email?: string;
   bio: string;
   streak: number;
+  bestStreak: number;
   lastRead: string;
   dailyGoal: number;
+  dailyGoalProgress: number;
   followers: number;
   following: number;
   booksRead: number;
@@ -60,8 +62,10 @@ const initialState: State = {
     avatar: "",
 
     streak: 8,
-    lastRead: "hoje",
+    bestStreak: 24,
+    lastRead: new Date().toISOString().slice(0, 10),
     dailyGoal: 20,
+    dailyGoalProgress: 5,
     followers: 124,
     following: 89,
     booksRead: 12,
