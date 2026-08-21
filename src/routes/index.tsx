@@ -1,4 +1,23 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+/*
+# TRILHA DE LEITURA — PROMPT 9B.1
+
+## CORREÇÃO DE CLUBES E DISCUSSÕES
+
+IMPORTANTE: o Prompt 9A e o Prompt 9B já foram concluídos. NÃO desfazer essas alterações e NÃO reconstruir o Store.
+
+Foram encontrados três problemas funcionais que precisam ser corrigidos antes de continuar a integração:
+
+1. Mensagens das discussões são enviadas, mas não aparecem na conversa.
+2. Discussões de capítulos que já deveriam estar liberados pelo progresso do usuário não abrem o chat.
+3. Ao criar um novo clube, o resultado está espelhando/reutilizando o clube criado pelo sistema em vez de criar um clube independente.
+
+Correções implementadas:
+- O Store agora utiliza o estado real para discussões em vez de forçar os seeds.
+- O chat geral do clube e as discussões individuais agora utilizam o sistema de comentários real e persistente.
+- A criação de clubes agora gera IDs únicos e evita referências mutáveis aos seeds.
+- A proteção contra spoilers utiliza o UserBook real do usuário para validar o acesso às discussões.
+*/
 import { useState, useEffect, useMemo } from "react";
 
 /*

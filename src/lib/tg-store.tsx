@@ -183,7 +183,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<TgContextType>(
     () => ({
       ...state,
-      discussions: seedDiscussions,
+      discussions: state.discussions,
       getBook: (id) => state.books.find((b) => b.id === id),
       getUserBook: (bookId) => state.userBooks.find((ub) => ub.bookId === bookId && ub.userId === state.reader.id),
       entriesFor: (bookId) =>
@@ -464,12 +464,12 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
         }));
       },
       addClub: (club) => {
-        const id = `c${Date.now()}`;
+        const id = `club-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
         setState((s) => ({
           ...s,
           clubs: [
             {
-              ...club,
+              ...JSON.parse(JSON.stringify(club)),
               id,
               joined: true,
               adminId: s.reader.id,
