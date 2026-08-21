@@ -79,7 +79,7 @@ function Descobrir() {
             <p className="eyebrow mb-3 px-5">Populares entre leitores</p>
             <div className="no-scrollbar flex gap-4 overflow-x-auto px-5 pb-1">
               {popularBooks.map((b) => (
-                <Link key={b.id} to="/obra/$bookId" params={{ bookId: b.id }} className="w-28 shrink-0 active:scale-95 transition-transform">
+                <Link key={b.id} to="/obra/$bookId" params={{ bookId: b.id }} search={{ status: 'details' }} className="w-28 shrink-0 active:scale-95 transition-transform">
                   <Cover book={b} />
                   <p className="mt-2 truncate font-display text-xs">{b.title}</p>
                   <p className="truncate text-[0.65rem] text-muted-foreground">
@@ -98,6 +98,7 @@ function Descobrir() {
                   key={book.id}
                   to="/obra/$bookId"
                   params={{ bookId: book.id }}
+                  search={{ status: 'details' }}
                   className="flex gap-4 bg-paper rounded-2xl p-3 border border-border/50 active:scale-[0.98] transition-transform"
                 >
                   <div className="size-20 rounded-xl overflow-hidden flex-none shadow-sm">
@@ -127,6 +128,7 @@ function Descobrir() {
                   <Link
                     to="/obra/$bookId"
                     params={{ bookId: b.id }}
+                    search={{ status: 'details' }}
                     className="flex items-center gap-4 px-5 py-3 active:bg-accent/10"
                   >
                     <Cover book={b} className="w-12" />

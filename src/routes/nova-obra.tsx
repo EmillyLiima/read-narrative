@@ -24,7 +24,7 @@ const field =
   "h-12 w-full rounded-2xl border border-border/50 bg-paper px-4 text-sm outline-none placeholder:text-muted-foreground/50 focus:border-primary/50 transition-all shadow-sm";
 
 function NovaObra() {
-  const { addBook } = useTg();
+  const { addBook, addToLibrary, userCategories, customGenres, addGenre, addCategory } = useTg();
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
@@ -33,6 +33,11 @@ function NovaObra() {
   const [genre, setGenre] = useState(genres[0]!);
   const [status, setStatus] = useState<BookStatus>("quero-ler");
   const [cover, setCover] = useState("");
+  const [synopsis, setSynopsis] = useState("");
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [newGenre, setNewGenre] = useState("");
+  const [showNewGenre, setShowNewGenre] = useState(false);
+  const [newCategory, setNewCategory] = useState("");
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -51,19 +56,32 @@ function NovaObra() {
       toast.error("O título é obrigatório");
       return;
     }
-    const id = addBook({
+    if (!author.trim()) {
+      toast.error("O autor é obrigatório");
+      return;
+    }
+
+    const bookId = addBook({
       title,
       author,
-      genre,
+      genre: showNewGenre ? newGenre : genre,
       pages: parseInt(pages) || 0,
-      cover: cover || "https://images.unsplash.com/photo-1543004218-ee141104975a?q=80&w=400",
-      status,
+      cover: cover || undefined,
       kind,
-      synopsis: "",
+      synopsis,
     });
-    toast.success("Obra adicionada com sucesso!");
-    navigate({ to: "/obra/$bookId", params: { bookId: id } });
+
+    if (showNewGenre && newGenre) {
+      addGenre(newGenre);
+    }
+
+    addToLibrary(bookId, status, selectedCategories);
+    
+    toast.success("Obra adicionada à sua biblioteca!");
+    navigate({ to: "/obra/$bookId", params: { bookId }, search: { status: 'details' } });
   };
+
+  const allGenres = [...genres, ...customGenres, "Outro"];
 
   return (
     <div className="pb-10">
@@ -78,7 +96,8 @@ function NovaObra() {
         <h1 className="title-xl">Nova obra</h1>
       </header>
 
-      <form onSubmit={submit} className="space-y-5 px-5 pb-10">
+      <form onSubmit={submit} className="space-y-6 px-5 pb-10">
+        {/* Upload de Capa */}
         <section className="space-y-3">
           <label className="eyebrow block ml-1">Capa da Obra</label>
           <div className="flex justify-center">
@@ -105,25 +124,31 @@ function NovaObra() {
           </div>
         </section>
 
-        <div>
-          <label className="eyebrow mb-2 block">Título</label>
-          <input
-            className={field}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Ex.: Duna"
-          />
-        </div>
-        <div>
-          <label className="eyebrow mb-2 block">Autor</label>
-          <input
-            className={field}
-            value={author}
-            onChange={(e) => setAuthor(e.target.value)}
-            placeholder="Ex.: Frank Herbert"
-          />
+        {/* Informações Básicas */}
+        <div className="space-y-4">
+          <div>
+            <label className="eyebrow mb-2 block">Título *</label>
+            <input
+              className={field}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Ex.: Duna"
+              required
+            />
+          </div>
+          <div>
+            <label className="eyebrow mb-2 block">Autor *</label>
+            <input
+              className={field}
+              value={author}
+              onChange={(e) => setAuthor(e.target.value)}
+              placeholder="Ex.: Frank Herbert"
+              required
+            />
+          </div>
         </div>
 
+        {/* Detalhes */}
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="eyebrow mb-2 block">Páginas</label>
@@ -135,23 +160,6 @@ function NovaObra() {
               placeholder="0"
             />
           </div>
-          <div>
-            <label className="eyebrow mb-2 block">Gênero</label>
-            <select
-              className={field}
-              value={genre}
-              onChange={(e) => setGenre(e.target.value)}
-            >
-              {genres.map((g) => (
-                <option key={g} value={g}>
-                  {g}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="eyebrow mb-2 block">Formato</label>
             <select
@@ -166,8 +174,54 @@ function NovaObra() {
               ))}
             </select>
           </div>
+        </div>
+
+        {/* Gênero */}
+        <div>
+          <label className="eyebrow mb-2 block">Gênero</label>
+          <select
+            className={field}
+            value={showNewGenre ? "Outro" : genre}
+            onChange={(e) => {
+              if (e.target.value === "Outro") {
+                setShowNewGenre(true);
+              } else {
+                setShowNewGenre(false);
+                setGenre(e.target.value);
+              }
+            }}
+          >
+            {allGenres.map((g) => (
+              <option key={g} value={g}>
+                {g}
+              </option>
+            ))}
+          </select>
+          {showNewGenre && (
+            <input
+              className={cn(field, "mt-2 animate-in fade-in slide-in-from-top-2")}
+              value={newGenre}
+              onChange={(e) => setNewGenre(e.target.value)}
+              placeholder="Digite o novo gênero"
+            />
+          )}
+        </div>
+
+        {/* Sinopse */}
+        <div>
+          <label className="eyebrow mb-2 block">Sinopse</label>
+          <textarea
+            className={cn(field, "h-24 py-3 resize-none")}
+            value={synopsis}
+            onChange={(e) => setSynopsis(e.target.value)}
+            placeholder="Sobre o que é esta história?"
+          />
+        </div>
+
+        {/* Status e Categorias */}
+        <div className="space-y-4 pt-2 border-t border-border/30">
           <div>
-            <label className="eyebrow mb-2 block">Status inicial</label>
+            <label className="eyebrow mb-2 block">Status inicial na Biblioteca</label>
             <select
               className={field}
               value={status}
@@ -180,13 +234,67 @@ function NovaObra() {
               ))}
             </select>
           </div>
+
+          <div>
+            <label className="eyebrow mb-3 block">Categorias Pessoais</label>
+            <div className="flex flex-wrap gap-2">
+              {userCategories.map(cat => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategories(prev => 
+                      prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat]
+                    );
+                  }}
+                  className={cn(
+                    "px-4 py-1.5 rounded-full text-[0.65rem] font-bold uppercase tracking-widest transition-all border",
+                    selectedCategories.includes(cat)
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-accent/30 text-muted-foreground border-border/30"
+                  )}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+            <div className="mt-3 flex gap-2">
+               <input
+                className={cn(field, "h-9 text-xs")}
+                value={newCategory}
+                onChange={(e) => setNewCategory(e.target.value)}
+                placeholder="Nova categoria..."
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (newCategory) {
+                      addCategory(newCategory);
+                      setNewCategory("");
+                    }
+                  }
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (newCategory) {
+                    addCategory(newCategory);
+                    setNewCategory("");
+                  }
+                }}
+                className="size-9 rounded-xl bg-accent flex items-center justify-center shrink-0 active:scale-90 transition-transform"
+              >
+                <Plus className="size-4" />
+              </button>
+            </div>
+          </div>
         </div>
 
         <button
           type="submit"
           className="mt-4 h-14 w-full rounded-2xl bg-primary font-bold text-primary-foreground shadow-lg active:scale-[0.98] transition-transform"
         >
-          Salvar Obra
+          Salvar na Biblioteca
         </button>
       </form>
     </div>

@@ -39,14 +39,13 @@ function useSaudacao() {
   return saudacao;
 }
 
-
 function Inicio() {
-  const { reader, books, entries } = useTg();
+  const { reader, books, userBooks, entries } = useTg();
   const saudacao = useSaudacao();
 
-  const atual = books.find((b) => b.status === "lendo");
-  const ultimoRegistro = entries[0];
-  const p = atual ? percent(atual) : 0;
+  const ubAtual = userBooks.find((ub) => ub.status === "lendo");
+  const atual = ubAtual ? books.find(b => b.id === ubAtual.bookId) : null;
+  const p = (atual && ubAtual) ? percent(atual.pages, ubAtual.currentPage) : 0;
 
   return (
     <div className="flex flex-col gap-8">
@@ -59,13 +58,12 @@ function Inicio() {
             <span className="text-sm font-bold">{reader.streak}</span>
           </Link>
         }
-
       />
 
       {/* Leitura Atual */}
       <section className="px-5">
         <h2 className="eyebrow mb-4">Lendo agora</h2>
-        {atual ? (
+        {(atual && ubAtual) ? (
           <div className="relative overflow-hidden rounded-3xl bg-paper p-5 cover-shadow">
             <div className="flex gap-5">
               <Cover book={atual} className="w-24 shrink-0" eager />
@@ -85,6 +83,7 @@ function Inicio() {
             <Link 
               to="/obra/$bookId" 
               params={{ bookId: atual.id }}
+              search={{ status: 'reading' }}
               className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-bold text-primary-foreground transition-transform active:scale-[0.98]"
             >
               Continuar lendo
@@ -121,9 +120,6 @@ function Inicio() {
             </div>
           </Link>
         </div>
-
-
-
       </section>
 
       {/* Atividade Recente */}

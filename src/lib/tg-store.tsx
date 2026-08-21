@@ -4,10 +4,13 @@ import {
   seedClubs,
   seedDiscussions,
   seedEntries,
+  seedUserBooks,
   type Book,
   type Club,
   type Entry,
   type EntryKind,
+  type UserBook,
+  type BookStatus,
 } from "./tg-data";
 
 type Reader = {
@@ -24,13 +27,15 @@ type Reader = {
   pagesRead: number;
 };
 
-
 type State = {
   reader: Reader;
   books: Book[];
+  userBooks: UserBook[];
   entries: Entry[];
   clubs: Club[];
   followingIds: string[];
+  userCategories: string[];
+  customGenres: string[];
 };
 
 const initialState: State = {
@@ -48,17 +53,21 @@ const initialState: State = {
     pagesRead: 3450,
   },
   books: seedBooks,
+  userBooks: seedUserBooks,
   entries: seedEntries,
   clubs: seedClubs,
   followingIds: ["u1", "u2"],
+  userCategories: ["Favoritos", "Quero reler", "Fanfics", "2026"],
+  customGenres: [],
 };
 
 type Ctx = State & {
   discussions: typeof seedDiscussions;
   getBook: (id: string) => Book | undefined;
+  getUserBook: (bookId: string) => UserBook | undefined;
   entriesFor: (bookId: string) => Entry[];
   updateProgress: (bookId: string, page: number) => void;
-  setStatus: (bookId: string, status: Book["status"]) => void;
+  setStatus: (bookId: string, status: BookStatus) => void;
   rate: (bookId: string, rating: number) => void;
   updateReader: (data: Partial<Reader>) => void;
   addEntry: (
@@ -76,12 +85,15 @@ type Ctx = State & {
   addClub: (club: Omit<Club, "id" | "joined" | "members">) => string;
   followUser: (userId: string) => void;
   unfollowUser: (userId: string) => void;
-  addBook: (book: Omit<Book, "id" | "currentPage">) => string;
+  addBook: (book: Omit<Book, "id" | "createdAt" | "addedCount" | "readingCount" | "completedCount">) => string;
+  addToLibrary: (bookId: string, initialStatus: BookStatus, categories?: string[]) => void;
   toggleClub: (clubId: string) => void;
+  addCategory: (name: string) => void;
+  addGenre: (name: string) => void;
 };
 
 const TgContext = createContext<Ctx | null>(null);
-const STORAGE_KEY = "tg-leitura-v1";
+const STORAGE_KEY = "tg-leitura-v2"; // Mudança de versão devido à alteração de estrutura
 
 export function TgProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<State>(initialState);
@@ -103,10 +115,10 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
     }
   }, [state]);
 
-  const patchBook = useCallback((bookId: string, patch: Partial<Book>) => {
+  const patchUserBook = useCallback((bookId: string, patch: Partial<UserBook>) => {
     setState((s) => ({
       ...s,
-      books: s.books.map((b) => (b.id === bookId ? { ...b, ...patch } : b)),
+      userBooks: s.userBooks.map((ub) => (ub.bookId === bookId ? { ...ub, ...patch } : ub)),
     }));
   }, []);
 
@@ -115,6 +127,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
       ...state,
       discussions: seedDiscussions,
       getBook: (id) => state.books.find((b) => b.id === id),
+      getUserBook: (bookId) => state.userBooks.find((ub) => ub.bookId === bookId),
       entriesFor: (bookId) =>
         state.entries
           .filter((e) => e.bookId === bookId)
@@ -122,15 +135,29 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           .sort((a, b) => (a.date < b.date ? 1 : -1)),
       updateProgress: (bookId, page) => {
         const book = state.books.find((b) => b.id === bookId);
-        if (!book) return;
+        const userBook = state.userBooks.find((ub) => ub.bookId === bookId);
+        if (!book || !userBook) return;
+        
         const clamped = Math.max(0, Math.min(book.pages, Math.round(page)));
-        patchBook(bookId, {
+        const newStatus = clamped >= book.pages ? "lido" : "lendo";
+        
+        patchUserBook(bookId, {
           currentPage: clamped,
-          status: clamped >= book.pages ? "lido" : "lendo",
+          status: newStatus,
+          finishedAt: newStatus === "lido" ? new Date().toISOString() : userBook.finishedAt,
         });
       },
-      setStatus: (bookId, status) => patchBook(bookId, { status }),
-      rate: (bookId, rating) => patchBook(bookId, { rating }),
+      setStatus: (bookId, status) => {
+        const userBook = state.userBooks.find((ub) => ub.bookId === bookId);
+        if (!userBook) return;
+        
+        patchUserBook(bookId, { 
+          status,
+          startedAt: status === "lendo" && !userBook.startedAt ? new Date().toISOString() : userBook.startedAt,
+          finishedAt: status === "lido" ? new Date().toISOString() : userBook.finishedAt,
+        });
+      },
+      rate: (bookId, rating) => patchUserBook(bookId, { rating }),
       addEntry: (bookId, kind, text, page, rating, images, styles, stickers) => {
         const today = new Date().toISOString().slice(0, 10);
         setState((s) => {
@@ -172,10 +199,48 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           entries: s.entries.filter((e) => e.id !== entryId),
         }));
       },
-      addBook: (book) => {
+      addBook: (bookData) => {
+        // Tentar encontrar obra idêntica
+        const existing = state.books.find(b => 
+          b.title.toLowerCase() === bookData.title.toLowerCase() && 
+          b.author.toLowerCase() === bookData.author.toLowerCase()
+        );
+        
+        if (existing) return existing.id;
+
         const id = `b${Date.now()}`;
-        setState((s) => ({ ...s, books: [{ ...book, id, currentPage: 0 }, ...s.books] }));
+        const newBook: Book = {
+          ...bookData,
+          id,
+          createdAt: new Date().toISOString(),
+          addedCount: 1,
+          readingCount: 0,
+          completedCount: 0,
+        };
+        
+        setState((s) => ({ ...s, books: [newBook, ...s.books] }));
         return id;
+      },
+      addToLibrary: (bookId, status, categories = []) => {
+        setState((s) => {
+          if (s.userBooks.some(ub => ub.bookId === bookId)) return s;
+          
+          const newUserBook: UserBook = {
+            bookId,
+            status,
+            currentPage: 0,
+            isFavorite: false,
+            personalCategories: categories,
+            startedAt: status === "lendo" ? new Date().toISOString() : undefined,
+            finishedAt: status === "lido" ? new Date().toISOString() : undefined,
+          };
+          
+          return {
+            ...s,
+            userBooks: [newUserBook, ...s.userBooks],
+            books: s.books.map(b => b.id === bookId ? { ...b, addedCount: b.addedCount + 1 } : b)
+          };
+        });
       },
       toggleClub: (clubId) =>
         setState((s) => ({
@@ -215,8 +280,22 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           ...s,
           reader: { ...s.reader, ...data },
         })),
+      addCategory: (name) => {
+        if (!name.trim()) return;
+        setState(s => ({
+          ...s,
+          userCategories: [...new Set([...s.userCategories, name.trim()])]
+        }));
+      },
+      addGenre: (name) => {
+        if (!name.trim()) return;
+        setState(s => ({
+          ...s,
+          customGenres: [...new Set([...s.customGenres, name.trim()])]
+        }));
+      }
     }),
-    [state, patchBook]
+    [state, patchUserBook]
   );
 
   return <TgContext.Provider value={value}>{children}</TgContext.Provider>;

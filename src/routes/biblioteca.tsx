@@ -24,12 +24,12 @@ export const Route = createFileRoute("/biblioteca")({
 const abas: BookStatus[] = ["lendo", "quero-ler", "lido"];
 
 function Biblioteca() {
-  const { books } = useTg();
+  const { books, userBooks } = useTg();
   const [aba, setAba] = useState<BookStatus | "todos">("lendo");
   
-  const lista = books.filter((b) => {
+  const filteredUserBooks = userBooks.filter((ub) => {
     if (aba === "todos") return true;
-    return b.status === aba;
+    return ub.status === aba;
   });
 
   const abasExtended = ["todos", ...abas];
@@ -38,7 +38,7 @@ function Biblioteca() {
     <div className="pb-20">
       <ScreenHeader
         title="Biblioteca"
-        subtitle={`${books.length} obras cadastradas`}
+        subtitle={`${userBooks.length} obras na sua estante`}
         right={
           <Link
             to="/nova-obra"
@@ -60,7 +60,6 @@ function Biblioteca() {
               aba === s
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : "bg-primary/10 text-primary/80",
-
             )}
           >
             {s === "todos" ? "Todos" : statusLabel[s as BookStatus]}
@@ -68,21 +67,25 @@ function Biblioteca() {
         ))}
       </div>
 
-      {lista.length === 0 ? (
+      {filteredUserBooks.length === 0 ? (
         <p className="px-5 py-16 text-center text-sm text-muted-foreground">
           Nada por aqui ainda.
           <br />
           <Link to="/nova-obra" className="mt-2 inline-block font-semibold underline">
-            Cadastrar uma obra
+            Adicionar uma obra
           </Link>
         </p>
       ) : (
         <ul className="divide-y divide-border/70">
-          {lista.map((b) => (
-            <li key={b.id}>
-              <BookRow book={b} />
-            </li>
-          ))}
+          {filteredUserBooks.map((ub) => {
+            const book = books.find(b => b.id === ub.bookId);
+            if (!book) return null;
+            return (
+              <li key={ub.bookId}>
+                <BookRow book={book} userBook={ub} />
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

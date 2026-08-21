@@ -5,6 +5,8 @@ import { ArrowLeft, MessageSquare, Send, Users, ShieldAlert, Info, Lock, BookOpe
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/clube/$clubId")({
   component: ClubeView,
@@ -13,15 +15,16 @@ export const Route = createFileRoute("/clube/$clubId")({
 function ClubeView() {
   const { clubId } = Route.useParams();
   const navigate = useNavigate();
-  const { clubs, reader, getBook, toggleClub } = useTg();
+  const { clubs, reader, getBook, getUserBook, toggleClub } = useTg();
   const club = clubs.find(c => c.id === clubId);
   const book = club ? getBook(club.bookId) : null;
+  const userBook = club ? getUserBook(club.bookId) : null;
   const [msg, setMsg] = useState("");
   const [activeTab, setActiveTab] = useState<'chat' | 'discussao'>('chat');
 
   if (!club) return null;
 
-  const userProgress = book ? (book.currentPage / book.pages) * 100 : 0;
+  const userProgress = (book && userBook) ? (userBook.currentPage / book.pages) * 100 : 0;
   
   // Dummy discussions with unlock logic
   const discussions = [
@@ -193,6 +196,3 @@ function ClubeView() {
     </div>
   );
 }
-
-import { toast } from "sonner";
-import { cn } from "@/lib/utils";

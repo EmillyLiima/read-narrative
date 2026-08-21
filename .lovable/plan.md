@@ -1,42 +1,27 @@
-# Plano de Implementação — Banco de Obras e Biblioteca Real
+# Plano de Implementação: Real Book Database & Sketchbook Literário
 
-Implementação do fluxo real de cadastro e gerenciamento de obras, separando a entidade "Obra" (banco geral) do estado do "Usuário x Obra" (biblioteca pessoal), garantindo persistência e experiência mobile-first.
+O objetivo é transformar o aplicativo em uma plataforma robusta com um banco de dados de obras real, biblioteca desacoplada do estado global e um diário de leitura artístico (Sketchbook).
 
 ## 1. Evolução do Modelo de Dados
-- **src/lib/tg-data.ts**:
-    - Expandir `Book` para incluir metadados globais (synopsis, readers, ratings).
-    - Criar `UserBook` (ou atualizar a relação na Store) para armazenar dados específicos do usuário: progresso, status pessoal, categorias, favorita.
-- **src/lib/tg-store.tsx**:
-    - Refatorar `books` para separar o "Banco Global de Obras" da "Biblioteca do Usuário".
-    - Adicionar lógica de busca de obras existentes (título + autor) para evitar duplicidade, mas permitindo variações.
-    - Implementar `userCategories` na Store (criar/editar/excluir).
+- Separar `Book` (metadados globais) de `UserBook` (estado pessoal do usuário).
+- Atualizar `src/lib/tg-data.ts` com os novos tipos e helpers.
+- Refatorar `src/lib/tg-store.tsx` para gerenciar as duas coleções de forma independente.
 
-## 2. Fluxo de Cadastro de Obra (Nova Obra)
-- **src/routes/nova-obra.tsx**:
-    - Adicionar campo de pesquisa inicial para buscar obras já cadastradas na Store.
-    - Implementar formulário de cadastro manual completo:
-        - Título e Autor (obrigatórios).
-        - Páginas, Gênero, Sinopse (opcionais).
-        - Upload de capa via dispositivo (remover URL).
-        - Preview de capa com opção de troca/remoção.
-        - Capa padrão elegante se nenhuma for fornecida.
-    - Seleção de Gênero com opção "+ Criar gênero" (persistido na Store).
-    - Seleção de Categorias Pessoais (multi-seleção).
-    - Status Inicial (Quero ler, Lendo, Lido).
+## 2. Banco de Obras e Cadastro Manual
+- Criar fluxo de registro manual em `src/routes/nova-obra.tsx` sem depender de URLs externas para capas (usar upload local).
+- Implementar suporte a gêneros personalizados e categorias dinâmicas.
 
-## 3. Biblioteca Real
-- **src/routes/biblioteca.tsx**:
-    - Atualizar filtros para usar os novos status e categorias.
-    - Melhorar os cards da biblioteca para exibir progresso real e status.
-    - Garantir que a persistência no `localStorage` suporte a nova estrutura de dados.
+## 3. Sketchbook Literário (Caderno de Leitura)
+- Transformar `src/routes/novo-registro.tsx` em uma experiência criativa.
+- Adicionar suporte a múltiplos estilos de texto (H, B, I, Citação), stickers decorativos e múltiplas fotos.
+- Usar texturas de papel e fontes cursivas para dar aspecto de "diário físico".
 
-## 4. Detalhes da Obra e Progresso
-- **src/routes/obra.$bookId.tsx**:
-    - Exibir dados da obra (Sinopse, Gênero, Páginas).
-    - Lógica de atualização de status e progresso que reflete na Biblioteca.
-    - Manter o botão do Caderno funcional com o `bookId` correto.
+## 4. Integração e UI
+- Atualizar a página da obra (`src/routes/obra.$bookId.tsx`) para refletir o progresso real e exibir a timeline do Sketchbook.
+- Corrigir rotas de Perfil e Clubes para ler os dados do novo modelo desacoplado.
+- Garantir que a paleta Sage Green seja aplicada consistentemente.
 
 ## Detalhes Técnicos
-- Armazenamento de imagens: Manter Base64 para `localStorage` no momento (limite de tamanho deve ser observado, sugerir compressão se necessário).
-- IDs Únicos: Garantir que obras globais e entradas na biblioteca tenham IDs distintos e relacionados.
-- Categorias: Implementar um sistema de tags simples que o usuário gerencia nas configurações ou no próprio cadastro.
+- Persistência: Continuar usando `localStorage` com versionamento de schema.
+- Navegação: Uso de `searchParams` no TanStack Router para controlar estados de abas e contexto de livros.
+- Performance: Otimizar o carregamento de imagens em Base64 no store.
