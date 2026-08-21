@@ -23,7 +23,7 @@ export const Route = createFileRoute("/obra/$bookId")({
 
 function PaginaDaObra() {
   const { bookId } = Route.useParams();
-  const { getBook, getUserBook, entriesFor, updateProgress, setStatus, rate } = useTg();
+  const { getBook, getUserBook, entriesFor, updateProgress, setStatus, rate, addToLibrary } = useTg();
   const book = getBook(bookId);
   const userBook = getUserBook(bookId);
   const entries = entriesFor(bookId);
@@ -84,15 +84,8 @@ function PaginaDaObra() {
       {!userBook && (
         <section className="mt-8 px-5">
            <button 
-            onClick={() => {
-              const { addToLibrary } = useTg(); // Acessando via hook no clique
-              // Nota: Como estamos dentro de PaginaDaObra que já usa useTg, podemos pegar de lá
-            }}
-            // Ajuste: A função addToLibrary deve vir do useTg() acima
+            onClick={() => addToLibrary(book.id, 'quero-ler')}
             className="w-full py-4 rounded-2xl bg-primary text-primary-foreground font-bold shadow-lg active:scale-95 transition-transform"
-            onClick={() => {
-              // Pegando a função do useTg declarado no escopo da função
-            }}
            >
              Adicionar à Biblioteca
            </button>
@@ -188,7 +181,7 @@ function PaginaDaObra() {
               <div className={cn("size-10 rounded-2xl flex items-center justify-center", item.color)}>
                 <item.icon className="size-5" />
               </div>
-              <span className="text-[0.6rem] font-bold uppercase tracking-widest">{item.label}</span>
+              <span className="text-[0.65rem] font-bold uppercase tracking-widest">{item.label}</span>
             </Link>
           ))}
         </div>
