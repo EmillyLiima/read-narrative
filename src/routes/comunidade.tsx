@@ -82,7 +82,11 @@ function Comunidade() {
         <h2 className="eyebrow mb-4">Descobrir clubes</h2>
         <div className="space-y-3">
           {otherClubs.map(club => (
-            <div key={club.id} className="flex items-center gap-4 p-4 rounded-2xl bg-accent/10 border border-transparent active:border-primary/20 transition-colors">
+            <Link 
+              key={club.id} 
+              to="/clubes"
+              className="flex items-center gap-4 p-4 rounded-2xl bg-accent/10 border border-transparent active:border-primary/20 transition-colors"
+            >
               <div className="size-12 rounded-2xl bg-primary/5 flex items-center justify-center">
                 <Users className="size-6 text-primary" />
               </div>
@@ -90,11 +94,13 @@ function Comunidade() {
                 <h3 className="text-sm font-bold truncate">{club.name}</h3>
                 <p className="text-[0.65rem] text-muted-foreground truncate">{club.description}</p>
               </div>
-              <button className="px-3 py-1.5 rounded-lg bg-primary text-[0.65rem] font-bold text-primary-foreground uppercase tracking-wider">
-                Participar
-              </button>
-            </div>
+              <ChevronRight className="size-4 text-muted-foreground opacity-50" />
+            </Link>
           ))}
+          <Link to="/clubes" className="flex items-center justify-center py-4 text-[0.65rem] text-primary font-bold uppercase tracking-widest hover:underline">
+            Ver todos os clubes
+          </Link>
+
         </div>
       </section>
 

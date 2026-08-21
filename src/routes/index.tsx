@@ -113,14 +113,15 @@ function Inicio() {
               <p className="text-[0.65rem] text-muted-foreground">Pensamentos e notas</p>
             </div>
           </Link>
-          <div className="flex flex-col gap-3 rounded-2xl bg-primary/5 p-4 border border-primary/10">
+          <Link to="/clubes" className="flex flex-col gap-3 rounded-2xl bg-primary/5 p-4 border border-primary/10 active:scale-95 transition-transform">
             <Sparkles className="size-5 text-ember" />
             <div>
               <p className="text-sm font-medium">Memórias</p>
               <p className="text-[0.65rem] text-muted-foreground">Recordações de leitura</p>
             </div>
           </div>
-        </div>
+          </Link>
+
 
       </section>
 
