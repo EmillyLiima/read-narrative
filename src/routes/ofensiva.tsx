@@ -17,10 +17,10 @@ function Ofensiva() {
     const days = new Set<string>();
     entries.forEach(e => {
       const dateStr = e.date;
-      if (typeof dateStr === 'string') {
+      if (dateStr) {
         const date = new Date(dateStr);
         if (!isNaN(date.getTime())) {
-          days.add(date.toISOString().split('T')[0]);
+          days.add(date.toISOString().split('T')[0]!);
         }
       }
     });
