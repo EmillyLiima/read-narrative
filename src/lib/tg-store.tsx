@@ -176,7 +176,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
   const patchUserBook = useCallback((bookId: string, patch: Partial<UserBook>) => {
     setState((s) => ({
       ...s,
-      userBooks: s.userBooks.map((ub) => (ub.bookId === bookId ? { ...ub, ...patch } : ub)),
+      userBooks: s.userBooks.map((ub) => (ub.bookId === bookId && ub.userId === s.reader.id ? { ...ub, ...patch } : ub)),
     }));
   }, []);
 
@@ -188,7 +188,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
       getUserBook: (bookId) => state.userBooks.find((ub) => ub.bookId === bookId && ub.userId === state.reader.id),
       entriesFor: (bookId) =>
         state.entries
-          .filter((e) => e.bookId === bookId)
+          .filter((e) => e.bookId === bookId && e.userId === state.reader.id)
           .slice()
           .sort((a, b) => (a.date < b.date ? 1 : -1)),
       updateProgress: (bookId, page) => {
@@ -337,7 +337,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
       },
       addToLibrary: (bookId, status, categories = []) => {
         setState((s) => {
-          if (s.userBooks.some(ub => ub.bookId === bookId)) return s;
+          if (s.userBooks.some(ub => ub.bookId === bookId && ub.userId === s.reader.id)) return s;
           
           const newUserBook: UserBook = {
             bookId,
