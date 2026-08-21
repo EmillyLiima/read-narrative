@@ -83,6 +83,7 @@ export function BookRow({ book, userBook }: { book: Book; userBook?: UserBook })
     <Link
       to="/obra/$bookId"
       params={{ bookId: book.id }}
+      search={{ status: 'details' }}
       className="flex gap-4 rounded-xl px-5 py-3 active:bg-accent/60"
     >
       <Cover book={book} className="w-16 shrink-0" />
