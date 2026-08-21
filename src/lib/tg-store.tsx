@@ -292,7 +292,6 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
                 id: `e${Date.now()}`,
                 bookId,
                 userId,
-                userId: s.reader.id,
                 kind,
                 text,
                 page,
