@@ -47,10 +47,10 @@ const initialState: State = {
     booksRead: 12,
     pagesRead: 3450,
   },
-
   books: seedBooks,
   entries: seedEntries,
   clubs: seedClubs,
+  followingIds: ["u1", "u2"],
 };
 
 type Ctx = State & {
@@ -146,8 +146,8 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
                 text,
                 page,
                 rating,
-                images,
-                styles,
+                images: images || [],
+                styles: styles || {},
                 date: today,
               },
               ...s.entries,
