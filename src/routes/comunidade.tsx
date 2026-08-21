@@ -241,7 +241,6 @@ function Comunidade() {
           <section className="mt-8 px-5">
             <h2 className="eyebrow uppercase tracking-[0.2em] mb-4">Seguindo</h2>
             <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-5 px-5">
-            <div className="flex items-center gap-4 overflow-x-auto pb-4 scrollbar-hide -mx-5 px-5">
               <Link 
                 to="/seguidores" 
                 className="size-14 rounded-full bg-accent/20 border-2 border-dashed border-primary/20 flex items-center justify-center shrink-0 active:scale-95 transition-transform"
