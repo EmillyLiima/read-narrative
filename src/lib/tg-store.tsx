@@ -43,6 +43,8 @@ type State = {
   discussions: Discussion[];
   comments: Comment[];
   followingIds: string[];
+  activities: Activity[];
+  users: User[];
   userCategories: string[];
   customGenres: string[];
 };
