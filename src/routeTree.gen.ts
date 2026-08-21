@@ -15,6 +15,7 @@ import { Route as ComunidadeRouteImport } from './routes/comunidade'
 import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
 import { Route as DescobrirRouteImport } from './routes/descobrir'
 import { Route as NovaObraRouteImport } from './routes/nova-obra'
+import { Route as OfensivaRouteImport } from './routes/ofensiva'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as AuthCadastroRouteImport } from './routes/auth.cadastro'
 import { Route as AuthLoginRouteImport } from './routes/auth.login'
@@ -51,6 +52,11 @@ const NovaObraRoute = NovaObraRouteImport.update({
   path: '/nova-obra',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OfensivaRoute = OfensivaRouteImport.update({
+  id: '/ofensiva',
+  path: '/ofensiva',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PerfilRoute = PerfilRouteImport.update({
   id: '/perfil',
   path: '/perfil',
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/configuracoes': typeof ConfiguracoesRoute
   '/descobrir': typeof DescobrirRoute
   '/nova-obra': typeof NovaObraRoute
+  '/ofensiva': typeof OfensivaRoute
   '/perfil': typeof PerfilRoute
   '/auth/cadastro': typeof AuthCadastroRoute
   '/auth/login': typeof AuthLoginRoute
@@ -97,6 +104,7 @@ export interface FileRoutesByTo {
   '/configuracoes': typeof ConfiguracoesRoute
   '/descobrir': typeof DescobrirRoute
   '/nova-obra': typeof NovaObraRoute
+  '/ofensiva': typeof OfensivaRoute
   '/perfil': typeof PerfilRoute
   '/auth/cadastro': typeof AuthCadastroRoute
   '/auth/login': typeof AuthLoginRoute
@@ -111,6 +119,7 @@ export interface FileRoutesById {
   '/configuracoes': typeof ConfiguracoesRoute
   '/descobrir': typeof DescobrirRoute
   '/nova-obra': typeof NovaObraRoute
+  '/ofensiva': typeof OfensivaRoute
   '/perfil': typeof PerfilRoute
   '/auth/cadastro': typeof AuthCadastroRoute
   '/auth/login': typeof AuthLoginRoute
@@ -126,6 +135,7 @@ export interface FileRouteTypes {
     | '/configuracoes'
     | '/descobrir'
     | '/nova-obra'
+    | '/ofensiva'
     | '/perfil'
     | '/auth/cadastro'
     | '/auth/login'
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/configuracoes'
     | '/descobrir'
     | '/nova-obra'
+    | '/ofensiva'
     | '/perfil'
     | '/auth/cadastro'
     | '/auth/login'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/configuracoes'
     | '/descobrir'
     | '/nova-obra'
+    | '/ofensiva'
     | '/perfil'
     | '/auth/cadastro'
     | '/auth/login'
@@ -166,6 +178,7 @@ export interface RootRouteChildren {
   ConfiguracoesRoute: typeof ConfiguracoesRoute
   DescobrirRoute: typeof DescobrirRoute
   NovaObraRoute: typeof NovaObraRoute
+  OfensivaRoute: typeof OfensivaRoute
   PerfilRoute: typeof PerfilRoute
   AuthCadastroRoute: typeof AuthCadastroRoute
   AuthLoginRoute: typeof AuthLoginRoute
@@ -217,6 +230,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NovaObraRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ofensiva': {
+      id: '/ofensiva'
+      path: '/ofensiva'
+      fullPath: '/ofensiva'
+      preLoaderRoute: typeof OfensivaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/perfil': {
       id: '/perfil'
       path: '/perfil'
@@ -262,6 +282,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfiguracoesRoute: ConfiguracoesRoute,
   DescobrirRoute: DescobrirRoute,
   NovaObraRoute: NovaObraRoute,
+  OfensivaRoute: OfensivaRoute,
   PerfilRoute: PerfilRoute,
   AuthCadastroRoute: AuthCadastroRoute,
   AuthLoginRoute: AuthLoginRoute,
