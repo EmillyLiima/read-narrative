@@ -119,8 +119,9 @@ function Inicio() {
               <p className="text-sm font-medium">Memórias</p>
               <p className="text-[0.65rem] text-muted-foreground">Recordações de leitura</p>
             </div>
-          </div>
           </Link>
+        </div>
+
 
 
       </section>
