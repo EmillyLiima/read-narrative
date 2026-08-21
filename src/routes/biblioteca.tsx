@@ -54,7 +54,7 @@ function Biblioteca() {
         {abasExtended.map((s) => (
           <button
             key={s}
-            onClick={() => setAba(s)}
+            onClick={() => setAba(s as any)}
             className={cn(
               "h-9 shrink-0 rounded-full px-4 text-xs font-semibold tracking-wide transition-colors",
               aba === s
