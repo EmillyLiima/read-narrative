@@ -24,7 +24,7 @@ function NovoRegistro() {
   const navigate = useNavigate();
   const search = useSearch({ from: '/novo-registro' });
   const bookId = search.bookId;
-  const { books, userBooks, addEntry, isAuthenticated } = useTg();
+  const { books, userBooks, addEntry, isAuthenticated, reader } = useTg();
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -35,7 +35,7 @@ function NovoRegistro() {
   if (!isAuthenticated) return null;
 
   
-  const ubAtual = userBooks.find(ub => ub.bookId === bookId) || userBooks.find(ub => ub.status === "lendo") || userBooks[0];
+  const ubAtual = userBooks.find(ub => ub.bookId === bookId && ub.userId === reader.id) || userBooks.find(ub => ub.status === "lendo" && ub.userId === reader.id) || userBooks.find(ub => ub.userId === reader.id);
   const activeBook = ubAtual ? books.find(b => b.id === ubAtual.bookId) : books[0];
   
   const [formData, setFormData] = useState({

@@ -17,7 +17,7 @@ export const Route = createFileRoute("/clubes")({
 
 function Clubes() {
   const navigate = useNavigate();
-  const { clubs, addClub, toggleClub, getBook, isAuthenticated } = useTg();
+  const { clubs, addClub, toggleClub, getBook, isAuthenticated, reader } = useTg();
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -65,7 +65,7 @@ function Clubes() {
       bookId: newClub.bookId,
       frequency: newClub.frequency,
       isPublic: newClub.isPublic,
-      adminId: "u0", // Current user
+      adminId: reader.id, // Current user
       meta: meta
     });
     toast.success("Clube criado com sucesso!");

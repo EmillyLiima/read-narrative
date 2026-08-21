@@ -18,6 +18,7 @@ export type EntryKind = "nota" | "citacao" | "memoria" | "resenha" | "foto";
 export type Entry = {
   id: string;
   bookId: string;
+  userId: string;
   kind: EntryKind;
   date: string;
   text: string;
@@ -104,6 +105,7 @@ export type UserBook = {
   rating?: number | undefined;
   isFavorite: boolean;
   personalCategories: string[];
+  userId: string;
 };
 
 export type Comment = {
@@ -218,6 +220,7 @@ export const seedUserBooks: UserBook[] = [
     currentPage: 218,
     isFavorite: true,
     personalCategories: ["Favoritos", "Ficção Científica"],
+    userId: "u0",
   },
   {
     bookId: "kioto",
@@ -225,6 +228,7 @@ export const seedUserBooks: UserBook[] = [
     currentPage: 64,
     isFavorite: false,
     personalCategories: ["Mangás"],
+    userId: "u0",
   },
   {
     bookId: "farol",
@@ -232,6 +236,7 @@ export const seedUserBooks: UserBook[] = [
     currentPage: 0,
     isFavorite: false,
     personalCategories: ["Suspense"],
+    userId: "u0",
   },
   {
     bookId: "jardim",
@@ -240,6 +245,7 @@ export const seedUserBooks: UserBook[] = [
     rating: 5,
     isFavorite: true,
     personalCategories: ["Favoritos"],
+    userId: "u0",
   },
 ];
 
@@ -247,6 +253,7 @@ export const seedEntries: Entry[] = [
   {
     id: "e1",
     bookId: "duna",
+    userId: "u0",
     kind: "nota",
     date: "2026-08-18",
     text: "Eu não esperava gostar tanto desse personagem.",
@@ -255,6 +262,7 @@ export const seedEntries: Entry[] = [
   {
     id: "e2",
     bookId: "duna",
+    userId: "u0",
     kind: "citacao",
     date: "2026-08-19",
     text: "Não devo ter medo. O medo é o assassino da mente.",
@@ -263,6 +271,7 @@ export const seedEntries: Entry[] = [
   {
     id: "e3",
     bookId: "duna",
+    userId: "u0",
     kind: "memoria",
     date: "2026-08-20",
     text: "Li dois capítulos no ônibus, com chuva na janela. Foi bom.",
@@ -271,12 +280,14 @@ export const seedEntries: Entry[] = [
   {
     id: "e4",
     bookId: "jardim",
+    userId: "u0",
     kind: "resenha",
     date: "2026-07-02",
     text: "Terminei com aquela sensação de querer voltar ao começo. Um livro sobre o que guardamos.",
     rating: 5,
   },
 ];
+
 
 export const seedClubs: Club[] = [
   {

@@ -44,7 +44,7 @@ export const Route = createFileRoute("/obra/$bookId")({
 function PaginaDaObra() {
   const { bookId } = Route.useParams();
   const search = Route.useSearch();
-  const { getBook, getUserBook, entriesFor, updateProgress, setStatus, rate, addToLibrary, isAuthenticated } = useTg();
+  const { getBook, getUserBook, entriesFor, updateProgress, setStatus, rate, addToLibrary, isAuthenticated, reader: currentUser } = useTg();
   const book = getBook(bookId);
   const userBook = getUserBook(bookId);
   const entries = entriesFor(bookId);

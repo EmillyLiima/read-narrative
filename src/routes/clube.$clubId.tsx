@@ -236,7 +236,7 @@ function ClubeView() {
             )}
           </div>
           
-          {club.adminId === "u0" && (
+          {club.adminId === reader.id && (
             <Button className="w-full mt-6 bg-paper border border-primary/20 text-primary rounded-xl py-6 font-bold hover:bg-primary/5">
               Criar Nova Discussão
             </Button>
