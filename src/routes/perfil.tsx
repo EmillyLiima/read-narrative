@@ -77,8 +77,9 @@ function Perfil() {
   const livrosNoAno = userBooksLidos.length;
 
   return (
-    <div className="pb-32">
+    <div className="pb-32 bg-background min-h-screen">
       <header className="px-5 pt-10 pb-6 flex flex-col items-center text-center">
+
         <div className="relative mb-4 group">
           <div className="size-28 rounded-[2.5rem] bg-paper border-4 border-background p-1 shadow-xl overflow-hidden transition-transform active:scale-95">
             <div className="size-full rounded-[2rem] bg-accent/50 flex items-center justify-center text-3xl font-bold text-primary overflow-hidden">
