@@ -18,7 +18,18 @@ export const Route = createFileRoute("/nova-obra")({
     ],
   }),
   component: NovaObra,
-});
+  });
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData(prev => ({ ...prev, cover: reader.result as string }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
 const field =
   "h-12 w-full rounded-xl border border-input bg-card px-4 text-sm outline-none placeholder:text-muted-foreground/70 focus:border-primary";
