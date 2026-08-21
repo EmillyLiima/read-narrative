@@ -1,22 +1,24 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-/*
-# TRILHA DE LEITURA — CLUBES
 
-## PROMPT 9B.2 — ADMINISTRAÇÃO E MODERAÇÃO (CONCLUÍDO)
+/**
+ * For the code present, I get the error below.
+ * 
+ * Please think step-by-step in order to resolve it.
+ * ```
+ * Rendered more hooks than during the previous render.
+ * 
+ * {
+ *   "timestamp": 1787355680673,
+ *   "error_type": "RUNTIME_ERROR",
+ *   "filename": "/clube/club-1787355658866-784",
+ *   "lineno": 0,
+ *   "colno": 0,
+ *   "stack": "Error: Rendered more hooks than during the previous render.\n    at updateWorkInProgressHook (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/node_modules/.vite/deps/react-dom_client.js?v=78954c4d:4325:12)\n    at updateReducer (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/node_modules/.vite/deps/react-dom_client.js?v=78954c4d:4416:29)\n    at Object.useState (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/node_modules/.vite/deps/react-dom_client.js?v=78954c4d:13299:13)\n    at exports.useState (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/node_modules/.vite/deps/react.js?v=78954c4d:748:31)\n    at ClubeView (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/src/routes/clube.$clubId.tsx?t=1787355400143&tsr-split=component:314:40)\n    at Object.react_stack_bottom_frame (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/node_modules/.vite/deps/react-dom_client.js?v=78954c4d:12864:12)\n    at renderWithHooks (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/node_modules/.vite/deps/react-dom_client.js?v=78954c4d:4211:19)\n    at updateFunctionComponent (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/node_modules/.vite/deps/react-dom_client.js?v=78954c4d:5567:16)\n    at beginWork (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/node_modules/.vite/deps/react-dom_client.js?v=78954c4d:6138:20)\n    at runWithFiberInDEV (https://b53f9e5f-b066-4255-b77e-6bc844f79259.lovableproject.com/node_modules/.vite/deps/react-dom_client.js?v=78954c4d:850:66)",
+ *   "has_blank_screen": true
+ * }
+ * ```
+ */
 
-O sistema de administração de clubes foi implementado, permitindo que os criadores gerenciem seus clubes de forma completa.
-
-Funcionalidades:
-- Identificação automática do criador como administrador no momento da criação.
-- Nova interface administrativa exclusiva para o admin integrada na página do clube.
-- Edição de informações do clube (nome, descrição, tema, frequência).
-- Alteração do livro atual do clube via banco de obras, atualizando a jornada coletiva.
-- Gestão de membros (visualização e remoção de membros comuns, impedindo a auto-remoção do admin).
-- Exclusão permanente do clube com alerta de segurança.
-- Criação, edição e exclusão de discussões exclusivas para o administrador.
-- Verificação rigorosa de permissões no Store para todas as operações administrativas.
-- Preservação integral dos sistemas de spoilers, chat e dados existentes dos prompts anteriores.
-*/
 import { useState, useEffect, useMemo } from "react";
 
 /*
