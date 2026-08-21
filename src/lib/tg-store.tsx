@@ -63,6 +63,7 @@ const initialState: State = {
 
 type Ctx = State & {
   discussions: typeof seedDiscussions;
+  comments: typeof seedComments;
   getBook: (id: string) => Book | undefined;
   getUserBook: (bookId: string) => UserBook | undefined;
   entriesFor: (bookId: string) => Entry[];
@@ -83,6 +84,10 @@ type Ctx = State & {
   updateEntry: (entryId: string, updates: Partial<Entry>) => void;
   deleteEntry: (entryId: string) => void;
   addClub: (club: Omit<Club, "id" | "joined" | "members">) => string;
+  joinClub: (clubId: string) => void;
+  leaveClub: (clubId: string) => void;
+  addDiscussion: (clubId: string, data: { title: string; text: string; unlockAtPercent: number }) => void;
+  addComment: (discussionId: string, text: string) => void;
   followUser: (userId: string) => void;
   unfollowUser: (userId: string) => void;
   addBook: (book: Omit<Book, "id" | "createdAt" | "addedCount" | "readingCount" | "completedCount">) => string;
