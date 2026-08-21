@@ -322,7 +322,7 @@ function Perfil() {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter className="flex-col sm:flex-col gap-2 mt-4">
-              <AlertDialogAction onClick={logout} className="rounded-2xl h-12 bg-ember text-ember-foreground font-bold order-first sm:order-first">
+              <AlertDialogAction onClick={() => { logout(); navigate({ to: "/landing" }); }} className="rounded-2xl h-12 bg-ember text-ember-foreground font-bold order-first sm:order-first">
                 Sim, sair
               </AlertDialogAction>
               <AlertDialogCancel className="rounded-2xl h-12 font-bold border-none bg-accent/20">
