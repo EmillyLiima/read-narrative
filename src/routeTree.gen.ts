@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as BibliotecaRouteImport } from './routes/biblioteca'
 import { Route as DescobrirRouteImport } from './routes/descobrir'
 import { Route as NovaObraRouteImport } from './routes/nova-obra'
+import { Route as ObraBookIdRouteImport } from './routes/obra.$bookId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +35,25 @@ const NovaObraRoute = NovaObraRouteImport.update({
   path: '/nova-obra',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ObraBookIdRoute = ObraBookIdRouteImport.update({
+  id: '/obra/$bookId',
+  path: '/obra/$bookId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/biblioteca': typeof BibliotecaRoute
   '/descobrir': typeof DescobrirRoute
   '/nova-obra': typeof NovaObraRoute
+  '/obra/$bookId': typeof ObraBookIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/biblioteca': typeof BibliotecaRoute
   '/descobrir': typeof DescobrirRoute
   '/nova-obra': typeof NovaObraRoute
+  '/obra/$bookId': typeof ObraBookIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +61,20 @@ export interface FileRoutesById {
   '/biblioteca': typeof BibliotecaRoute
   '/descobrir': typeof DescobrirRoute
   '/nova-obra': typeof NovaObraRoute
+  '/obra/$bookId': typeof ObraBookIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/biblioteca' | '/descobrir' | '/nova-obra'
+  fullPaths: '/' | '/biblioteca' | '/descobrir' | '/nova-obra' | '/obra/$bookId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/biblioteca' | '/descobrir' | '/nova-obra'
-  id: '__root__' | '/' | '/biblioteca' | '/descobrir' | '/nova-obra'
+  to: '/' | '/biblioteca' | '/descobrir' | '/nova-obra' | '/obra/$bookId'
+  id:
+    | '__root__'
+    | '/'
+    | '/biblioteca'
+    | '/descobrir'
+    | '/nova-obra'
+    | '/obra/$bookId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +82,7 @@ export interface RootRouteChildren {
   BibliotecaRoute: typeof BibliotecaRoute
   DescobrirRoute: typeof DescobrirRoute
   NovaObraRoute: typeof NovaObraRoute
+  ObraBookIdRoute: typeof ObraBookIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +115,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NovaObraRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/obra/$bookId': {
+      id: '/obra/$bookId'
+      path: '/obra/$bookId'
+      fullPath: '/obra/$bookId'
+      preLoaderRoute: typeof ObraBookIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +130,7 @@ const rootRouteChildren: RootRouteChildren = {
   BibliotecaRoute: BibliotecaRoute,
   DescobrirRoute: DescobrirRoute,
   NovaObraRoute: NovaObraRoute,
+  ObraBookIdRoute: ObraBookIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

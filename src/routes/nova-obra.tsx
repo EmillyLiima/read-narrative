@@ -36,7 +36,10 @@ function NovaObra() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return toast("Dê um título para a obra.");
+    if (!title.trim()) {
+      toast("Dê um título para a obra.");
+      return;
+    }
     const id = addBook({
       title: title.trim(),
       author: author.trim() || "Autor desconhecido",
