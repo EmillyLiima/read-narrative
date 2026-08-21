@@ -78,7 +78,7 @@ function NovaObra() {
     addToLibrary(bookId, status, selectedCategories);
     
     toast.success("Obra adicionada à sua biblioteca!");
-    navigate({ to: "/obra/$bookId", params: { bookId } });
+    navigate({ to: "/obra/$bookId", params: { bookId }, search: { status: 'details' } });
   };
 
   const allGenres = [...genres, ...customGenres, "Outro"];
