@@ -324,9 +324,11 @@ function ClubeView() {
           </div>
           
           {club.adminId === reader.id && (
-            <Button className="w-full mt-6 bg-paper border border-primary/20 text-primary rounded-xl py-6 font-bold hover:bg-primary/5">
-              Criar Nova Discussão
-            </Button>
+            <div className="flex flex-col gap-3">
+              <Button onClick={() => toast.info("Funcionalidade de edição em desenvolvimento")} className="w-full bg-paper border border-primary/20 text-primary rounded-xl py-6 font-bold hover:bg-primary/5">
+                Administrar Clube
+              </Button>
+            </div>
           )}
         </section>
       )}
