@@ -16,7 +16,7 @@ import { useTg } from "@/lib/tg-store";
 import { Cover, ProgressBar, Stars } from "@/components/tg/BookBits";
 import { percent, entryLabel, formatDate } from "@/lib/tg-data";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+
 
 export const Route = createFileRoute("/obra/$bookId")({
   component: PaginaDaObra,
