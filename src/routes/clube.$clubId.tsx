@@ -15,7 +15,8 @@ export const Route = createFileRoute("/clube/$clubId")({
 function ClubeView() {
   const { clubId } = Route.useParams();
   const navigate = useNavigate();
-  const { clubs, reader, getBook, getUserBook, toggleClub } = useTg();
+  const { clubs, reader, getBook, getUserBook, toggleClub, discussions: allDiscussions } = useTg();
+  const discussions = allDiscussions.filter(d => d.clubId === clubId);
   const club = clubs.find(c => c.id === clubId);
   const book = club ? getBook(club.bookId) : null;
   const userBook = club ? getUserBook(club.bookId) : null;
