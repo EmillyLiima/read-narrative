@@ -57,6 +57,7 @@ export function ProgressBar({
     if (!onChange) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const touch = e.touches[0];
+    if (!touch) return;
     const x = touch.clientX - rect.left;
     const percentage = Math.round((x / rect.width) * 100);
     onChange(Math.max(0, Math.min(100, percentage)));

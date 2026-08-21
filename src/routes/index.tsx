@@ -530,7 +530,7 @@ function useSaudacao() {
 }
 
 function Inicio() {
-  const { isAuthenticated, reader, books, userBooks, entries } = useTg();
+  const { isAuthenticated, reader, books, userBooks, entries, updateProgress } = useTg();
   const navigate = useNavigate();
   const saudacao = useSaudacao();
 
@@ -619,7 +619,7 @@ function Inicio() {
                     value={p} 
                     onChange={(newPercent) => {
                       const newPage = Math.round((newPercent / 100) * atual.pages);
-                      useTg.getState().updateProgress(atual.id, newPage);
+                      updateProgress(atual.id, newPage);
                     }}
                   />
                   <p className="mt-2 text-[0.6rem] text-muted-foreground italic text-center opacity-60">
