@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { ChevronLeft, Plus, X, NotebookPen, Quote, Sparkles, Camera, Star, Save, Bold, Italic, List } from "lucide-react";
+import { ChevronLeft, Plus, X, NotebookPen, Quote, Sparkles, Camera, Star, Save, Bold, Italic, List, BookOpen } from "lucide-react";
 import { useState } from "react";
 import { useTg } from "@/lib/tg-store";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Stars } from "@/components/tg/BookBits";
-import { type EntryKind } from "@/lib/tg-data";
+import { type EntryKind, entryLabel } from "@/lib/tg-data";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/novo-registro")({
   validateSearch: (search: Record<string, unknown>) => {
@@ -21,7 +22,8 @@ export const Route = createFileRoute("/novo-registro")({
 
 function NovoRegistro() {
   const navigate = useNavigate();
-  const { bookId } = useSearch({ from: '/novo-registro' });
+  const search = useSearch({ from: '/novo-registro' });
+  const bookId = search.bookId;
   const { books, addEntry } = useTg();
   const activeBook = books.find(b => b.id === bookId) || books.find(b => b.status === "lendo") || books[0];
   
@@ -35,6 +37,7 @@ function NovoRegistro() {
     styles: { bold: false, italic: false, isQuote: false, isList: false, isHeading: false },
     stickers: [] as string[],
   });
+  const [showTypeSelector, setShowTypeSelector] = useState(!search.bookId);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -68,58 +71,88 @@ function NovoRegistro() {
     navigate({ to: `/obra/${formData.bookId}` });
   };
 
+  if (showTypeSelector) {
+    return (
+      <div className="min-h-screen bg-background p-6 flex flex-col justify-center animate-in fade-in duration-500">
+        <header className="absolute top-0 left-0 right-0 p-8 flex justify-between items-center">
+          <button onClick={() => navigate({ to: "/" })} className="size-10 flex items-center justify-center rounded-full bg-accent/50">
+            <X className="size-5" />
+          </button>
+        </header>
+        
+        <div className="space-y-8 max-w-sm mx-auto w-full">
+          <div className="text-center space-y-2">
+            <h2 className="font-display text-2xl">O que você quer guardar desta leitura?</h2>
+            <p className="text-muted-foreground text-sm">Escolha o tipo de página para o seu diário</p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            {[
+              { id: "nota", icon: NotebookPen, label: "Nota", desc: "Pensamentos livres" },
+              { id: "citacao", icon: Quote, label: "Citação", desc: "Frases marcantes" },
+              { id: "memoria", icon: Sparkles, label: "Memória", desc: "Momentos especiais" },
+              { id: "resenha", icon: Star, label: "Resenha", desc: "Opinião editorial" },
+            ].map((item) => (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setFormData(prev => ({ ...prev, kind: item.id as EntryKind }));
+                  setShowTypeSelector(false);
+                }}
+                className="flex flex-col items-center gap-3 p-6 rounded-[2rem] bg-paper border border-border/40 soft-shadow active:scale-95 transition-all hover:bg-accent/10"
+              >
+                <div className="size-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+                  <item.icon className="size-6 text-primary" />
+                </div>
+                <div className="text-center">
+                  <span className="block font-bold text-[0.6rem] uppercase tracking-wider">{item.label}</span>
+                  <span className="text-[0.5rem] text-muted-foreground">{item.desc}</span>
+                </div>
+              </button>
+            ))}
+            <button
+              onClick={() => {
+                setFormData(prev => ({ ...prev, kind: "foto" as EntryKind }));
+                setShowTypeSelector(false);
+              }}
+              className="col-span-2 flex items-center gap-4 p-5 rounded-[2rem] bg-paper border border-border/40 soft-shadow active:scale-95 transition-all hover:bg-accent/10"
+            >
+              <div className="size-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+                <Camera className="size-6 text-primary" />
+              </div>
+              <div className="text-left">
+                <span className="block font-bold text-xs uppercase tracking-wider">Memória Visual</span>
+                <span className="text-[0.6rem] text-muted-foreground">Adicione fotos e legendas</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-background pb-20">
+    <div className="min-h-screen bg-background pb-20 animate-in slide-in-from-bottom-4 duration-500">
       <header className="sticky top-0 z-30 flex items-center justify-between bg-background/80 px-5 pt-8 pb-4 backdrop-blur-md">
-        <button onClick={() => navigate({ to: "/" })} className="size-10 flex items-center justify-center rounded-full bg-accent/50">
-          <X className="size-5" />
+        <button onClick={() => setShowTypeSelector(true)} className="size-10 flex items-center justify-center rounded-full bg-accent/50">
+          <ChevronLeft className="size-5" />
         </button>
-        <h1 className="title-xl text-base">Novo Registro</h1>
-        <button onClick={handleSave} className="text-primary font-bold text-sm uppercase tracking-widest">Salvar</button>
+        <h1 className="title-xl text-base">{entryLabel[formData.kind]}</h1>
+        <button onClick={handleSave} className="text-primary font-bold text-sm uppercase tracking-widest">Guardar</button>
       </header>
 
-      <div className="px-5 mt-6 space-y-8">
-        {/* Seleção de Obra */}
-        <section className="space-y-3">
-          <Label className="eyebrow">Obra</Label>
-          <div className="grid grid-cols-1 gap-2">
-            <select 
-              className="w-full p-4 rounded-2xl bg-paper border border-border/50 title-xl text-sm"
-              value={formData.bookId}
-              onChange={(e) => setFormData({...formData, bookId: e.target.value})}
+      <div className="px-5 mt-6 space-y-10">
+        {/* Seleção de Obra (Discreta) */}
+        <div className="flex items-center gap-3 px-2">
+           <div className="size-8 rounded-lg bg-accent/30 flex items-center justify-center overflow-hidden">
+             {activeBook?.cover ? <img src={activeBook.cover} className="size-full object-cover" /> : <BookOpen className="size-4 opacity-30" />}
+           </div>
+           <div>
+             <p className="text-[0.6rem] eyebrow leading-none mb-1">Registrando em</p>
+             <p className="text-xs font-display truncate max-w-[150px]">{activeBook?.title}</p>
+           </div>
+        </div>
 
-            >
-              {books.map(b => (
-                <option key={b.id} value={b.id}>{b.title}</option>
-              ))}
-            </select>
-          </div>
-        </section>
-
-        {/* Tipo de Registro */}
-        <section className="space-y-3">
-          <Label className="eyebrow">Tipo de Registro</Label>
-          <RadioGroup 
-            value={formData.kind} 
-            onValueChange={(v) => setFormData({...formData, kind: v as EntryKind})}
-            className="grid grid-cols-4 gap-2"
-          >
-            {[
-              { id: "nota", icon: NotebookPen, label: "Nota" },
-              { id: "citacao", icon: Quote, label: "Citação" },
-              { id: "memoria", icon: Sparkles, label: "Memória" },
-              { id: "resenha", icon: Star, label: "Resenha" },
-            ].map((item) => (
-              <Label key={item.id} htmlFor={item.id} className="cursor-pointer">
-                <RadioGroupItem value={item.id} id={item.id} className="sr-only" />
-                <div className={`flex flex-col items-center gap-2 p-3 rounded-2xl border transition-all ${formData.kind === item.id ? 'bg-primary border-primary text-primary-foreground' : 'bg-paper border-border/50 text-muted-foreground'}`}>
-                  <item.icon className="size-5" />
-                  <span className="text-[0.6rem] font-bold uppercase tracking-wider">{item.label}</span>
-                </div>
-              </Label>
-            ))}
-          </RadioGroup>
-        </section>
 
         {/* Conteúdo */}
         <section className="space-y-3">
@@ -159,8 +192,20 @@ function NovoRegistro() {
             </div>
           </div>
           <Textarea 
-            placeholder={formData.kind === 'citacao' ? "Escreva a citação aqui..." : "O que você está pensando?"}
-            className={`min-h-[200px] p-6 rounded-[2rem] bg-paper border-border/50 text-base leading-relaxed sketchbook-paper shadow-inner ${formData.kind === 'citacao' || formData.styles.isQuote ? 'hand italic text-lg' : ''} ${formData.styles.bold ? 'font-bold' : ''} ${formData.styles.italic ? 'italic' : ''} ${formData.styles.isHeading ? 'text-xl font-display' : ''} ${formData.styles.isList ? 'list-disc pl-8' : ''}`}
+            placeholder={
+              formData.kind === 'citacao' ? "“Escreva a frase marcante aqui...”" : 
+              formData.kind === 'memoria' ? "O que aconteceu nesta leitura?" :
+              formData.kind === 'resenha' ? "Minhas impressões finais sobre a obra..." :
+              "Escreva livremente..."
+            }
+            className={cn(
+              "min-h-[250px] p-8 rounded-[2.5rem] bg-paper border-border/30 text-base leading-relaxed sketchbook-paper shadow-inner transition-all",
+              (formData.kind === 'citacao' || formData.styles.isQuote) && "hand italic text-xl",
+              formData.styles.bold && "font-bold",
+              formData.styles.italic && "italic",
+              formData.styles.isHeading && "text-2xl font-display",
+              formData.styles.isList && "list-disc pl-10"
+            )}
             value={formData.text}
             onChange={(e) => setFormData({...formData, text: e.target.value})}
           />
@@ -189,20 +234,22 @@ function NovoRegistro() {
 
         {/* Foto (Real) */}
         <section className="space-y-3">
-          <Label className="eyebrow">Adicionar Fotos e Imagens</Label>
+          <Label className="eyebrow">Adicionar Memória Visual</Label>
           <div className="grid grid-cols-2 gap-3">
             {formData.images.map((img, i) => (
-              <div key={i} className="relative aspect-video rounded-3xl overflow-hidden border border-border/50 shadow-sm">
-                <img src={img} className="size-full object-cover" alt={`Upload ${i}`} />
+              <div key={i} className="relative aspect-video rounded-3xl overflow-hidden border border-border/20 shadow-md sketchbook-paper p-1">
+                <div className="size-full rounded-2xl overflow-hidden">
+                  <img src={img} className="size-full object-cover" alt={`Upload ${i}`} />
+                </div>
                 <button 
                   onClick={() => setFormData(prev => ({ ...prev, images: prev.images.filter((_, idx) => idx !== i) }))}
-                  className="absolute top-2 right-2 size-6 rounded-full bg-black/50 text-white flex items-center justify-center"
+                  className="absolute top-2 right-2 size-6 rounded-full bg-black/50 text-white flex items-center justify-center backdrop-blur-sm"
                 >
                   <X className="size-3" />
                 </button>
               </div>
             ))}
-            <label className="aspect-video rounded-3xl border-2 border-dashed border-border/50 flex flex-col items-center justify-center gap-2 text-muted-foreground hover:bg-accent/10 transition-colors cursor-pointer group">
+            <label className="aspect-video rounded-[2rem] border-2 border-dashed border-border/30 flex flex-col items-center justify-center gap-2 text-muted-foreground hover:bg-accent/10 transition-all cursor-pointer group">
               <div className="size-10 rounded-2xl bg-primary/5 flex items-center justify-center group-hover:scale-110 transition-transform">
                 <Camera className="size-5 text-primary/40" />
               </div>
@@ -243,11 +290,11 @@ function NovoRegistro() {
           )}
         </section>
 
-        <div className="flex gap-4 pt-4">
-          <Button onClick={() => navigate({ to: "/" })} variant="outline" className="flex-1 py-6 rounded-2xl">Cancelar</Button>
-          <Button onClick={handleSave} className="flex-1 bg-primary text-primary-foreground py-6 rounded-2xl text-base font-bold flex items-center gap-2">
+        <div className="flex gap-4 pt-6 border-t border-border/10">
+          <Button onClick={() => setShowTypeSelector(true)} variant="outline" className="flex-1 py-7 rounded-[2rem] border-border/30 text-muted-foreground hover:bg-accent/10">Trocar Tipo</Button>
+          <Button onClick={handleSave} className="flex-1 bg-primary text-primary-foreground py-7 rounded-[2.5rem] text-base font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/20 active:scale-95 transition-all">
             <Save className="size-5" />
-            Salvar
+            Guardar Página
           </Button>
         </div>
       </div>
