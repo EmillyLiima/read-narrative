@@ -1,30 +1,32 @@
-# Plano de Correção: Clubes, Discussões e Persistência
+# Plano de Implementação — Administração de Clubes (Prompt 9B.2)
 
-Corrigir problemas funcionais nos fluxos de clubes e discussões, garantindo persistência e isolamento de dados.
+Vamos adicionar controles administrativos aos clubes, permitindo que o criador (admin) gerencie o livro atual, membros e discussões.
 
-## 1. Correções no Store (`src/lib/tg-store.tsx`)
-- Remover a sobrescrita de `discussions` no `useMemo` do Provider que estava forçando o uso dos seeds.
-- Garantir que `addComment` e `addDiscussion` atualizem o estado corretamente.
-- Implementar suporte para "Chat Geral" do clube utilizando o modelo de `Comment` com um ID de discussão especial (`club-ID-general`).
+## Alterações Sugeridas
 
-## 2. Correções na Tela de Clube (`src/routes/clube.$clubId.tsx`)
-- **Chat Geral**:
-    - Substituir o mock estático por mensagens reais do Store filtradas pelo ID especial do chat geral do clube.
-    - Implementar o envio de mensagens chamando `addComment`.
-- **Discussões e Spoilers**:
-    - Implementar a visualização da conversa de uma discussão específica ao clicar nela (usando um estado local `selectedDiscussionId`).
-    - Garantir que a lógica de bloqueio por progresso (UserBook) funcione corretamente e mostre o feedback visual de spoiler.
-    - Permitir voltar da visualização de discussão para a lista de discussões.
+### 1. `src/lib/tg-store.tsx` (Backend/Store)
+- **Atualizar `updateClub`**: Criar função para permitir que o administrador edite os dados do clube (nome, descrição, livro atual, etc.).
+- **Atualizar `removeMember`**: Criar função para que o administrador remova membros (exceto a si mesmo).
+- **Atualizar `deleteClub`**: Criar função para excluir o clube.
+- **Segurança**: Validar em todas as funções administrativas se o `reader.id` coincide com o `adminId` do clube.
+- **Discussões**: Adicionar funções `updateDiscussion` e `deleteDiscussion`.
 
-## 3. Correções na Criação de Clubes (`src/routes/clubes.tsx`)
-- Garantir que novos clubes tenham IDs únicos e não compartilhem referências com o clube seed.
-- Validar se a seleção de livro padrão faz sentido.
+### 2. `src/routes/clube.$clubId.tsx` (Interface do Clube)
+- **Botão Administrativo**: Mostrar um botão "Configurações" ou "Administrar" no cabeçalho se `club.adminId === reader.id`.
+- **Nova Rota ou Modal**: Criar uma interface para as opções administrativas (Editar Clube, Gerenciar Membros, etc.).
+- **Troca de Livro**: Interface para selecionar uma obra do banco de obras para ser o livro atual do clube.
+- **Gestão de Discussões**: Permitir que o admin edite ou exclua discussões existentes.
 
-## 4. Atualização de Dashboard (`src/routes/index.tsx`)
-- Atualizar o texto visual conforme solicitado pelo usuário.
+### 3. `src/routes/clube.$clubId.admin.tsx` (Nova Rota ou Sub-telas)
+- Implementar as telas de formulário para edição do clube.
+- Lista de membros com opção de remover.
 
-## 5. Verificação e Testes
-- Testar envio de mensagens no chat geral e em discussões.
-- Verificar se as mensagens persistem após navegação e recarregamento.
-- Testar criação de múltiplos clubes e garantir que são independentes.
-- Validar bloqueio de spoilers com diferentes progressos de leitura.
+### 4. `src/routes/index.tsx`
+- Atualizar o status para o Prompt 9B.2.
+
+## Testes Passo a Passo
+1. Criar um novo clube e verificar se o `adminId` é o do usuário logado.
+2. Acessar o clube recém-criado e ver o botão de administração.
+3. Alterar o livro atual do clube e verificar se a capa e a jornada coletiva mudaram.
+4. Tentar acessar a administração de um clube onde não é admin e verificar se o botão está oculto.
+5. Criar e depois excluir uma discussão como admin.
