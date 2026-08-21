@@ -16,9 +16,9 @@ function Ofensiva() {
   const readDays = useMemo(() => {
     const days = new Set<string>();
     entries.forEach(e => {
-      if (e.date) {
-        // Assume e.date is YYYY-MM-DD
-        const date = new Date(e.date);
+      const dateStr = e.date;
+      if (dateStr) {
+        const date = new Date(dateStr);
         if (!isNaN(date.getTime())) {
           days.add(date.toISOString().split('T')[0]);
         }
