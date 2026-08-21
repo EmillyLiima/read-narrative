@@ -79,7 +79,7 @@ function Descobrir() {
             <p className="eyebrow mb-3 px-5">Populares entre leitores</p>
             <div className="no-scrollbar flex gap-4 overflow-x-auto px-5 pb-1">
               {popularBooks.map((b) => (
-                <Link key={b.id} to="/obra/$bookId" params={{ bookId: b.id }} className="w-28 shrink-0 active:scale-95 transition-transform">
+                <Link key={b.id} to="/obra/$bookId" params={{ bookId: b.id }} search={{ status: 'details' }} className="w-28 shrink-0 active:scale-95 transition-transform">
                   <Cover book={b} />
                   <p className="mt-2 truncate font-display text-xs">{b.title}</p>
                   <p className="truncate text-[0.65rem] text-muted-foreground">
