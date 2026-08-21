@@ -122,7 +122,7 @@ function PaginaDaObra() {
       <section className="mt-10 px-5">
         <div className="flex items-center justify-between mb-6">
           <h3 className="eyebrow">Caderno de leitura</h3>
-          <Link to="/novo-registro" className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm active:scale-95 transition-transform">
+          <Link to="/novo-registro" search={{ bookId: book.id }} className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm active:scale-95 transition-transform">
             <Plus className="size-5" />
           </Link>
 

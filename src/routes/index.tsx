@@ -106,7 +106,7 @@ function Inicio() {
           <span className="text-[0.7rem] text-muted-foreground uppercase tracking-widest">Ver tudo</span>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <Link to="/novo-registro" className="flex flex-col gap-3 rounded-2xl bg-accent/30 p-4 active:scale-95 transition-transform">
+          <Link to="/novo-registro" search={{}} className="flex flex-col gap-3 rounded-2xl bg-accent/30 p-4 active:scale-95 transition-transform">
             <NotebookPen className="size-5 text-primary" />
             <div>
               <p className="text-sm font-medium">Novo registro</p>
