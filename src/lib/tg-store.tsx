@@ -110,6 +110,8 @@ type Ctx = State & {
   toggleClub: (clubId: string) => void;
   addCategory: (name: string) => void;
   addGenre: (name: string) => void;
+  addActivity: (userId: string, type: ActivityType, bookId?: string, clubId?: string, data?: Activity["data"]) => void;
+  getUser: (userId: string) => User | undefined;
 };
 
 const TgContext = createContext<Ctx | null>(null);
