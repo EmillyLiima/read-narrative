@@ -30,8 +30,12 @@ export const Route = createFileRoute("/perfil")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  beforeLoad: ({ context, location }) => {
+    // Auth logic in component
+  },
   component: Perfil,
 });
+
 
 function Perfil() {
   const { reader, books, userBooks, clubs, logout, entries, isAuthenticated } = useTg();
