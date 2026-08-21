@@ -60,7 +60,9 @@ type State = {
 const initialState: State = {
   isAuthenticated: false,
   reader: {
+    id: "visitor",
     name: "Visitante",
+
     username: "@visitante",
     email: "",
     bio: "",
