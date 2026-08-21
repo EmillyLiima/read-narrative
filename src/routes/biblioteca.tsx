@@ -36,7 +36,7 @@ function Biblioteca() {
         right={
           <Link
             to="/nova-obra"
-            className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground"
+            className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm"
             aria-label="Adicionar obra"
           >
             <Plus className="size-5" />
@@ -52,8 +52,9 @@ function Biblioteca() {
             className={cn(
               "h-9 shrink-0 rounded-full px-4 text-xs font-semibold tracking-wide transition-colors",
               aba === s
-                ? "bg-primary text-primary-foreground"
-                : "bg-accent text-accent-foreground/80",
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "bg-primary/10 text-primary/80",
+
             )}
           >
             {statusLabel[s]}
