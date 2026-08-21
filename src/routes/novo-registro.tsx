@@ -52,6 +52,7 @@ function NovoRegistro() {
               className="w-full p-4 rounded-2xl bg-paper border border-border/50 title-xl text-sm"
               value={formData.bookId}
               onChange={(e) => setFormData({...formData, bookId: e.target.value})}
+
             >
               {books.map(b => (
                 <option key={b.id} value={b.id}>{b.title}</option>
