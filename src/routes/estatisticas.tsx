@@ -84,6 +84,8 @@ function Estatisticas() {
     );
   }
 
+  if (!stats) return null;
+
   return (
     <div className="min-h-screen bg-accent/10 pb-32">
       <ScreenHeader title="Estatísticas" />
