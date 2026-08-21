@@ -63,12 +63,25 @@ export type UserBook = {
   personalCategories: string[];
 };
 
+export type Comment = {
+  id: string;
+  discussionId: string;
+  userId: string;
+  authorName: string;
+  text: string;
+  date: string;
+};
+
 export type Discussion = {
   id: string;
   clubId: string;
+  userId: string;
+  authorName: string;
   title: string;
+  text: string;
   unlockAtPercent: number;
-  messages: { author: string; text: string }[];
+  createdAt: string;
+  commentsCount: number;
 };
 
 export type Club = {
@@ -76,14 +89,17 @@ export type Club = {
   name: string;
   theme: string;
   description: string;
-  members: { name: string; percent: number }[];
+  rules?: string;
+  members: { name: string; userId: string; percent: number; avatar?: string }[];
   bookId: string;
+  nextBookId?: string;
+  adminId: string;
   frequency: string;
   joined: boolean;
+  isPublic: boolean;
   meta?: {
     goal?: number;
     startDate?: string;
-    isPublic?: boolean;
     memberLimit?: number;
     cover?: string;
   };
@@ -229,11 +245,13 @@ export const seedClubs: Club[] = [
     frequency: "Um livro por mês",
     bookId: "duna",
     joined: true,
+    adminId: "u1",
+    isPublic: true,
     members: [
-      { name: "Emilly", percent: 53 },
-      { name: "Ana", percent: 62 },
-      { name: "João", percent: 39 },
-      { name: "Rafa", percent: 71 },
+      { name: "Emilly", userId: "u0", percent: 53 },
+      { name: "Ana", userId: "u1", percent: 62 },
+      { name: "João", userId: "u2", percent: 39 },
+      { name: "Rafa", userId: "u3", percent: 71 },
     ],
   },
   {
@@ -244,9 +262,11 @@ export const seedClubs: Club[] = [
     frequency: "Duas semanas por obra",
     bookId: "farol",
     joined: false,
+    adminId: "u4",
+    isPublic: true,
     members: [
-      { name: "Bia", percent: 20 },
-      { name: "Caio", percent: 12 },
+      { name: "Bia", userId: "u4", percent: 20 },
+      { name: "Caio", userId: "u5", percent: 12 },
     ],
   },
 ];
@@ -255,40 +275,43 @@ export const seedDiscussions: Discussion[] = [
   {
     id: "d1",
     clubId: "fantasia",
+    userId: "u1",
+    authorName: "Ana",
     title: "Capítulos 1–5 · A chegada",
+    text: "O que acharam do primeiro contato com Arrakis?",
     unlockAtPercent: 10,
-    messages: [
-      { author: "Ana", text: "A abertura já entrega o tom do livro inteiro." },
-      { author: "João", text: "Demorei pra entrar, mas o cap. 4 me pegou." },
-    ],
+    createdAt: "2026-08-15",
+    commentsCount: 2,
   },
   {
     id: "d2",
     clubId: "fantasia",
+    userId: "u3",
+    authorName: "Rafa",
     title: "Capítulos 6–12 · O deserto",
+    text: "A descrição da travessia é o melhor trecho até aqui.",
     unlockAtPercent: 30,
-    messages: [{ author: "Rafa", text: "A descrição da travessia é o melhor trecho até aqui." }],
+    createdAt: "2026-08-16",
+    commentsCount: 0,
+  },
+];
+
+export const seedComments: Comment[] = [
+  {
+    id: "c1",
+    discussionId: "d1",
+    userId: "u1",
+    authorName: "Ana",
+    text: "A abertura já entrega o tom do livro inteiro.",
+    date: "2026-08-15",
   },
   {
-    id: "d3",
-    clubId: "fantasia",
-    title: "Capítulo 15 · A virada",
-    unlockAtPercent: 62,
-    messages: [{ author: "Ana", text: "Não consigo falar disso sem estragar. Corram pra cá." }],
-  },
-  {
-    id: "d4",
-    clubId: "fantasia",
-    title: "Final · Últimas páginas",
-    unlockAtPercent: 92,
-    messages: [{ author: "Bia", text: "Terminei ontem e continuo pensando." }],
-  },
-  {
-    id: "d5",
-    clubId: "silencioso",
-    title: "Primeiras impressões",
-    unlockAtPercent: 5,
-    messages: [{ author: "Bia", text: "Comecei hoje, a atmosfera é ótima." }],
+    id: "c2",
+    discussionId: "d1",
+    userId: "u2",
+    authorName: "João",
+    text: "Demorei pra entrar, mas o cap. 4 me pegou.",
+    date: "2026-08-15",
   },
 ];
 

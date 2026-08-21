@@ -3,6 +3,7 @@ import {
   seedBooks,
   seedClubs,
   seedDiscussions,
+  seedComments,
   seedEntries,
   seedUserBooks,
   type Book,
@@ -11,6 +12,8 @@ import {
   type EntryKind,
   type UserBook,
   type BookStatus,
+  type Discussion,
+  type Comment,
 } from "./tg-data";
 
 type Reader = {
@@ -33,6 +36,8 @@ type State = {
   userBooks: UserBook[];
   entries: Entry[];
   clubs: Club[];
+  discussions: Discussion[];
+  comments: Comment[];
   followingIds: string[];
   userCategories: string[];
   customGenres: string[];
@@ -56,6 +61,8 @@ const initialState: State = {
   userBooks: seedUserBooks,
   entries: seedEntries,
   clubs: seedClubs,
+  discussions: seedDiscussions,
+  comments: seedComments,
   followingIds: ["u1", "u2"],
   userCategories: ["Favoritos", "Quero reler", "Fanfics", "2026"],
   customGenres: [],
@@ -63,6 +70,7 @@ const initialState: State = {
 
 type Ctx = State & {
   discussions: typeof seedDiscussions;
+  comments: typeof seedComments;
   getBook: (id: string) => Book | undefined;
   getUserBook: (bookId: string) => UserBook | undefined;
   entriesFor: (bookId: string) => Entry[];
@@ -83,6 +91,10 @@ type Ctx = State & {
   updateEntry: (entryId: string, updates: Partial<Entry>) => void;
   deleteEntry: (entryId: string) => void;
   addClub: (club: Omit<Club, "id" | "joined" | "members">) => string;
+  joinClub: (clubId: string) => void;
+  leaveClub: (clubId: string) => void;
+  addDiscussion: (clubId: string, data: { title: string; text: string; unlockAtPercent: number }) => void;
+  addComment: (discussionId: string, text: string) => void;
   followUser: (userId: string) => void;
   unfollowUser: (userId: string) => void;
   addBook: (book: Omit<Book, "id" | "createdAt" | "addedCount" | "readingCount" | "completedCount">) => string;
@@ -239,6 +251,72 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           ...s,
           clubs: s.clubs.map((c) => (c.id === clubId ? { ...c, joined: !c.joined } : c)),
         })),
+      joinClub: (clubId) => {
+        setState((s) => ({
+          ...s,
+          clubs: s.clubs.map((c) =>
+            c.id === clubId
+              ? {
+                  ...c,
+                  joined: true,
+                  members: [...c.members, { name: s.reader.name, userId: "u0", percent: 0 }],
+                }
+              : c
+          ),
+        }));
+      },
+      leaveClub: (clubId) => {
+        setState((s) => ({
+          ...s,
+          clubs: s.clubs.map((c) =>
+            c.id === clubId
+              ? {
+                  ...c,
+                  joined: false,
+                  members: c.members.filter((m) => m.userId !== "u0"),
+                }
+              : c
+          ),
+        }));
+      },
+      addDiscussion: (clubId, data) => {
+        const id = `d${Date.now()}`;
+        setState((s) => ({
+          ...s,
+          discussions: [
+            {
+              ...data,
+              id,
+              clubId,
+              userId: "u0",
+              authorName: s.reader.name,
+              createdAt: new Date().toISOString(),
+              commentsCount: 0,
+            },
+            ...s.discussions,
+          ],
+        }));
+      },
+      addComment: (discussionId, text) => {
+        const id = `c${Date.now()}`;
+        setState((s) => ({
+          ...s,
+          comments: [
+            ...s.comments,
+            {
+              id,
+              discussionId,
+              userId: "u0",
+              authorName: s.reader.name,
+              text,
+              date: new Date().toISOString(),
+            },
+          ],
+          discussions: s.discussions.map((d) =>
+            d.id === discussionId ? { ...d, commentsCount: d.commentsCount + 1 } : d
+          ),
+        }));
+      },
       addClub: (club) => {
         const id = `c${Date.now()}`;
         setState((s) => ({
@@ -248,7 +326,8 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
               ...club,
               id,
               joined: true,
-              members: [{ name: s.reader.name, percent: 0 }],
+              adminId: "u0",
+              members: [{ name: s.reader.name, userId: "u0", percent: 0 }],
             },
             ...s.clubs,
           ],
