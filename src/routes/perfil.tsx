@@ -67,6 +67,8 @@ function Perfil() {
     return userBooks.filter(ub => ub.userId === reader.id).reduce((acc, ub) => {
       const book = books.find(b => b.id === ub.bookId);
       if (!book) return acc;
+      // Para livros "lidos", usamos o total de páginas do livro. 
+      // Para "lendo", usamos a página atual.
       return acc + (ub.status === "lido" ? book.pages : ub.currentPage);
     }, 0);
   }, [userBooks, books, reader.id, isAuthenticated]);

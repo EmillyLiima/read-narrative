@@ -35,8 +35,9 @@ function Estatisticas() {
 
   const stats = useMemo(() => {
     if (!isAuthenticated) return null;
-    const lidos = userBooks.filter(ub => ub.status === "lido" && ub.userId === reader.id);
-    const paginas = userBooks.filter(ub => ub.userId === reader.id).reduce((acc, ub) => {
+    const userBooksFiltered = userBooks.filter(ub => ub.userId === reader.id);
+    const lidos = userBooksFiltered.filter(ub => ub.status === "lido");
+    const paginas = userBooksFiltered.reduce((acc, ub) => {
       const book = books.find(b => b.id === ub.bookId);
       if (!book) return acc;
       return acc + (ub.status === "lido" ? book.pages : ub.currentPage);

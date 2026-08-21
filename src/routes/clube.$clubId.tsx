@@ -34,7 +34,7 @@ function ClubeView() {
   if (!isAuthenticated) return null;
   if (!club) return null;
 
-  const userProgress = (book && userBook) ? (userBook.currentPage / book.pages) * 100 : 0;
+  const userProgress = (book && userBook) ? Math.round((userBook.currentPage / book.pages) * 100) : 0;
   
   if (!club.joined) {
     return (
