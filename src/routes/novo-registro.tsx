@@ -13,7 +13,7 @@ import { type EntryKind } from "@/lib/tg-data";
 export const Route = createFileRoute("/novo-registro")({
   validateSearch: (search: Record<string, unknown>) => {
     return {
-      bookId: (search['bookId'] as string) || undefined,
+      bookId: search['bookId'] as string | undefined,
     };
   },
   component: NovoRegistro,
