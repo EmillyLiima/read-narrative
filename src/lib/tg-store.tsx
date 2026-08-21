@@ -17,6 +17,7 @@ import {
   type Discussion,
   type Comment,
   type Activity,
+  type ActivityType,
   type User,
 } from "./tg-data";
 
