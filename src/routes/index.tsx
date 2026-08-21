@@ -60,6 +60,41 @@ function Inicio() {
         }
       />
 
+      {/* Meta Diária e Ofensiva */}
+      <section className="px-5">
+        <Link 
+          to="/ofensiva" 
+          className="block rounded-3xl bg-primary text-primary-foreground p-6 shadow-md relative overflow-hidden active:scale-[0.98] transition-all"
+        >
+          <div className="relative z-10">
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-[0.65rem] font-bold uppercase tracking-[0.2em] opacity-80">Meta de Leitura</span>
+              <div className="flex items-center gap-1.5">
+                <Flame className="size-4 fill-ember text-ember" />
+                <span className="text-sm font-bold">{reader.streak} dias</span>
+              </div>
+            </div>
+            
+            <div className="flex items-end justify-between mb-3">
+              <div className="text-3xl font-display">
+                {reader.dailyGoalProgress} <span className="text-sm font-medium opacity-60">/ {reader.dailyGoal} págs</span>
+              </div>
+              {reader.dailyGoalProgress >= reader.dailyGoal && (
+                <span className="text-[0.6rem] bg-paper/20 px-2 py-1 rounded-full font-bold uppercase tracking-wider">Meta concluída!</span>
+              )}
+            </div>
+
+            <div className="h-2 w-full bg-paper/20 rounded-full overflow-hidden">
+              <div 
+                className="h-full bg-paper rounded-full transition-all duration-700"
+                style={{ width: `${Math.min(100, (reader.dailyGoalProgress / reader.dailyGoal) * 100)}%` }}
+              />
+            </div>
+          </div>
+          <Sparkles className="absolute -right-6 -bottom-6 size-24 opacity-10 rotate-12" />
+        </Link>
+      </section>
+
       {/* Leitura Atual */}
       <section className="px-5">
         <h2 className="eyebrow mb-4">Lendo agora</h2>
