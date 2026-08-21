@@ -1,4 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+/*
+O Trilha de Leitura é um espaço onde o usuário pode descobrir, organizar, ler, registrar e compartilhar suas experiências com histórias.
+O livro é o centro do aplicativo. Biblioteca, progresso, diário, comunidade e clubes devem estar conectados à leitura.
+Estética: biblioteca antiga renovada + diário artístico contemporâneo.
+Paleta: creme (fundo), azul-marinho (identidade).
+*/
 import { ArrowRight, Flame, NotebookPen, Sparkles } from "lucide-react";
 import { Cover, ProgressBar } from "@/components/tg/BookBits";
 import { communityFeed, formatDate, percent } from "@/lib/tg-data";
