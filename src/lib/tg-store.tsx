@@ -194,7 +194,7 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
           reader: { ...s.reader, following: Math.max(0, s.reader.following - 1) },
         })),
     }),
-    [state, patchBook],
+    [state, patchBook]
   );
 
   return <TgContext.Provider value={value}>{children}</TgContext.Provider>;
