@@ -61,6 +61,8 @@ const initialState: State = {
   userBooks: seedUserBooks,
   entries: seedEntries,
   clubs: seedClubs,
+  discussions: seedDiscussions,
+  comments: seedComments,
   followingIds: ["u1", "u2"],
   userCategories: ["Favoritos", "Quero reler", "Fanfics", "2026"],
   customGenres: [],
