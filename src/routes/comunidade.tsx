@@ -5,6 +5,7 @@ import { formatDate, communityFeed } from "@/lib/tg-data";
 import { MessageSquare, Users, Lock, ChevronRight } from "lucide-react";
 
 
+
 export const Route = createFileRoute("/comunidade")({
   head: () => ({
     meta: [
