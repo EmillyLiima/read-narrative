@@ -34,9 +34,8 @@ function Descobrir() {
     }
   }, [isAuthenticated, navigate]);
 
-  if (!isAuthenticated) return null;
-
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+
   
   // Filtros
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
@@ -108,6 +107,8 @@ function Descobrir() {
     setSelectedGenres([]);
     setSelectedStatus(null);
   };
+
+  if (!isAuthenticated) return null;
 
   return (
     <div className="pb-24">
