@@ -34,9 +34,8 @@ function Descobrir() {
     }
   }, [isAuthenticated, navigate]);
 
-  if (!isAuthenticated) return null;
-
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+
   
   // Filtros
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
