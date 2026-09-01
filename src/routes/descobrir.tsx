@@ -108,6 +108,8 @@ function Descobrir() {
     setSelectedStatus(null);
   };
 
+  if (!isAuthenticated) return null;
+
   return (
     <div className="pb-24">
       <ScreenHeader title="Descobrir" subtitle="Explore novos horizontes" />
