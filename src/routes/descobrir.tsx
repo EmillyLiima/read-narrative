@@ -134,7 +134,7 @@ function Descobrir() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Título, autor ou gênero..."
+            placeholder={mode === "leitores" ? "Buscar leitores..." : "Título, autor ou gênero..."}
             className="w-full h-11 bg-accent/30 rounded-xl pl-10 pr-4 text-sm outline-none focus:ring-2 ring-primary/20 transition-all"
           />
           {q && (
@@ -144,7 +144,9 @@ function Descobrir() {
           )}
         </div>
         
+        {mode === "livros" && (
         <Drawer open={isFilterOpen} onOpenChange={setIsFilterOpen}>
+
           <DrawerTrigger asChild>
             <button className={cn(
               "h-11 w-11 flex items-center justify-center rounded-xl border transition-all active:scale-95",
@@ -208,10 +210,38 @@ function Descobrir() {
             </DrawerFooter>
           </DrawerContent>
         </Drawer>
+        )}
       </div>
 
-      {showSections ? (
+      {/* Navegação interna */}
+      <div className="px-5 pb-1">
+        <div className="flex gap-1 rounded-xl bg-accent/30 p-1">
+          {([
+            { id: "livros", label: "Livros" },
+            { id: "leitores", label: "Leitores" },
+            { id: "atividades", label: "Atividades" },
+          ] as { id: Mode; label: string }[]).map(t => (
+            <button
+              key={t.id}
+              onClick={() => setMode(t.id)}
+              className={cn(
+                "flex-1 rounded-lg py-2 text-[0.7rem] font-bold uppercase tracking-wider transition-all",
+                mode === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground"
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {mode === "leitores" ? (
+        <ReadersMode query={q} />
+      ) : mode === "atividades" ? (
+        <ActivitiesMode />
+      ) : showSections ? (
         <div className="space-y-10 mt-4">
+
           {/* Seção: Populares */}
           <SectionHorizontal title="Populares entre leitores" books={populares} icon={<Users className="size-3" />} />
           
