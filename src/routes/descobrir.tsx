@@ -97,29 +97,33 @@ function Descobrir() {
 
   const paraVoce = useMemo(() => {
     const notInLibrary = books.filter(b => !userBooks.some(ub => ub.bookId === b.id));
-    const fallback = [...notInLibrary]
-      .sort((a, b) => (b.globalRating || 0) - (a.globalRating || 0) || (b.addedCount || 0) - (a.addedCount || 0))
-      .slice(0, 8);
+    const pool = notInLibrary.length > 0 ? notInLibrary : books;
+
+    const popularity = (b: typeof books[number]) =>
+      (b.addedCount || 0) + (b.readingCount || 0) + (b.globalRating || 0) * 2;
+
+    const fallback = [...pool].sort((a, b) => popularity(b) - popularity(a)).slice(0, 8);
 
     if (userBooks.length === 0) return fallback;
 
-    // Pegar gêneros mais lidos pelo usuário
-    const userGenres: Record<string, number> = {};
+    // Afinidade por gênero, calculada só com o que já existe na biblioteca do usuário
+    const genreWeight: Record<string, number> = {};
     userBooks.forEach(ub => {
       const b = books.find(book => book.id === ub.bookId);
-      if (b) userGenres[b.genre] = (userGenres[b.genre] || 0) + 1;
+      if (!b) return;
+      genreWeight[b.genre] = (genreWeight[b.genre] || 0) + (ub.status === "lido" || ub.status === "lendo" ? 2 : 1);
     });
-    
-    const topGenres = Object.entries(userGenres)
-      .sort((a, b) => b[1] - a[1])
-      .map(e => e[0]);
-    
-    const recommended = notInLibrary
-      .filter(b => topGenres.includes(b.genre))
-      .slice(0, 8);
 
-    return recommended.length > 0 ? recommended : fallback;
+    const ranked = [...pool].sort((a, b) => {
+      const wa = genreWeight[a.genre] || 0;
+      const wb = genreWeight[b.genre] || 0;
+      if (wa !== wb) return wb - wa;
+      return popularity(b) - popularity(a);
+    });
+
+    return ranked.slice(0, 8).length > 0 ? ranked.slice(0, 8) : fallback;
   }, [books, userBooks]);
+
 
 
   const toggleGenre = (g: string) => {
