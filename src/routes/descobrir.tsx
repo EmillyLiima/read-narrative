@@ -265,7 +265,7 @@ function Descobrir() {
       {mode === "leitores" ? (
         <ReadersMode query={q} />
       ) : mode === "atividades" ? (
-        <ActivitiesMode />
+        <ActivitiesMode query={q} />
       ) : showSections ? (
         <div className="space-y-10 mt-4">
 
