@@ -665,26 +665,52 @@ function ReadersMode({ query }: { query: string }) {
 }
 
 
-function ActivitiesMode() {
+function ActivitiesMode({ query }: { query: string }) {
   const { activities, reader, isFollowing } = useTg();
 
   const sorted = useMemo(() => {
-    const others = activities.filter(a => a.userId !== reader.id);
+    const term = query.trim().toLowerCase();
+    const others = activities
+      .filter(a => a.userId !== reader.id)
+      .filter(a =>
+        !term ||
+        (a.userName || "").toLowerCase().includes(term) ||
+        (a.data?.bookTitle || "").toLowerCase().includes(term) ||
+        (a.data?.clubName || "").toLowerCase().includes(term)
+      );
     const followed = others.filter(a => isFollowing(a.userId));
     const rest = others.filter(a => !isFollowing(a.userId));
     const byDate = (a: Activity, b: Activity) =>
       new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     return [...followed.sort(byDate), ...rest.sort(byDate)];
-  }, [activities, reader.id, isFollowing]);
+  }, [activities, reader.id, isFollowing, query]);
 
   if (sorted.length === 0) {
     return (
-      <div className="px-5 py-20 text-center flex flex-col items-center gap-3">
+      <div className="px-5 py-16 text-center flex flex-col items-center gap-3">
         <div className="size-16 rounded-full bg-accent/30 flex items-center justify-center">
           <MessageSquare className="size-6 text-muted-foreground/50" />
         </div>
-        <p className="text-sm font-bold">Nenhuma atividade por aqui</p>
-        <p className="text-xs text-muted-foreground">Siga leitores para acompanhar suas jornadas.</p>
+        {query.trim() ? (
+          <>
+            <p className="text-sm font-bold">Nada encontrado nas atividades</p>
+            <p className="text-xs text-muted-foreground">Tente outro nome de leitor, obra ou clube.</p>
+          </>
+        ) : (
+          <>
+            <p className="text-sm font-bold">Ainda não há novidades na sua rede.</p>
+            <p className="max-w-[16rem] text-xs leading-relaxed text-muted-foreground">
+              Siga alguns leitores para acompanhar suas jornadas ou explore o que a comunidade está lendo.
+            </p>
+            <Link
+              to="/descobrir"
+              search={{ mode: "leitores" }}
+              className="mt-1 rounded-full bg-primary px-4 py-2 text-[0.65rem] font-bold uppercase tracking-wider text-primary-foreground active:scale-95 transition-transform"
+            >
+              Encontrar leitores
+            </Link>
+          </>
+        )}
       </div>
     );
   }
@@ -692,6 +718,7 @@ function ActivitiesMode() {
   return (
     <div className="px-5 mt-5 space-y-3">
       <h2 className="eyebrow">Atividades da comunidade</h2>
+
       <ul className="space-y-2">
         {sorted.map(a => (
           <li key={a.id} className="rounded-2xl bg-card border border-border/60 p-3">
