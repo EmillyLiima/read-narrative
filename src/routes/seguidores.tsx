@@ -64,28 +64,28 @@ function UserRow({ user }: { user: User }) {
 }
 
 function Seguidores() {
-  const { users, followingIds, isAuthenticated } = useTg();
+  const { users, followingIds, isAuthenticated, hydrated } = useTg();
   const [activeTab, setActiveTab] = useState("seguindo");
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (hydrated && !isAuthenticated) {
       navigate({ to: "/auth/login" });
     }
-  }, [isAuthenticated, navigate]);
-
-  if (!isAuthenticated) return null;
-
+  }, [hydrated, isAuthenticated, navigate]);
 
   const following = useMemo(() => users.filter(u => followingIds.includes(u.id)), [users, followingIds]);
   // For demo, followers are a subset of other users
   const followers = useMemo(() => users.filter(u => !followingIds.includes(u.id)).slice(0, 2), [users, followingIds]);
 
+  // Todos os hooks acima; guarda de autenticação somente depois deles.
+  if (!hydrated || !isAuthenticated) return null;
+
   return (
     <div className="pb-32 bg-background min-h-screen">
       <div className="px-5 pt-8 pb-4 flex items-center gap-4">
         <button 
-          onClick={() => navigate({ to: '/comunidade' })}
+          onClick={() => navigate({ to: '/descobrir', search: { mode: 'leitores' } })}
           className="size-10 rounded-full bg-paper flex items-center justify-center cover-shadow active:scale-90 transition-transform"
         >
           <ChevronLeft className="size-5" />
@@ -126,7 +126,7 @@ function Seguidores() {
                   asChild
                   className="mt-6 bg-primary text-primary-foreground rounded-2xl h-11 font-bold px-8"
                 >
-                  <Link to="/comunidade">Explorar</Link>
+                  <Link to="/descobrir" search={{ mode: "leitores" }}>Explorar</Link>
                 </Button>
               </div>
             )}

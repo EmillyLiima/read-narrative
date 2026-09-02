@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { useTg } from "@/lib/tg-store";
 import { useEffect, useState, useMemo } from "react";
@@ -10,15 +10,17 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
+// Rota de compatibilidade: a área social vive agora em /descobrir.
+// A implementação antiga (componente Comunidade abaixo) é mantida no arquivo,
+// mas nunca é exibida porque o beforeLoad sempre redireciona.
 export const Route = createFileRoute("/comunidade")({
+  beforeLoad: () => {
+    throw redirect({ to: "/descobrir", search: { mode: "atividades" }, replace: true });
+  },
   head: () => ({
     meta: [
       { title: "Comunidade · Trilha de Leitura" },
-      { name: "description", content: "Conecte-se com outros leitores e acompanhe suas jornadas literárias." },
-      { property: "og:title", content: "Comunidade · Trilha de Leitura" },
-      { property: "og:description", content: "Espaço social focado exclusivamente em leitura." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { name: "robots", content: "noindex" },
     ],
   }),
   component: Comunidade,
