@@ -429,6 +429,47 @@ function BookCard({
   );
 }
 
+function FollowingStrip() {
+  const { users, reader, followingIds } = useTg();
+
+  const followed = useMemo(
+    () => followingIds.map(id => users.find(u => u.id === id)).filter((u): u is User => !!u && u.id !== reader.id),
+    [followingIds, users, reader.id],
+  );
+
+  return (
+    <section className="mt-5">
+      <div className="flex items-center justify-between px-5 mb-3">
+        <h2 className="eyebrow">Seguindo</h2>
+        <Link to="/seguidores" className="text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
+          Rede social
+        </Link>
+      </div>
+      {followed.length === 0 ? (
+        <p className="px-5 text-[0.7rem] italic text-muted-foreground">Você ainda não segue ninguém.</p>
+      ) : (
+        <div className="flex gap-4 overflow-x-auto flex-nowrap scrollbar-hide px-5 pb-2" style={{ touchAction: "pan-x pan-y" }}>
+          {followed.map(u => (
+            <Link
+              key={u.id}
+              to="/perfil/$userId"
+              params={{ userId: u.id }}
+              className="flex shrink-0 flex-col items-center gap-1.5 active:scale-95 transition-transform"
+            >
+              <div className="size-14 rounded-full border-2 border-primary bg-primary/10 p-0.5">
+                <div className="size-full overflow-hidden rounded-full bg-accent/50 flex items-center justify-center text-xs font-bold text-primary">
+                  {u.avatar ? <img src={u.avatar} alt={`Avatar de ${u.name}`} loading="lazy" className="size-full object-cover" /> : u.name.slice(0, 1)}
+                </div>
+              </div>
+              <span className="w-14 truncate text-center text-[0.6rem] font-bold text-muted-foreground">{u.name.split(" ")[0]}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function ReadersMode({ query }: { query: string }) {
   const { users, reader, userBooks, books, followUser, unfollowUser, isFollowing } = useTg();
 
@@ -446,24 +487,30 @@ function ReadersMode({ query }: { query: string }) {
 
   if (list.length === 0) {
     return (
-      <div className="px-5 py-20 text-center flex flex-col items-center gap-3">
-        <div className="size-16 rounded-full bg-accent/30 flex items-center justify-center">
-          <Users className="size-6 text-muted-foreground/50" />
+      <>
+        {!query.trim() && <FollowingStrip />}
+        <div className="px-5 py-20 text-center flex flex-col items-center gap-3">
+          <div className="size-16 rounded-full bg-accent/30 flex items-center justify-center">
+            <Users className="size-6 text-muted-foreground/50" />
+          </div>
+          <p className="text-sm font-bold">Nenhum leitor encontrado</p>
+          <p className="text-xs text-muted-foreground">Tente buscar por outro nome.</p>
         </div>
-        <p className="text-sm font-bold">Nenhum leitor encontrado</p>
-        <p className="text-xs text-muted-foreground">Tente buscar por outro nome.</p>
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="px-5 mt-5 space-y-3">
-      <div className="flex items-center justify-between">
-        <h2 className="eyebrow">Leitores</h2>
-        <p className="text-[0.65rem] text-muted-foreground font-bold uppercase tracking-widest">
-          {list.length} {list.length === 1 ? "leitor" : "leitores"}
-        </p>
-      </div>
+    <>
+      {!query.trim() && <FollowingStrip />}
+      <div className="px-5 mt-5 space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="eyebrow">Leitores</h2>
+          <p className="text-[0.65rem] text-muted-foreground font-bold uppercase tracking-widest">
+            {list.length} {list.length === 1 ? "leitor" : "leitores"}
+          </p>
+        </div>
+
 
       <ul className="space-y-2">
         {list.map((u: User) => {
