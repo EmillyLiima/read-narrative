@@ -64,22 +64,22 @@ function UserRow({ user }: { user: User }) {
 }
 
 function Seguidores() {
-  const { users, followingIds, isAuthenticated } = useTg();
+  const { users, followingIds, isAuthenticated, hydrated } = useTg();
   const [activeTab, setActiveTab] = useState("seguindo");
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (hydrated && !isAuthenticated) {
       navigate({ to: "/auth/login" });
     }
-  }, [isAuthenticated, navigate]);
-
-  if (!isAuthenticated) return null;
-
+  }, [hydrated, isAuthenticated, navigate]);
 
   const following = useMemo(() => users.filter(u => followingIds.includes(u.id)), [users, followingIds]);
   // For demo, followers are a subset of other users
   const followers = useMemo(() => users.filter(u => !followingIds.includes(u.id)).slice(0, 2), [users, followingIds]);
+
+  // Todos os hooks acima; guarda de autenticação somente depois deles.
+  if (!hydrated || !isAuthenticated) return null;
 
   return (
     <div className="pb-32 bg-background min-h-screen">
