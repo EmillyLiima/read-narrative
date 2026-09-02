@@ -10,7 +10,19 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger, Drawer
 import { Button } from "@/components/ui/button";
 
 
+const MODES = ["livros", "leitores", "atividades"] as const;
+type Mode = (typeof MODES)[number];
+
+function parseMode(value: unknown): Mode {
+  return typeof value === "string" && (MODES as readonly string[]).includes(value)
+    ? (value as Mode)
+    : "livros";
+}
+
 export const Route = createFileRoute("/descobrir")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    mode: parseMode(search.mode),
+  }),
   head: () => ({
     meta: [
       { title: "Descobrir · Trilha de Leitura" },
@@ -23,8 +35,6 @@ export const Route = createFileRoute("/descobrir")({
   }),
   component: Descobrir,
 });
-
-type Mode = "livros" | "leitores" | "atividades";
 
 function Descobrir() {
   const { books, userBooks, customGenres, getUserBook, isAuthenticated } = useTg();
