@@ -56,7 +56,7 @@ function PerfilPublico() {
         <h2 className="title-xl mb-2">Leitor não encontrado</h2>
         <p className="text-sm text-muted-foreground mb-8">O perfil que você está procurando não existe ou é privado.</p>
         <Button asChild className="rounded-2xl h-12 px-8 font-bold bg-primary">
-          <Link to="/comunidade">Voltar para Comunidade</Link>
+          <Link to="/descobrir" search={{ mode: "leitores" }}>Voltar para Descobrir</Link>
         </Button>
       </div>
     );
@@ -81,7 +81,8 @@ function PerfilPublico() {
       <div className="relative h-48 bg-accent/30 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background/80" />
         <Link 
-          to="/comunidade" 
+          to="/descobrir"
+          search={{ mode: "leitores" }}
           className="absolute top-6 left-5 size-10 rounded-full bg-paper/80 backdrop-blur-sm flex items-center justify-center cover-shadow active:scale-90 transition-transform z-10"
         >
           <ChevronLeft className="size-5 text-foreground" />

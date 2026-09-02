@@ -85,7 +85,7 @@ function Seguidores() {
     <div className="pb-32 bg-background min-h-screen">
       <div className="px-5 pt-8 pb-4 flex items-center gap-4">
         <button 
-          onClick={() => navigate({ to: '/comunidade' })}
+          onClick={() => navigate({ to: '/descobrir', search: { mode: 'leitores' } })}
           className="size-10 rounded-full bg-paper flex items-center justify-center cover-shadow active:scale-90 transition-transform"
         >
           <ChevronLeft className="size-5" />
@@ -126,7 +126,7 @@ function Seguidores() {
                   asChild
                   className="mt-6 bg-primary text-primary-foreground rounded-2xl h-11 font-bold px-8"
                 >
-                  <Link to="/comunidade">Explorar</Link>
+                  <Link to="/descobrir" search={{ mode: "leitores" }}>Explorar</Link>
                 </Button>
               </div>
             )}
