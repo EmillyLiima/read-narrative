@@ -740,7 +740,8 @@ function ActivityLine({ activity, following }: { activity: Activity; following: 
       case "started_reading": return <BookOpen className="size-4 text-primary" />;
       case "finished_reading": return <CheckCircle2 className="size-4 text-emerald-500" />;
       case "rated_book": return <Star className="size-4 text-amber-500 fill-amber-500" />;
-      case "created_entry": return <MessageSquare className="size-4 text-blue-500" />;
+      case "created_entry": return <NotebookPen className="size-4 text-blue-500" />;
+      case "updated_progress": return <BookOpen className="size-4 text-muted-foreground" />;
       case "joined_club":
       case "created_club": return <Users className="size-4 text-purple-500" />;
       case "added_to_library": return <PlusCircle className="size-4 text-primary" />;
@@ -751,10 +752,16 @@ function ActivityLine({ activity, following }: { activity: Activity; following: 
   const text = () => {
     switch (activity.type) {
       case "started_reading": return <>começou a ler <span className="italic">{subject}</span></>;
-      case "finished_reading": return <>terminou <span className="italic">{subject}</span></>;
+      case "finished_reading": return <>terminou de ler <span className="italic">{subject}</span></>;
       case "rated_book": return <>avaliou <span className="italic">{subject}</span> com {activity.data?.rating} estrelas</>;
-      case "created_entry": return <>registrou uma leitura em <span className="italic">{subject}</span></>;
-      case "updated_progress": return <>atualizou o progresso em <span className="italic">{subject}</span></>;
+      case "created_entry": return <>criou uma entrada no Caderno sobre <span className="italic">{subject}</span></>;
+      case "updated_progress": return (
+        <>
+          atualizou o progresso em <span className="italic">{subject}</span>
+          {typeof activity.data?.progress === "number" ? ` (pág. ${activity.data.progress})` : ""}
+        </>
+      );
+
       case "added_to_library": return <>adicionou <span className="italic">{subject}</span> à biblioteca</>;
       case "joined_club": return <>entrou no clube {activity.data?.clubName || "de leitura"}</>;
       case "created_club": return <>criou o clube {activity.data?.clubName || "de leitura"}</>;
