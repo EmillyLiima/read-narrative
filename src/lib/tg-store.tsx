@@ -162,7 +162,14 @@ type TgContextType = State & {
   logout: () => void;
 };
 
-const TgContext = createContext<TgContextType | null>(null);
+// Mantém uma única instância do contexto mesmo se o módulo for avaliado mais de
+// uma vez (HMR / chunks separados de rotas), evitando "useTg fora do TgProvider".
+const globalScope = globalThis as unknown as {
+  __tgContext__?: React.Context<TgContextType | null>;
+};
+const TgContext =
+  globalScope.__tgContext__ ??
+  (globalScope.__tgContext__ = createContext<TgContextType | null>(null));
 const STORAGE_KEY = "tg-leitura-v2"; // Mudança de versão devido à alteração de estrutura
 
 export function TgProvider({ children }: { children: React.ReactNode }) {
