@@ -32,20 +32,20 @@ export const Route = createFileRoute("/perfil/$userId")({
 
 function PerfilPublico() {
   const { userId } = Route.useParams();
-  const { users, userBooks, books, entries, activities, followingIds, followUser, unfollowUser, isAuthenticated } = useTg();
+  const { users, userBooks, books, entries, activities, followingIds, followUser, unfollowUser, isAuthenticated, hydrated } = useTg();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (hydrated && !isAuthenticated) {
       navigate({ to: "/auth/login" });
     }
-  }, [isAuthenticated, navigate]);
+  }, [hydrated, isAuthenticated, navigate]);
 
-  if (!isAuthenticated) return null;
-
-  
   const user = useMemo(() => users.find(u => u.id === userId), [users, userId]);
   const isFollowing = useMemo(() => followingIds.includes(userId), [followingIds, userId]);
+
+  if (!hydrated || !isAuthenticated) return null;
+
 
   if (!user) {
     return (

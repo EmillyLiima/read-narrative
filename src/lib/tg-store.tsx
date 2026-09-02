@@ -41,6 +41,7 @@ type Reader = {
 };
 
 type State = {
+  hydrated: boolean;
   isAuthenticated: boolean;
   reader: Reader;
   books: Book[];
@@ -58,6 +59,7 @@ type State = {
 
 
 const initialState: State = {
+  hydrated: false,
   isAuthenticated: false,
   reader: {
     id: "visitor",
@@ -83,7 +85,7 @@ const initialState: State = {
   clubs: seedClubs,
   discussions: seedDiscussions,
   comments: seedComments,
-  followingIds: ["u1", "u2"],
+  followingIds: [],
   activities: seedActivities,
   users: seedUsers,
   userCategories: ["Favoritos", "Quero reler", "Fanfics", "2026"],
@@ -91,6 +93,9 @@ const initialState: State = {
 };
 
 
+
+// Follows de demonstração: aplicados apenas à conta demo (u0), nunca a contas novas.
+const demoFollowingIds = ["u1", "u2"];
 
 const demoUser: Reader = {
   id: "u0",
@@ -166,9 +171,10 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setState((s) => ({ ...s, ...(JSON.parse(raw) as State) }));
+      if (raw) setState((s) => ({ ...s, ...(JSON.parse(raw) as State), hydrated: true }));
+      else setState((s) => ({ ...s, hydrated: true }));
     } catch {
-      /* ignora */
+      setState((s) => ({ ...s, hydrated: true }));
     }
   }, []);
 
@@ -592,12 +598,24 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
       },
       login: async (email, pass) => {
         if (email === "emilly@exemplo.com" && pass === "senha123") {
-          setState(s => ({ ...s, isAuthenticated: true, reader: demoUser }));
+          setState(s => ({
+            ...s,
+            isAuthenticated: true,
+            reader: demoUser,
+            // Preserva follows já criados pela conta demo; semeia apenas na primeira entrada.
+            followingIds: s.reader.id === "u0" ? s.followingIds : demoFollowingIds,
+          }));
           return { success: true };
         }
         if (email.includes("@")) {
           const name = email.split('@')[0] || "Usuário";
-          setState(s => ({ ...s, isAuthenticated: true, reader: { ...initialState.reader, email, name } }));
+          setState(s => ({
+            ...s,
+            isAuthenticated: true,
+            reader: { ...initialState.reader, id: s.reader.email === email && s.reader.id !== "visitor" ? s.reader.id : `u-${Date.now()}`, email, name },
+            // Uma conta diferente não herda follows de outra conta.
+            followingIds: s.reader.email === email ? s.followingIds : [],
+          }));
           return { success: true };
         }
         return { success: false, error: "Email ou senha incorretos." };
@@ -606,8 +624,10 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
         setState(s => ({ 
           ...s, 
           isAuthenticated: true, 
+          followingIds: [],
           reader: { 
             ...initialState.reader, 
+            id: `u-${Date.now()}`,
             name: data.name, 
             username: data.username.startsWith('@') ? data.username : `@${data.username}`,
             email: data.email 

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Search, Filter, X, Plus, Users, BookOpen, UserPlus, UserCheck, CheckCircle2, Star, MessageSquare, PlusCircle, ChevronRight } from "lucide-react";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { Cover } from "@/components/tg/BookBits";
 import { genres as defaultGenres, type Activity, type User } from "@/lib/tg-data";
@@ -319,6 +319,25 @@ function SectionHorizontal({
   statKey?: string,
   statLabel?: string
 }) {
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+
+  // Desktop: roda do mouse vertical desliza o carrossel horizontalmente
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      if (el.scrollWidth <= el.clientWidth) return;
+      const atStart = el.scrollLeft <= 0;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
+      if ((atStart && e.deltaY < 0) || (atEnd && e.deltaY > 0)) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [books.length]);
+
   if (books.length === 0) return null;
 
   return (
@@ -329,17 +348,21 @@ function SectionHorizontal({
           {subtitle && <p className="text-[0.65rem] text-muted-foreground italic">{subtitle}</p>}
         </div>
       </div>
-      <div className="no-scrollbar flex gap-4 overflow-x-auto px-5 pb-2">
+      <div
+        ref={scrollerRef}
+        className="no-scrollbar flex w-full snap-x scroll-px-5 flex-nowrap gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain px-5 pb-2 [-webkit-overflow-scrolling:touch] [touch-action:pan-x_pan-y]"
+      >
         {books.map(b => (
-          <div key={b.id} className="w-[120px] shrink-0">
+          <div key={b.id} className="w-[120px] shrink-0 snap-start">
             <BookCard book={b} statKey={statKey} statLabel={statLabel} statIcon={icon} />
           </div>
         ))}
-        <div className="w-1 flex-shrink-0" aria-hidden="true" /> {/* Spacer para o padding final */}
+        <div className="w-1 shrink-0" aria-hidden="true" /> {/* Spacer para o padding final */}
       </div>
     </section>
   );
 }
+
 
 function BookCard({ 
   book, 
