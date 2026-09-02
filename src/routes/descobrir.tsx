@@ -21,7 +21,7 @@ function parseMode(value: unknown): Mode {
 
 export const Route = createFileRoute("/descobrir")({
   validateSearch: (search: Record<string, unknown>) => ({
-    mode: parseMode(search.mode),
+    mode: parseMode(search['mode']),
   }),
   head: () => ({
     meta: [
