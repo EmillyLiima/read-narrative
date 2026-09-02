@@ -547,7 +547,8 @@ function ReadersMode({ query }: { query: string }) {
           );
         })}
       </ul>
-    </div>
+      </div>
+    </>
   );
 }
 
