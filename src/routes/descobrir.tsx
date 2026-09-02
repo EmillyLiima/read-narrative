@@ -506,6 +506,10 @@ function FollowingStrip() {
     [followingIds, users, reader.id],
   );
 
+  const scrollToList = () => {
+    document.getElementById("encontre-leitores")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <section className="mt-5">
       <div className="flex items-center justify-between px-5 mb-3">
@@ -515,7 +519,22 @@ function FollowingStrip() {
         </Link>
       </div>
       {followed.length === 0 ? (
-        <p className="px-5 text-[0.7rem] italic text-muted-foreground">Você ainda não segue ninguém.</p>
+        <div className="mx-5 rounded-2xl border border-dashed border-border bg-accent/20 px-4 py-5 text-center">
+          <div className="mx-auto mb-2 size-10 rounded-full bg-primary/10 flex items-center justify-center">
+            <Sparkles className="size-4 text-primary" />
+          </div>
+          <p className="text-sm font-bold">Sua rede de leitura começa aqui.</p>
+          <p className="mt-1 text-[0.7rem] leading-relaxed text-muted-foreground">
+            Encontre leitores com gostos parecidos e acompanhe suas jornadas.
+          </p>
+          <button
+            type="button"
+            onClick={scrollToList}
+            className="mt-3 rounded-full bg-primary px-4 py-2 text-[0.65rem] font-bold uppercase tracking-wider text-primary-foreground active:scale-95 transition-transform"
+          >
+            Explorar leitores
+          </button>
+        </div>
       ) : (
         <div className="flex gap-4 overflow-x-auto flex-nowrap scrollbar-hide px-5 pb-2" style={{ touchAction: "pan-x pan-y" }}>
           {followed.map(u => (
@@ -543,7 +562,7 @@ function ReadersMode({ query }: { query: string }) {
   const { users, reader, userBooks, books, followUser, unfollowUser, isFollowing } = useTg();
 
   const list = useMemo(() => {
-    const term = query.trim().toLowerCase();
+    const term = query.trim().toLowerCase().replace(/^@/, "");
     return users
       .filter(u => u.id !== reader.id && u.isPublic !== false)
       .filter(u => !term || u.name.toLowerCase().includes(term) || (u.username || "").toLowerCase().includes(term));
@@ -554,72 +573,97 @@ function ReadersMode({ query }: { query: string }) {
     return ub ? books.find(b => b.id === ub.bookId) : undefined;
   };
 
-  if (list.length === 0) {
-    return (
-      <>
-        {!query.trim() && <FollowingStrip />}
-        <div className="px-5 py-20 text-center flex flex-col items-center gap-3">
-          <div className="size-16 rounded-full bg-accent/30 flex items-center justify-center">
-            <Users className="size-6 text-muted-foreground/50" />
-          </div>
-          <p className="text-sm font-bold">Nenhum leitor encontrado</p>
-          <p className="text-xs text-muted-foreground">Tente buscar por outro nome.</p>
-        </div>
-      </>
-    );
-  }
+  const searching = !!query.trim();
 
   return (
     <>
-      {!query.trim() && <FollowingStrip />}
-      <div className="px-5 mt-5 space-y-3">
+      <p className="px-5 mt-4 text-[0.7rem] leading-relaxed text-muted-foreground">
+        Encontre leitores e acompanhe suas jornadas.
+      </p>
+
+      {!searching && <FollowingStrip />}
+
+      <div id="encontre-leitores" className="px-5 mt-6 space-y-3 scroll-mt-24">
         <div className="flex items-center justify-between">
-          <h2 className="eyebrow">Leitores</h2>
-          <p className="text-[0.65rem] text-muted-foreground font-bold uppercase tracking-widest">
-            {list.length} {list.length === 1 ? "leitor" : "leitores"}
-          </p>
+          <h2 className="eyebrow">{searching ? "Resultados" : "Encontre leitores"}</h2>
+          {list.length > 0 && (
+            <p className="text-[0.65rem] text-muted-foreground font-bold uppercase tracking-widest">
+              {list.length} {list.length === 1 ? "leitor" : "leitores"}
+            </p>
+          )}
         </div>
 
-
-      <ul className="space-y-2">
-        {list.map((u: User) => {
-          const following = isFollowing(u.id);
-          const current = currentBookOf(u.id);
-          return (
-            <li key={u.id} className="flex items-center gap-3 rounded-2xl bg-card border border-border/60 p-3">
-              <Link to="/perfil/$userId" params={{ userId: u.id }} className="flex min-w-0 flex-1 items-center gap-3">
-                {u.avatar ? (
-                  <img src={u.avatar} alt={`Avatar de ${u.name}`} loading="lazy" className="size-11 shrink-0 rounded-full object-cover" />
-                ) : (
-                  <div className="size-11 shrink-0 rounded-full bg-primary/15 flex items-center justify-center font-display text-sm text-primary">
-                    {u.name.slice(0, 1)}
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold">{u.name}</p>
-                  <p className="truncate text-[0.65rem] text-muted-foreground">
-                    {current ? `Lendo ${current.title}` : `${u.booksRead || 0} livros lidos`}
-                  </p>
-                </div>
-              </Link>
-              <button
-                onClick={() => (following ? unfollowUser(u.id) : followUser(u.id))}
-                className={cn(
-                  "flex shrink-0 items-center gap-1 rounded-full px-3 py-2 text-[0.65rem] font-bold uppercase tracking-wider transition-all active:scale-95",
-                  following ? "bg-accent/50 text-muted-foreground" : "bg-primary text-primary-foreground"
-                )}
-              >
-                {following ? <UserCheck className="size-3" /> : <UserPlus className="size-3" />}
-                {following ? "Seguindo" : "Seguir"}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+        {list.length === 0 ? (
+          <div className="py-16 text-center flex flex-col items-center gap-3">
+            <div className="size-16 rounded-full bg-accent/30 flex items-center justify-center">
+              <Users className="size-6 text-muted-foreground/50" />
+            </div>
+            {searching ? (
+              <>
+                <p className="text-sm font-bold">Nenhum leitor com esse nome</p>
+                <p className="text-xs text-muted-foreground">Tente outro nome ou @username.</p>
+              </>
+            ) : (
+              <>
+                <p className="text-sm font-bold">Ainda não há leitores por aqui</p>
+                <p className="text-xs text-muted-foreground">Assim que a comunidade crescer, eles aparecem nesta lista.</p>
+              </>
+            )}
+          </div>
+        ) : (
+          <ul className="space-y-2">
+            {list.map((u: User) => {
+              const following = isFollowing(u.id);
+              const current = currentBookOf(u.id);
+              return (
+                <li key={u.id} className="flex items-center gap-3 rounded-2xl bg-card border border-border/60 p-3">
+                  <Link to="/perfil/$userId" params={{ userId: u.id }} className="flex min-w-0 flex-1 items-center gap-3">
+                    {u.avatar ? (
+                      <img src={u.avatar} alt={`Avatar de ${u.name}`} loading="lazy" className="size-11 shrink-0 rounded-full object-cover" />
+                    ) : (
+                      <div className="size-11 shrink-0 rounded-full bg-primary/15 flex items-center justify-center font-display text-sm text-primary">
+                        {u.name.slice(0, 1)}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <div className="flex items-baseline gap-1.5">
+                        <p className="truncate text-sm font-bold">{u.name}</p>
+                        {u.username && (
+                          <span className="truncate text-[0.6rem] text-muted-foreground">{u.username}</span>
+                        )}
+                      </div>
+                      {current && (
+                        <p className="truncate text-[0.65rem] text-muted-foreground">
+                          Lendo <span className="italic">{current.title}</span>
+                        </p>
+                      )}
+                      {typeof u.booksRead === "number" && u.booksRead > 0 && (
+                        <p className="truncate text-[0.6rem] text-muted-foreground/80">
+                          {u.booksRead} {u.booksRead === 1 ? "livro lido" : "livros lidos"}
+                        </p>
+                      )}
+                    </div>
+                  </Link>
+                  <button
+                    onClick={() => (following ? unfollowUser(u.id) : followUser(u.id))}
+                    className={cn(
+                      "flex shrink-0 items-center gap-1 rounded-full px-3 py-2 text-[0.65rem] font-bold uppercase tracking-wider transition-all active:scale-95",
+                      following ? "bg-accent/50 text-muted-foreground" : "bg-primary text-primary-foreground"
+                    )}
+                  >
+                    {following ? <UserCheck className="size-3" /> : <UserPlus className="size-3" />}
+                    {following ? "Seguindo" : "Seguir"}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     </>
   );
 }
+
 
 function ActivitiesMode() {
   const { activities, reader, isFollowing } = useTg();
