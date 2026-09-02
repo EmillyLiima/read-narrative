@@ -347,6 +347,15 @@ function SectionHorizontal({
   statLabel?: string
 }) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const [canLeft, setCanLeft] = useState(false);
+  const [canRight, setCanRight] = useState(false);
+
+  const syncArrows = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    setCanLeft(el.scrollLeft > 4);
+    setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
 
   // Desktop: roda do mouse vertical desliza o carrossel horizontalmente
   useEffect(() => {
@@ -365,30 +374,74 @@ function SectionHorizontal({
     return () => el.removeEventListener("wheel", onWheel);
   }, [books.length]);
 
+  useEffect(() => {
+    syncArrows();
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.addEventListener("scroll", syncArrows, { passive: true });
+    window.addEventListener("resize", syncArrows);
+    return () => {
+      el.removeEventListener("scroll", syncArrows);
+      window.removeEventListener("resize", syncArrows);
+    };
+  }, [syncArrows, books.length]);
+
+  const nudge = (dir: 1 | -1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    // ~2 cards por clique, limitado à largura visível
+    const step = Math.min(el.clientWidth - 40, 272);
+    el.scrollBy({ left: dir * Math.max(140, step), behavior: "smooth" });
+  };
+
   if (books.length === 0) return null;
 
   return (
-    <section>
+    <section className="relative overflow-hidden">
       <div className="px-5 mb-4 flex items-end justify-between">
         <div>
           <h2 className="eyebrow mb-0.5">{title}</h2>
           {subtitle && <p className="text-[0.65rem] text-muted-foreground italic">{subtitle}</p>}
         </div>
       </div>
-      <div
-        ref={scrollerRef}
-        className="no-scrollbar flex w-full snap-x scroll-px-5 flex-nowrap gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain px-5 pb-2 [-webkit-overflow-scrolling:touch] [touch-action:pan-x_pan-y]"
-      >
-        {books.map(b => (
-          <div key={b.id} className="w-[120px] shrink-0 snap-start">
-            <BookCard book={b} statKey={statKey} statLabel={statLabel} statIcon={icon} />
-          </div>
-        ))}
-        <div className="w-1 shrink-0" aria-hidden="true" /> {/* Spacer para o padding final */}
+      <div className="relative">
+        <div
+          ref={scrollerRef}
+          className="no-scrollbar flex w-full snap-x scroll-px-5 flex-nowrap gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain px-5 pb-2 [-webkit-overflow-scrolling:touch] [touch-action:pan-x_pan-y]"
+        >
+          {books.map(b => (
+            <div key={b.id} className="w-[120px] shrink-0 snap-start">
+              <BookCard book={b} statKey={statKey} statLabel={statLabel} statIcon={icon} />
+            </div>
+          ))}
+          <div className="w-1 shrink-0" aria-hidden="true" /> {/* Spacer para o padding final */}
+        </div>
+
+        {canLeft && (
+          <button
+            type="button"
+            aria-label={`Voltar em ${title}`}
+            onClick={() => nudge(-1)}
+            className="absolute left-1 top-[26%] hidden size-8 items-center justify-center rounded-full border border-border/60 bg-card/90 text-foreground shadow-md backdrop-blur-sm transition-all hover:bg-card active:scale-95 sm:flex"
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+        )}
+        {canRight && (
+          <button
+            type="button"
+            aria-label={`Avançar em ${title}`}
+            onClick={() => nudge(1)}
+            className="absolute right-1 top-[26%] hidden size-8 items-center justify-center rounded-full border border-border/60 bg-card/90 text-foreground shadow-md backdrop-blur-sm transition-all hover:bg-card active:scale-95 sm:flex"
+          >
+            <ChevronRight className="size-4" />
+          </button>
+        )}
       </div>
     </section>
   );
 }
+
 
 
 function BookCard({ 
