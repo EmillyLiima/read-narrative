@@ -39,8 +39,10 @@ export const Route = createFileRoute("/descobrir")({
 function Descobrir() {
   const { books, userBooks, customGenres, getUserBook, isAuthenticated } = useTg();
   const [q, setQ] = useState("");
-  const [mode, setMode] = useState<Mode>("livros");
+  const { mode } = Route.useSearch();
   const navigate = useNavigate();
+  const setMode = (next: Mode) =>
+    navigate({ to: "/descobrir", search: { mode: next }, replace: true });
 
   useEffect(() => {
     if (!isAuthenticated) {
