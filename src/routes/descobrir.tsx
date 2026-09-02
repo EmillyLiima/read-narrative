@@ -24,9 +24,12 @@ export const Route = createFileRoute("/descobrir")({
   component: Descobrir,
 });
 
+type Mode = "livros" | "leitores" | "atividades";
+
 function Descobrir() {
   const { books, userBooks, customGenres, getUserBook, isAuthenticated } = useTg();
   const [q, setQ] = useState("");
+  const [mode, setMode] = useState<Mode>("livros");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -41,6 +44,7 @@ function Descobrir() {
   // Filtros
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [selectedStatus, setSelectedStatus] = useState<string | null>(null);
+
 
   const allGenres = useMemo(() => {
     const combined = new Set([...defaultGenres, ...customGenres]);
