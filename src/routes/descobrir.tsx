@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Search, Filter, X, Plus, Users, BookOpen, UserPlus, UserCheck, CheckCircle2, Star, MessageSquare, PlusCircle, ChevronRight } from "lucide-react";
-import { useState, useMemo, useEffect, useRef } from "react";
+import { Search, Filter, X, Plus, Users, BookOpen, UserPlus, UserCheck, CheckCircle2, Star, MessageSquare, PlusCircle, ChevronRight, ChevronLeft, Sparkles, NotebookPen } from "lucide-react";
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { Cover } from "@/components/tg/BookBits";
 import { genres as defaultGenres, type Activity, type User } from "@/lib/tg-data";
