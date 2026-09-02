@@ -1,13 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Search, Filter, X, Plus, Star, Users, BookOpen } from "lucide-react";
+import { Search, Filter, X, Plus, Users, BookOpen, UserPlus, UserCheck, CheckCircle2, Star, MessageSquare, PlusCircle, ChevronRight } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { ScreenHeader } from "@/components/tg/AppShell";
 import { Cover } from "@/components/tg/BookBits";
-import { genres as defaultGenres } from "@/lib/tg-data";
+import { genres as defaultGenres, type Activity, type User } from "@/lib/tg-data";
 import { useTg } from "@/lib/tg-store";
 import { cn } from "@/lib/utils";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger, DrawerFooter, DrawerClose } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
+
 
 export const Route = createFileRoute("/descobrir")({
   head: () => ({
