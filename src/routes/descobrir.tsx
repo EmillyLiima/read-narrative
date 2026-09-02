@@ -143,6 +143,10 @@ function Descobrir() {
     <div className="pb-24">
       <ScreenHeader title="Descobrir" subtitle="Explore novos horizontes" />
 
+      <p className="px-5 -mt-2 pb-2 text-[0.72rem] leading-relaxed text-muted-foreground">
+        Descubra seu próximo livro, novos leitores e o que está acontecendo na comunidade.
+      </p>
+
       {/* Busca e Filtro */}
       <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-md px-5 py-3 flex gap-2">
         <div className="flex-1 relative">
@@ -150,7 +154,14 @@ function Descobrir() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder={mode === "leitores" ? "Buscar leitores..." : "Título, autor ou gênero..."}
+            placeholder={
+              mode === "leitores"
+                ? "Buscar leitores por nome ou @username..."
+                : mode === "atividades"
+                  ? "Explorar atividades..."
+                  : "Buscar por título, autor ou gênero..."
+            }
+
             className="w-full h-11 bg-accent/30 rounded-xl pl-10 pr-4 text-sm outline-none focus:ring-2 ring-primary/20 transition-all"
           />
           {q && (
