@@ -41,11 +41,11 @@ function PerfilPublico() {
     }
   }, [isAuthenticated, navigate]);
 
-  if (!isAuthenticated) return null;
-
-  
   const user = useMemo(() => users.find(u => u.id === userId), [users, userId]);
   const isFollowing = useMemo(() => followingIds.includes(userId), [followingIds, userId]);
+
+  if (!isAuthenticated) return null;
+
 
   if (!user) {
     return (
