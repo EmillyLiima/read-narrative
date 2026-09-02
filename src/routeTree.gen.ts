@@ -29,6 +29,7 @@ import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthRecuperarSenhaRouteImport } from './routes/auth/recuperar-senha'
 import { Route as ClubeClubIdRouteImport } from './routes/clube.$clubId'
 import { Route as ObraBookIdRouteImport } from './routes/obra.$bookId'
+import { Route as PerfilIndexRouteImport } from './routes/perfil.index'
 import { Route as PerfilUserIdRouteImport } from './routes/perfil.$userId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -130,6 +131,11 @@ const ObraBookIdRoute = ObraBookIdRouteImport.update({
   path: '/obra/$bookId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PerfilIndexRoute = PerfilIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PerfilRoute,
+} as any)
 const PerfilUserIdRoute = PerfilUserIdRouteImport.update({
   id: '/$userId',
   path: '/$userId',
@@ -157,6 +163,7 @@ export interface FileRoutesByFullPath {
   '/clube/$clubId': typeof ClubeClubIdRoute
   '/obra/$bookId': typeof ObraBookIdRoute
   '/perfil/$userId': typeof PerfilUserIdRoute
+  '/perfil/': typeof PerfilIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -171,7 +178,6 @@ export interface FileRoutesByTo {
   '/nova-obra': typeof NovaObraRoute
   '/novo-registro': typeof NovoRegistroRoute
   '/ofensiva': typeof OfensivaRoute
-  '/perfil': typeof PerfilRouteWithChildren
   '/seguidores': typeof SeguidoresRoute
   '/auth/cadastro': typeof AuthCadastroRoute
   '/auth/login': typeof AuthLoginRoute
@@ -179,6 +185,7 @@ export interface FileRoutesByTo {
   '/clube/$clubId': typeof ClubeClubIdRoute
   '/obra/$bookId': typeof ObraBookIdRoute
   '/perfil/$userId': typeof PerfilUserIdRoute
+  '/perfil': typeof PerfilIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -203,6 +210,7 @@ export interface FileRoutesById {
   '/clube/$clubId': typeof ClubeClubIdRoute
   '/obra/$bookId': typeof ObraBookIdRoute
   '/perfil/$userId': typeof PerfilUserIdRoute
+  '/perfil/': typeof PerfilIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -227,6 +235,7 @@ export interface FileRouteTypes {
     | '/clube/$clubId'
     | '/obra/$bookId'
     | '/perfil/$userId'
+    | '/perfil/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -241,7 +250,6 @@ export interface FileRouteTypes {
     | '/nova-obra'
     | '/novo-registro'
     | '/ofensiva'
-    | '/perfil'
     | '/seguidores'
     | '/auth/cadastro'
     | '/auth/login'
@@ -249,6 +257,7 @@ export interface FileRouteTypes {
     | '/clube/$clubId'
     | '/obra/$bookId'
     | '/perfil/$userId'
+    | '/perfil'
   id:
     | '__root__'
     | '/'
@@ -272,6 +281,7 @@ export interface FileRouteTypes {
     | '/clube/$clubId'
     | '/obra/$bookId'
     | '/perfil/$userId'
+    | '/perfil/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -435,6 +445,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ObraBookIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/perfil/': {
+      id: '/perfil/'
+      path: '/'
+      fullPath: '/perfil/'
+      preLoaderRoute: typeof PerfilIndexRouteImport
+      parentRoute: typeof PerfilRoute
+    }
     '/perfil/$userId': {
       id: '/perfil/$userId'
       path: '/$userId'
@@ -465,10 +482,12 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 
 interface PerfilRouteChildren {
   PerfilUserIdRoute: typeof PerfilUserIdRoute
+  PerfilIndexRoute: typeof PerfilIndexRoute
 }
 
 const PerfilRouteChildren: PerfilRouteChildren = {
   PerfilUserIdRoute: PerfilUserIdRoute,
+  PerfilIndexRoute: PerfilIndexRoute,
 }
 
 const PerfilRouteWithChildren =
