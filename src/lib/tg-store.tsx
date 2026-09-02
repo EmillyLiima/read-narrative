@@ -41,6 +41,7 @@ type Reader = {
 };
 
 type State = {
+  hydrated: boolean;
   isAuthenticated: boolean;
   reader: Reader;
   books: Book[];
@@ -58,6 +59,7 @@ type State = {
 
 
 const initialState: State = {
+  hydrated: false,
   isAuthenticated: false,
   reader: {
     id: "visitor",
@@ -169,9 +171,10 @@ export function TgProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setState((s) => ({ ...s, ...(JSON.parse(raw) as State) }));
+      if (raw) setState((s) => ({ ...s, ...(JSON.parse(raw) as State), hydrated: true }));
+      else setState((s) => ({ ...s, hydrated: true }));
     } catch {
-      /* ignora */
+      setState((s) => ({ ...s, hydrated: true }));
     }
   }, []);
 
