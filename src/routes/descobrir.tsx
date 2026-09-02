@@ -84,8 +84,13 @@ function Descobrir() {
   [books]);
 
   const paraVoce = useMemo(() => {
-    if (userBooks.length === 0) return [];
-    
+    const notInLibrary = books.filter(b => !userBooks.some(ub => ub.bookId === b.id));
+    const fallback = [...notInLibrary]
+      .sort((a, b) => (b.globalRating || 0) - (a.globalRating || 0) || (b.addedCount || 0) - (a.addedCount || 0))
+      .slice(0, 8);
+
+    if (userBooks.length === 0) return fallback;
+
     // Pegar gêneros mais lidos pelo usuário
     const userGenres: Record<string, number> = {};
     userBooks.forEach(ub => {
@@ -97,10 +102,13 @@ function Descobrir() {
       .sort((a, b) => b[1] - a[1])
       .map(e => e[0]);
     
-    return books
-      .filter(b => topGenres.includes(b.genre) && !userBooks.some(ub => ub.bookId === b.id))
+    const recommended = notInLibrary
+      .filter(b => topGenres.includes(b.genre))
       .slice(0, 8);
+
+    return recommended.length > 0 ? recommended : fallback;
   }, [books, userBooks]);
+
 
   const toggleGenre = (g: string) => {
     setSelectedGenres(prev => 
