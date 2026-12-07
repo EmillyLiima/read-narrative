@@ -1,4 +1,8 @@
-# Remix of My Reading Diary
+# Honpage · Diário de leitura
+
+Projeto de graduação em desenvolvimento na Fatec Ourinhos. O Honpage reúne biblioteca pessoal, diário e acompanhamento do progresso de leitura em uma interface pensada para celular.
+
+Desenvolvi as interfaces e as funcionalidades do aplicativo com React, TypeScript e Tailwind CSS, com apoio do Lovable na prototipação. A especificação abaixo descreve a proposta do projeto, incluindo recursos planejados.
 
 # TG — Aplicativo de Leitura
 
